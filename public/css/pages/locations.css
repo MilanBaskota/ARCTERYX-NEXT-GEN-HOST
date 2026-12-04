@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Locations & Ping Page Styles (locations.html)
+   ========================================================================== */
+
+.locations-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.location-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.location-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.location-card-head h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.location-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ping-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.ping-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: auto;
+}

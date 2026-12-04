@@ -1,0 +1,67 @@
+[
+  {
+    "id": "addon-ram-1gb",
+    "category": "ram",
+    "name": "+1 GB RAM",
+    "unit": "1 GB",
+    "enabled": true,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "placeholder": true,
+    "confirmed": false
+  },
+  {
+    "id": "addon-storage-10gb",
+    "category": "storage",
+    "name": "+10 GB NVMe Storage",
+    "unit": "10 GB",
+    "enabled": true,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "placeholder": true,
+    "confirmed": false
+  },
+  {
+    "id": "addon-cpu-1vcore",
+    "category": "cpu",
+    "name": "+1 vCore",
+    "unit": "1 vCore",
+    "enabled": true,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "placeholder": true,
+    "confirmed": false
+  },
+  {
+    "id": "addon-backups-2",
+    "category": "backups",
+    "name": "+2 Backup Slots",
+    "unit": "2 slots",
+    "enabled": true,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "placeholder": true,
+    "confirmed": false
+  },
+  {
+    "id": "addon-dedicated-ip",
+    "category": "network",
+    "name": "Dedicated IP",
+    "unit": "1 IPv4",
+    "enabled": true,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "placeholder": true,
+    "confirmed": false
+  }
+]

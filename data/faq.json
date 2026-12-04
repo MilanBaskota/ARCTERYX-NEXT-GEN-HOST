@@ -1,0 +1,26 @@
+[
+  {
+    "id": "shared-vcore",
+    "category": "Plans & Specs",
+    "question": "What does \"shared vCore\" mean?",
+    "answer": "A shared vCore gives your server access to up to one CPU thread under fair-use scheduling on the host node, rather than an isolated dedicated physical core."
+  },
+  {
+    "id": "java-bedrock",
+    "category": "Minecraft",
+    "question": "Do you support both Java and Bedrock editions?",
+    "answer": "Yes. You can choose Java or Bedrock server software during order setup."
+  },
+  {
+    "id": "manual-qr-payment",
+    "category": "Billing",
+    "question": "How do payments and server setup work at launch?",
+    "answer": "Your invoice shows our payment QR code and a unique reference code. After you submit your payment reference (and optional screenshot), an admin or billing staff member verifies it and automated provisioning starts."
+  },
+  {
+    "id": "support-and-sla",
+    "category": "Support",
+    "question": "What support and uptime guarantees are included?",
+    "answer": "Support tickets are answered within 24 hours, alongside our Discord community and status page. We do not promise an uptime SLA."
+  }
+]

@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Mods, Plugins & Modpacks Page Styles (mods-plugins.html)
+   ========================================================================== */
+
+.guide-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.edition-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.edition-group-title {
+  margin: 0 0 var(--space-4);
+  font-size: 1.25rem;
+}
+
+.software-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.software-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.software-card-head h4 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.software-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.inline-link {
+  font-weight: 600;
+  text-decoration: underline;
+}

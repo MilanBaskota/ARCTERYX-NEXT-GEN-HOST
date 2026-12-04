@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locations &amp; Ping — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="View our single hosting location and read honest information about how latency and ping work for players in Nepal, India, and globally.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/locations.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container">
+        <p class="eyebrow">Server Locations</p>
+        <h1>Locations &amp; Ping</h1>
+        <p class="lead">Information about our host node location and what affects your connection latency.</p>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container grid grid-2">
+        <div>
+          <div id="locationsList" class="locations-stack"></div>
+          <div class="empty-state" id="locationsEmpty" hidden>
+            <p class="empty-state-title">No locations published</p>
+            <p class="empty-state-message">Location information is currently unavailable.</p>
+          </div>
+        </div>
+
+        <article class="card ping-card">
+          <h2>About ping &amp; latency</h2>
+          <p>Ping depends on your internet service provider (ISP), local network routing, and physical distance between your device and the server node. We do not publish estimated or guaranteed ping numbers.</p>
+          <div class="ping-action-row">
+            <button type="button" class="btn btn-secondary" disabled aria-describedby="pingComingSoonNote">Test your ping</button>
+            <span class="badge" id="pingComingSoonNote">Coming soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/locations.js"></script>
+</body>
+</html>

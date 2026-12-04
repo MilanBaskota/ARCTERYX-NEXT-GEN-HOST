@@ -1,0 +1,126 @@
+[
+  {
+    "id": "wood",
+    "name": "Wood",
+    "featured": false,
+    "ramGb": 2,
+    "vCores": 1,
+    "vCoreType": "shared",
+    "vCoreLabel": "1 shared vCore (fair use)",
+    "storageGb": 10,
+    "storageType": "NVMe",
+    "backups": 2,
+    "supportsPlugins": true,
+    "supportsMods": true,
+    "supportsJava": true,
+    "supportsBedrock": true,
+    "highlights": [
+      "2 GB RAM",
+      "1 shared vCore (fair use)",
+      "10 GB NVMe storage",
+      "2 backup slots",
+      "Java & Bedrock support"
+    ],
+    "prices": {
+      "NPR": 479,
+      "INR": 299
+    },
+    "billingCycle": "monthly",
+    "placeholder": true,
+    "confirmed": false,
+    "notes": "Draft seed plan — pricing and specs pending owner confirmation."
+  },
+  {
+    "id": "stone",
+    "name": "Stone",
+    "featured": false,
+    "ramGb": 4,
+    "vCores": 2,
+    "vCoreType": "shared",
+    "vCoreLabel": "2 vCore",
+    "storageGb": 20,
+    "storageType": "NVMe",
+    "backups": 3,
+    "supportsPlugins": true,
+    "supportsMods": true,
+    "supportsJava": true,
+    "supportsBedrock": true,
+    "highlights": [
+      "4 GB RAM",
+      "2 shared vCore (fair use)",
+      "20 GB NVMe storage",
+      "3 backup slots",
+      "Java & Bedrock support"
+    ],
+    "prices": {
+      "NPR": 879,
+      "INR": 549
+    },
+    "billingCycle": "monthly",
+    "placeholder": true,
+    "confirmed": false,
+    "notes": "Draft seed plan — pricing and specs pending owner confirmation."
+  },
+  {
+    "id": "iron",
+    "name": "Iron",
+    "featured": true,
+    "ramGb": 6,
+    "vCores": 3,
+    "vCoreType": "shared",
+    "vCoreLabel": "3 vCore",
+    "storageGb": 35,
+    "storageType": "NVMe",
+    "backups": 5,
+    "supportsPlugins": true,
+    "supportsMods": true,
+    "supportsJava": true,
+    "supportsBedrock": true,
+    "highlights": [
+      "6 GB RAM",
+      "3 shared vCore (fair use)",
+      "35 GB NVMe storage",
+      "5 backup slots",
+      "Java & Bedrock support"
+    ],
+    "prices": {
+      "NPR": 1519,
+      "INR": 949
+    },
+    "billingCycle": "monthly",
+    "placeholder": true,
+    "confirmed": false,
+    "notes": "Draft seed plan — pricing and specs pending owner confirmation."
+  },
+  {
+    "id": "diamond",
+    "name": "Diamond",
+    "featured": false,
+    "ramGb": 8,
+    "vCores": 4,
+    "vCoreType": "shared",
+    "vCoreLabel": "4 vCore",
+    "storageGb": 50,
+    "storageType": "NVMe",
+    "backups": 7,
+    "supportsPlugins": true,
+    "supportsMods": true,
+    "supportsJava": true,
+    "supportsBedrock": true,
+    "highlights": [
+      "8 GB RAM",
+      "4 shared vCore (fair use)",
+      "50 GB NVMe storage",
+      "7 backup slots",
+      "Java & Bedrock support"
+    ],
+    "prices": {
+      "NPR": 2239,
+      "INR": 1399
+    },
+    "billingCycle": "monthly",
+    "placeholder": true,
+    "confirmed": false,
+    "notes": "Draft seed plan — pricing and specs pending owner confirmation."
+  }
+]

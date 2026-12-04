@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plans &amp; Pricing — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Compare Minecraft server hosting plans and add-ons in NPR and INR with honest specs and manual QR launch billing.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/plans.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container plans-intro-row">
+        <div>
+          <p class="eyebrow">Plans &amp; Pricing</p>
+          <h1>Minecraft Server Plans</h1>
+          <p class="lead">All plans are billed monthly. Launch payments are by QR with manual approval ([TODO: update when gateways are added]).</p>
+        </div>
+        <div class="plans-currency-box">
+          <span class="muted-note">Display currency:</span>
+          <div class="currency-toggle" role="group" aria-label="Plans currency selector">
+            <button type="button" class="currency-btn is-active" data-currency-btn="NPR" aria-pressed="true">NPR</button>
+            <button type="button" class="currency-btn" data-currency-btn="INR" aria-pressed="false">INR</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="grid grid-4" id="plansGrid"></div>
+        <div class="empty-state" id="plansEmpty" hidden>
+          <p class="empty-state-title">No plans found</p>
+          <p class="empty-state-message">Plans are currently unavailable. Please check back soon.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Side-by-Side</p>
+            <h2>Plan comparison</h2>
+          </div>
+        </div>
+        <div class="table-scroll" id="comparisonTableWrap">
+          <table class="compare-table" id="comparisonTable">
+            <thead id="comparisonHead"></thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="comparisonEmpty" hidden>
+          <p class="empty-state-title">Nothing to compare yet</p>
+          <p class="empty-state-message">Plan comparison data will appear once plans are published.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="addonsSection" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Optional Extras</p>
+            <h2>Monthly add-ons</h2>
+          </div>
+        </div>
+        <div class="grid grid-2" id="addonsGroups"></div>
+        <div class="empty-state" id="addonsEmpty" hidden>
+          <p class="empty-state-title">No add-ons enabled</p>
+          <p class="empty-state-message">Optional add-ons are not currently listed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="callout terms-box">
+          <h2>What these terms mean</h2>
+          <dl class="terms-list">
+            <div>
+              <dt>Shared vCore</dt>
+              <dd>A share of the machine's processor; a server can burst when the machine is idle, so performance is not guaranteed at all times.</dd>
+            </div>
+            <div>
+              <dt>Backup slot</dt>
+              <dd>A saved snapshot slot in your panel for restoring world and server files; older snapshots are rotated when your slots are full.</dd>
+            </div>
+            <div>
+              <dt>Uptime guarantee</dt>
+              <dd>No uptime guarantee or SLA is offered. Planned maintenance and incidents are posted on our status page.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/plans.js"></script>
+</body>
+</html>

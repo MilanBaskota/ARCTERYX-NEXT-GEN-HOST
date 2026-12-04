@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Explore what is included with ARCTERYX | NEXT-GEN HOST: Pterodactyl control panel, Java and Bedrock software, backups, hardware notes, and 24-hour ticket support.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/features.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container">
+        <p class="eyebrow">Platform Overview</p>
+        <h1>Features &amp; Capabilities</h1>
+        <p class="lead">Clear facts about our Pterodactyl setup, supported Minecraft server software, backups, and support channels.</p>
+      </div>
+    </section>
+
+    <!-- Control panel -->
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="card feature-block">
+          <span class="feature-block-icon" id="iconPanel"></span>
+          <div>
+            <h2>Control panel</h2>
+            <p>Every server is provisioned in Pterodactyl. After your first login, you set your panel password once from your customer dashboard to access the live console, file manager, startup parameters, and backup controls.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Software and versions -->
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Server Software</p>
+            <h2>Software and versions</h2>
+          </div>
+          <a href="/mods-plugins.html" class="btn btn-secondary btn-sm">Mods &amp; plugins guide</a>
+        </div>
+        <div class="grid grid-3" id="featuresSoftwareGrid"></div>
+        <div class="empty-state" id="featuresSoftwareEmpty" hidden>
+          <p class="empty-state-title">No server software listed</p>
+          <p class="empty-state-message">Supported server software options are being updated.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Backups, Performance, Protection -->
+    <section class="section" data-reveal>
+      <div class="site-container grid grid-3">
+        <article class="card detail-card">
+          <span class="feature-block-icon" id="iconBackups"></span>
+          <h2>Backups</h2>
+          <p>Each plan includes a fixed number of backup slots (2 to 7 slots in our draft plans) so you can create and restore snapshots inside the panel.</p>
+          <p class="muted-note">Storage location: [TODO: confirm where backups are stored]</p>
+        </article>
+
+        <article class="card detail-card">
+          <span class="feature-block-icon" id="iconStorage"></span>
+          <h2>Performance</h2>
+          <p>Host node region from settings: <strong id="featuresNodeLocation">India</strong>. Plans allocate NVMe storage and shared vCore CPU scheduling.</p>
+          <p class="muted-note">Hardware details: [TODO: confirm CPU model and specs with provider]</p>
+        </article>
+
+        <article class="card detail-card">
+          <span class="feature-block-icon" id="iconShield"></span>
+          <h2>Protection</h2>
+          <p>DDoS protection details: [TODO: confirm with provider].</p>
+          <p class="muted-note">We will publish the provider's exact filtering details once confirmed in writing.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Support -->
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="card support-card">
+          <div>
+            <p class="eyebrow">Help &amp; Operations</p>
+            <h2>Support</h2>
+            <p id="featuresSupportPromise">Tickets answered within 24 hours.</p>
+            <p class="muted-note" id="featuresSupportHours">Support hours: [TODO: support hours]</p>
+          </div>
+          <div class="support-actions">
+            <span id="featuresDiscord">[TODO: Discord invite URL]</span>
+            <span id="featuresEmail">[TODO: support email]</span>
+            <a href="/status.html" class="btn btn-secondary btn-sm" id="featuresStatusLink">View status page</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/features.js"></script>
+</body>
+</html>

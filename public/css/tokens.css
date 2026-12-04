@@ -1,0 +1,108 @@
+/* ==========================================================================
+   ARCTERYX | NEXT-GEN HOST — Shared Design System Tokens
+   Imported by both public (/css/style.css) and admin (/admin/admin.css).
+   ========================================================================== */
+
+:root {
+  /* TODO brand colours: neutral placeholder palette until final brand colours are chosen */
+  --color-brand: #27303f;
+  --color-brand-hover: #1b222e;
+  --color-brand-soft: #eef1f5;
+  --color-on-brand: #ffffff;
+
+  /* TODO brand colours: neutral placeholder accent */
+  --color-accent: #475569;
+  --color-accent-hover: #334155;
+  --color-accent-soft: #f1f5f9;
+  --color-on-accent: #ffffff;
+
+  /* Surfaces & text */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f0f2f5;
+  --color-text: #101828;
+  --color-text-secondary: #475467;
+  --color-muted: #667085;
+  --color-border: #e4e7ec;
+  --color-border-strong: #d0d5dd;
+
+  /* Semantic status colours (carried from SMART admin tokens) */
+  --color-success: #16a34a;
+  --color-success-soft: #eafbf0;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef6e8;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fdeeee;
+
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 16px 36px rgba(16, 24, 40, 0.14);
+
+  /* Layout metrics */
+  --container-max: 1200px;
+  --header-height: 72px;
+  --sidebar-width: 240px;
+  --topbar-height: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* TODO brand colours: neutral dark-mode placeholder palette */
+    --color-brand: #cbd5e1;
+    --color-brand-hover: #e2e8f0;
+    --color-brand-soft: #1e293b;
+    --color-on-brand: #0f172a;
+
+    /* TODO brand colours: neutral dark-mode accent */
+    --color-accent: #94a3b8;
+    --color-accent-hover: #cbd5e1;
+    --color-accent-soft: #1e293b;
+    --color-on-accent: #0f172a;
+
+    /* Surfaces & text */
+    --color-bg: #0b0f17;
+    --color-surface: #121824;
+    --color-surface-alt: #1a2232;
+    --color-text: #f1f5f9;
+    --color-text-secondary: #cbd5e1;
+    --color-muted: #94a3b8;
+    --color-border: #263145;
+    --color-border-strong: #36445d;
+
+    /* Semantic status colours */
+    --color-success: #22c55e;
+    --color-success-soft: rgba(34, 197, 94, 0.16);
+    --color-warning: #f59e0b;
+    --color-warning-soft: rgba(245, 158, 11, 0.16);
+    --color-danger: #ef4444;
+    --color-danger-soft: rgba(239, 68, 68, 0.16);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.6);
+  }
+}

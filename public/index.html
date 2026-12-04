@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARCTERYX | NEXT-GEN HOST — Automated Minecraft Server Hosting</title>
+  <meta name="description" content="Automated Minecraft server hosting for Java and Bedrock players in Nepal, India, and globally, powered by Pterodactyl with transparent NPR and INR pricing.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/home.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <!-- a. Hero -->
+    <section class="section hero-section" data-reveal>
+      <div class="site-container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">ARCTERYX | NEXT-GEN HOST &middot; Java &amp; Bedrock</p>
+          <h1>Minecraft hosting built for <span class="text-accent">Nepal, India, and beyond.</span></h1>
+          <p class="lead">Pick a plan, pay by QR, and manage your Java or Bedrock server in Pterodactyl with clear NPR and INR pricing.</p>
+          <div class="btn-group">
+            <a href="/plans.html" class="btn btn-primary">View plans</a>
+            <a href="/faq.html" class="btn btn-secondary">Read the FAQ</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="terminal-card" aria-label="Illustrative server provisioning terminal">
+            <div class="terminal-titlebar">
+              <span class="terminal-dot dot-red" aria-hidden="true"></span>
+              <span class="terminal-dot dot-yellow" aria-hidden="true"></span>
+              <span class="terminal-dot dot-green" aria-hidden="true"></span>
+              <span class="terminal-title">owner@arcteryx ~</span>
+            </div>
+            <div class="terminal-body">
+              <div class="terminal-cmd">
+                <span class="terminal-prompt" aria-hidden="true">$</span>
+                <span id="heroTypedCommand">create-server --plan="Iron"</span>
+                <span class="terminal-cursor" aria-hidden="true"></span>
+              </div>
+              <p class="terminal-output">&rarr; provisioning your server</p>
+              <div class="terminal-progress-row">
+                <div class="terminal-progress-track">
+                  <div class="terminal-progress-fill" id="heroProgressFill"></div>
+                </div>
+                <span class="terminal-status-label" id="heroStatusLabel">Ready</span>
+              </div>
+            </div>
+          </div>
+          <p class="terminal-caption">Illustrative animation</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- b. Plans preview -->
+    <section class="section section-alt" id="plansPreviewSection" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Draft Plans</p>
+            <h2>Simple monthly Minecraft plans</h2>
+          </div>
+          <a href="/plans.html" class="btn btn-secondary btn-sm">Compare all plans</a>
+        </div>
+
+        <div class="grid grid-4" id="homePlansGrid"></div>
+        <div class="empty-state" id="homePlansEmpty" hidden>
+          <p class="empty-state-title">No plans available right now</p>
+          <p class="empty-state-message">Plans are being updated. Please check back shortly or contact support.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- c. How it works -->
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Launch Workflow</p>
+            <h2>How it works</h2>
+          </div>
+        </div>
+
+        <ol class="grid grid-4 steps-grid">
+          <li class="card step-card">
+            <span class="badge">Step 1</span>
+            <h3>Choose a plan</h3>
+            <p>Pick your RAM, NVMe storage, and software edition in NPR or INR.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 2</span>
+            <h3>Pay by QR and submit the reference</h3>
+            <p>Scan our launch QR code on your invoice and submit your payment reference code.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 3</span>
+            <h3>We set up your server</h3>
+            <p>Once billing verifies your payment, automated Pterodactyl provisioning starts.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 4</span>
+            <h3>Join and play</h3>
+            <p>Open your panel, grab your IP and port, and invite your friends online.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- d. Feature highlights -->
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Included Essentials</p>
+            <h2>What you get with every server</h2>
+          </div>
+          <a href="/features.html" class="btn btn-secondary btn-sm">Explore features</a>
+        </div>
+        <div class="grid grid-3" id="homeFeaturesGrid"></div>
+      </div>
+    </section>
+
+    <!-- e. Java vs Bedrock teaser -->
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="card edition-teaser">
+          <div>
+            <p class="eyebrow">Editions</p>
+            <h2>Java or Bedrock — which one fits your players?</h2>
+            <p>Compare default ports, mod loaders, plugin ecosystems, and Geyser cross-play considerations before ordering.</p>
+          </div>
+          <a href="/java-vs-bedrock.html" class="btn btn-primary">Compare Java vs Bedrock</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- f. Announcements (hidden when empty) -->
+    <section class="section section-alt" id="homeAnnouncementsSection" hidden data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Updates</p>
+            <h2>Latest announcements</h2>
+          </div>
+        </div>
+        <div class="grid grid-3" id="homeAnnouncementsList"></div>
+        <div class="empty-state" id="homeAnnouncementsEmpty" hidden>
+          <p class="empty-state-title">No announcements</p>
+          <p class="empty-state-message">There are no active announcements at the moment.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- g. FAQ teaser -->
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Common Questions</p>
+            <h2>Quick answers before you order</h2>
+          </div>
+          <a href="/faq.html" class="btn btn-secondary btn-sm">All questions</a>
+        </div>
+        <div class="faq-list" id="homeFaqList"></div>
+        <div class="empty-state" id="homeFaqEmpty" hidden>
+          <p class="empty-state-title">No FAQ entries yet</p>
+          <p class="empty-state-message">Frequently asked questions are being prepared.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- h. Reviews (rendered only when features.json reviews === true) -->
+    <section class="section section-alt" id="homeReviewsSection" hidden data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Community</p>
+            <h2>Customer reviews</h2>
+          </div>
+        </div>
+        <div class="empty-state" id="homeReviewsEmpty">
+          <p class="empty-state-title">Reviews enabled</p>
+          <p class="empty-state-message">Verified customer reviews will appear here once collected.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- i. Support strip -->
+    <section class="section section-alt" data-reveal>
+      <div class="site-container">
+        <div class="card support-strip">
+          <div>
+            <p class="eyebrow">Support</p>
+            <h2>Need help choosing a plan?</h2>
+            <p id="homeSupportPromise">Tickets answered within 24 hours.</p>
+          </div>
+          <div class="support-strip-links">
+            <span class="support-meta" id="homeSupportDiscord">[TODO: Discord invite URL]</span>
+            <span class="support-meta" id="homeSupportEmail">[TODO: support email]</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/home.js"></script>
+</body>
+</html>

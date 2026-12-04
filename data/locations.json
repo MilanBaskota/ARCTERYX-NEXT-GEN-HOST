@@ -1,0 +1,7 @@
+[
+  {
+    "id": "india-1",
+    "cityCountry": "[TODO: provider location]",
+    "note": "Single VPS (control plane and game node) in India. [TODO: confirm exact city and provider network details]"
+  }
+]

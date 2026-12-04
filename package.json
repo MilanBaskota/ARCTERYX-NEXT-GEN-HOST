@@ -1,0 +1,30 @@
+{
+  "name": "arcteryx-site",
+  "version": "0.1.0",
+  "description": "ARCTERYX | NEXT-GEN HOST — automated Minecraft server hosting website, customer dashboard, and admin dashboard",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "minecraft",
+    "hosting",
+    "pterodactyl",
+    "arcteryx"
+  ],
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

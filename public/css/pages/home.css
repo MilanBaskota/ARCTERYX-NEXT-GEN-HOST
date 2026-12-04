@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Home Page Styles (index.html)
+   ========================================================================== */
+
+.hero-section {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-10);
+  align-items: center;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hero-copy h1 {
+  margin-bottom: 0;
+}
+
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Terminal Card (ported from SMART hero pattern) */
+.terminal-card {
+  background: #111827;
+  color: #e5e7eb;
+  border-radius: var(--radius-lg);
+  border: 1px solid #1f2937;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  font-family: var(--font-mono);
+}
+
+.terminal-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #1f2937;
+}
+
+.terminal-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.dot-red {
+  background: #ef4444;
+}
+
+.dot-yellow {
+  background: #f59e0b;
+}
+
+.dot-green {
+  background: #22c55e;
+}
+
+.terminal-title {
+  margin-left: 6px;
+  font-size: 0.78rem;
+  color: #9ca3af;
+}
+
+.terminal-body {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.terminal-cmd {
+  font-size: 0.92rem;
+  min-height: 1.5em;
+  word-break: break-word;
+}
+
+.terminal-prompt {
+  color: #4ade80;
+  margin-right: 8px;
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  background: #facc15;
+  vertical-align: text-bottom;
+  animation: terminal-blink 1s step-end infinite;
+}
+
+@keyframes terminal-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.terminal-output {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.terminal-progress-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.terminal-progress-track {
+  flex: 1;
+  height: 8px;
+  background: #1f2937;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.terminal-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: #facc15;
+  border-radius: var(--radius-pill);
+  transition: width 0.5s ease;
+}
+
+.terminal-status-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #4ade80;
+}
+
+.terminal-caption {
+  margin: 0;
+  text-align: right;
+  font-size: 0.76rem;
+  color: var(--color-muted);
+}
+
+/* Steps & Features */
+.steps-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.step-card .badge {
+  align-self: flex-start;
+}
+
+.feature-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.feature-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edition-teaser,
+.support-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.edition-teaser p,
+.support-strip p {
+  margin-bottom: 0;
+  max-width: 58ch;
+}
+
+.support-strip-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.92rem;
+}
+
+.support-meta a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-cursor {
+    animation: none;
+    opacity: 1;
+  }
+
+  .terminal-progress-fill {
+    transition: none;
+  }
+}

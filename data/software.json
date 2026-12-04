@@ -1,0 +1,56 @@
+[
+  {
+    "id": "paper",
+    "name": "Paper",
+    "edition": "java",
+    "supportsPlugins": true,
+    "supportsMods": false,
+    "versions": ["[TODO]"],
+    "note": "High-performance Java server fork supporting Bukkit/Spigot/Paper plugins."
+  },
+  {
+    "id": "purpur",
+    "name": "Purpur",
+    "edition": "java",
+    "supportsPlugins": true,
+    "supportsMods": false,
+    "versions": ["[TODO]"],
+    "note": "Drop-in Paper fork with extra configuration options for plugins."
+  },
+  {
+    "id": "vanilla",
+    "name": "Vanilla",
+    "edition": "java",
+    "supportsPlugins": false,
+    "supportsMods": false,
+    "versions": ["[TODO]"],
+    "note": "Official unmodded Minecraft: Java Edition server."
+  },
+  {
+    "id": "fabric",
+    "name": "Fabric",
+    "edition": "java",
+    "supportsPlugins": false,
+    "supportsMods": true,
+    "versions": ["[TODO]"],
+    "note": "Lightweight Java modding toolchain for Fabric mods and modpacks."
+  },
+  {
+    "id": "forge",
+    "name": "Forge",
+    "edition": "java",
+    "supportsPlugins": false,
+    "supportsMods": true,
+    "versions": ["[TODO]"],
+    "note": "Classic Java mod loader for Forge mods and modpacks."
+  },
+  {
+    "id": "bedrock",
+    "name": "Bedrock",
+    "edition": "bedrock",
+    "supportsPlugins": false,
+    "supportsMods": false,
+    "versions": ["[TODO]"],
+    "note": "Geyser/native: [TODO: confirm]"
+  }
+]

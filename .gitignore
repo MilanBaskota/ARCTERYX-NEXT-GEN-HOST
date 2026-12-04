@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables and secrets — never commit real credentials
+.env
+.env.local
+.env.*.local
+
+# User / admin uploads (private payment proofs, QR codes, etc.)
+uploads/
+public/uploads/
+
+# OS / editor / log files
+.DS_Store
+Thumbs.db
+*.log
