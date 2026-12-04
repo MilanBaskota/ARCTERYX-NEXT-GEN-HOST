@@ -5,7 +5,7 @@
     "edition": "java",
     "supportsPlugins": true,
     "supportsMods": false,
-    "versions": ["[TODO]"],
+    "versions": ["Latest stable"],
     "note": "High-performance Java server fork supporting Bukkit/Spigot/Paper plugins."
   },
   {
@@ -14,7 +14,7 @@
     "edition": "java",
     "supportsPlugins": true,
     "supportsMods": false,
-    "versions": ["[TODO]"],
+    "versions": ["Latest stable"],
     "note": "Drop-in Paper fork with extra configuration options for plugins."
   },
   {
@@ -23,7 +23,7 @@
     "edition": "java",
     "supportsPlugins": false,
     "supportsMods": false,
-    "versions": ["[TODO]"],
+    "versions": ["Latest stable"],
     "note": "Official unmodded Minecraft: Java Edition server."
   },
   {
@@ -32,7 +32,7 @@
     "edition": "java",
     "supportsPlugins": false,
     "supportsMods": true,
-    "versions": ["[TODO]"],
+    "versions": ["Latest stable"],
     "note": "Lightweight Java modding toolchain for Fabric mods and modpacks."
   },
   {
@@ -41,7 +41,7 @@
     "edition": "java",
     "supportsPlugins": false,
     "supportsMods": true,
-    "versions": ["[TODO]"],
+    "versions": ["Latest stable"],
     "note": "Classic Java mod loader for Forge mods and modpacks."
   },
   {
@@ -50,7 +50,7 @@
     "edition": "bedrock",
     "supportsPlugins": false,
     "supportsMods": false,
-    "versions": ["[TODO]"],
-    "note": "Geyser/native: [TODO: confirm]"
+    "versions": ["Latest stable"],
+    "note": "Cross-play with Java through Geyser is planned and not yet available."
   }
 ]

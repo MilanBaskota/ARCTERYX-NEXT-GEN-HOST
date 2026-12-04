@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Security — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Manage your ARCTERYX | NEXT-GEN HOST account profile and password.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/profile.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container">
+        <p class="eyebrow">Account</p>
+        <h1>Profile &amp; Security</h1>
+        <p class="lead">View your account details and update your password.</p>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container profile-stack">
+        <article class="card profile-card">
+          <h2>Account details</h2>
+          <dl class="profile-dl">
+            <div>
+              <dt>Name</dt>
+              <dd id="profileName"></dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd id="profileEmail"></dd>
+            </div>
+          </dl>
+          <div class="profile-2fa-row">
+            <span>Two-factor authentication: coming soon</span>
+            <button type="button" class="btn btn-secondary btn-sm" disabled>Enable 2FA</button>
+          </div>
+          <p class="muted-note">To close your account, <a href="/contact.html" class="inline-link">contact support</a>.</p>
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" id="profileLogoutBtn">Log out</button>
+          </div>
+        </article>
+
+        <article class="card profile-card">
+          <h2>Change password</h2>
+          <div class="status-banner status-banner--success" id="pwSuccessBox" role="status" hidden></div>
+          <div class="status-banner status-banner--error" id="pwErrorBox" role="alert" hidden></div>
+
+          <form id="changePasswordForm" class="profile-form" novalidate>
+            <div class="form-field">
+              <label for="currentPassword">Current password</label>
+              <input type="password" id="currentPassword" required autocomplete="current-password" aria-describedby="currentPasswordError">
+              <span class="field-error" id="currentPasswordError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="newPassword">New password</label>
+              <div class="password-row">
+                <input type="password" id="newPassword" required autocomplete="new-password" aria-describedby="newPwStrength newPasswordError">
+                <button type="button" class="btn btn-secondary btn-sm" id="newPwToggle" aria-pressed="false">Show</button>
+              </div>
+              <span class="strength-hint" id="newPwStrength">At least 10 characters required.</span>
+              <span class="field-error" id="newPasswordError" role="alert"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="pwSubmitBtn">Update password</button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/profile.js"></script>
+</body>
+</html>

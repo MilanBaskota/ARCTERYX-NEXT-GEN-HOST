@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Invoice Stub Page Styles (account/invoice.html)
+   ========================================================================== */
+
+.invoice-wrap {
+  max-width: 620px;
+}
+
+.invoice-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}

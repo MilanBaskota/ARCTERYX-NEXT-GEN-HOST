@@ -1,1 +1,177 @@
-[]
+[
+  {
+    "id": "art-connect-java",
+    "slug": "connect-java-server",
+    "title": "How to connect to a Java Edition server",
+    "category": "Getting Started",
+    "summary": "Join your Minecraft: Java Edition server using its IP address and port number.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Minecraft: Java Edition connects using a server IP address (or hostname) and a TCP port. The standard default port for Java servers is 25565, though shared hosts often assign a specific port shown on your dashboard."
+      },
+      {
+        "type": "h2",
+        "text": "Steps to join"
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Open your customer dashboard or control panel and copy the server IP:port.",
+          "Launch Minecraft: Java Edition matching your server version.",
+          "Click Multiplayer, then click Add Server (or Direct Connection).",
+          "Paste the full IP:port into the Server Address field and click Join Server."
+        ]
+      },
+      {
+        "type": "code",
+        "text": "Example address format: 203.0.113.10:25565"
+      },
+      {
+        "type": "note",
+        "text": "Always include the :port part if your assigned port is not 25565."
+      }
+    ]
+  },
+  {
+    "id": "art-connect-bedrock",
+    "slug": "connect-bedrock-server",
+    "title": "How to connect from Bedrock Edition",
+    "category": "Getting Started",
+    "summary": "Enter your server IP and UDP port in Minecraft: Bedrock Edition.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Minecraft: Bedrock Edition separates the Server Address and Port into two different fields and uses UDP instead of TCP (default port 19132)."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Open Minecraft: Bedrock Edition and select Play.",
+          "Go to the Servers tab and scroll to Add Server.",
+          "Enter a Server Name, put the IP address in Server Address, and enter your assigned UDP port in Port.",
+          "Save and select the server to connect."
+        ]
+      },
+      {
+        "type": "note",
+        "text": "[TODO: confirm Bedrock port details and console/LAN workaround notes]"
+      }
+    ]
+  },
+  {
+    "id": "art-open-panel",
+    "slug": "open-control-panel",
+    "title": "How to open the control panel for the first time",
+    "category": "Control Panel",
+    "summary": "Set up your initial Pterodactyl panel login from your customer dashboard.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "After your order is verified and server provisioning finishes, your server is managed through the Pterodactyl web panel."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Log in to your customer dashboard and open your server details.",
+          "Complete the first-time panel password setup if prompted.",
+          "[TODO: panel URL and first-login steps]"
+        ]
+      },
+      {
+        "type": "note",
+        "text": "Keep your panel password unique and never share API keys or login credentials with anyone."
+      }
+    ]
+  },
+  {
+    "id": "art-vcore-backups",
+    "slug": "shared-vcore-and-backups",
+    "title": "What shared vCore and backup slots mean",
+    "category": "Plans & Specs",
+    "summary": "Understand fair-use shared CPU scheduling and how panel backup slots work.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "h2",
+        "text": "Shared vCore"
+      },
+      {
+        "type": "p",
+        "text": "A shared vCore gives your server a share of the host machine's processor (up to one CPU thread per vCore under fair-use scheduling). Your server can burst when the node has spare capacity, so sustained single-core performance is not guaranteed at all times."
+      },
+      {
+        "type": "h2",
+        "text": "Backup slots"
+      },
+      {
+        "type": "p",
+        "text": "Each plan includes a fixed number of backup slots in your panel. A backup slot holds one saved snapshot of your server files so you can restore your world before making major updates or plugin changes."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Create a manual backup before updating Minecraft or installing new mods.",
+          "When all slots are full, older snapshots must be rotated or deleted before creating a new one."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "art-install-plugin",
+    "slug": "how-to-install-a-plugin",
+    "title": "How to install a plugin on Paper or Purpur",
+    "category": "Mods & Plugins",
+    "summary": "Basic steps to add .jar plugins to a Java plugin-capable server.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "Plugins work on Java server software such as Paper or Purpur. Vanilla, Fabric, and Forge servers do not load Bukkit/Spigot plugins."
+      },
+      {
+        "type": "ol",
+        "items": [
+          "Stop your server cleanly in the control panel.",
+          "Download the plugin .jar file built for your exact Minecraft version from its official source.",
+          "Upload the .jar file into the server's plugins/ folder.",
+          "Start the server and check the console for load messages or missing dependencies."
+        ]
+      },
+      {
+        "type": "note",
+        "text": "[TODO: confirm supported method (e.g. panel file manager, SFTP, or plugin installer)]"
+      }
+    ]
+  },
+  {
+    "id": "art-open-ticket",
+    "slug": "how-to-open-a-support-ticket",
+    "title": "How to open a support ticket",
+    "category": "Support",
+    "summary": "Reach our support team with the details needed to solve your issue within 24 hours.",
+    "updated": "2026-12-04",
+    "blocks": [
+      {
+        "type": "p",
+        "text": "We aim to answer all support tickets within 24 hours. Before submitting a request, check the status page to see if an incident or planned maintenance is already posted."
+      },
+      {
+        "type": "h2",
+        "text": "What to include in your request"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "The email address on your account.",
+          "Your server name or IP:port (for technical or abuse issues).",
+          "For billing questions, your invoice reference code.",
+          "Recent console log lines or error messages, if applicable."
+        ]
+      }
+    ]
+  }
+]

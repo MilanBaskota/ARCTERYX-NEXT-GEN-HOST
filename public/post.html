@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post — Blog — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Read a blog post from ARCTERYX | NEXT-GEN HOST.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/post.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="section" data-reveal>
+      <div class="site-container post-container">
+        <a href="/blog.html" class="back-link">&larr; Back to Blog</a>
+
+        <article id="postBodyWrap" hidden>
+          <p class="muted-note mono" id="postDate"></p>
+          <h1 id="postTitle"></h1>
+          <p class="lead" id="postSummary"></p>
+          <div class="doc-blocks post-blocks" id="postBlocks"></div>
+        </article>
+
+        <div class="empty-state" id="postNotFound" hidden>
+          <h2 class="empty-state-title">Post not found</h2>
+          <p class="empty-state-message">We could not find that blog post.</p>
+          <a href="/blog.html" class="btn btn-primary btn-sm">Back to Blog</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/post.js"></script>
+</body>
+</html>

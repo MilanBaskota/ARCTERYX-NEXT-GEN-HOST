@@ -12,6 +12,11 @@
  * - getSettings(): Promise<{
  *     brandName: string,
  *     tagline: string,
+ *     companyLegalName: string,
+ *     registrationStatus: string,
+ *     legalReviewed: boolean,
+ *     turnstileSiteKey: string,
+ *     siteUrl: string,
  *     location: string,
  *     nodeLocation: string,
  *     supportPromise: string,
@@ -68,12 +73,36 @@
  * - getArticles(): Promise<Array<{
  *     id: string,
  *     slug: string,
- *     category: string,
  *     title: string,
+ *     category: string,
  *     summary: string,
- *     body: string,
- *     updatedAt: string
+ *     updated: string,
+ *     blocks: Array<{ type: "p"|"h2"|"ul"|"ol"|"code"|"note", text?: string, items?: string[] }>
  *   }>>
+ * - getArticle(slug: string): Promise<object | null>
+ * - getPosts(): Promise<Array<{
+ *     id: string,
+ *     slug: string,
+ *     title: string,
+ *     date: string,
+ *     summary: string,
+ *     blocks: Array<{ type: "p"|"h2"|"ul"|"ol"|"code"|"note", text?: string, items?: string[] }>
+ *   }>>
+ * - getPost(slug: string): Promise<object | null>
+ * - getStatus(): Promise<{
+ *     updated: string,
+ *     components: Array<{ id: string, name: string, state: "operational"|"degraded"|"outage"|"maintenance" }>,
+ *     incidents: Array<{ id: string, title: string, state: string, startedAt: string, resolvedAt: string|null, updates: Array<{ at: string, text: string }> }>,
+ *     maintenance: Array<{ id: string, title: string, startsAt: string, endsAt: string, note: string }>
+ *   }>
+ * - createSupportRequest(payload: {
+ *     name: string,
+ *     email: string,
+ *     category: string,
+ *     serverName?: string,
+ *     message: string,
+ *     cfTurnstileToken?: string
+ *   }): Promise<{ ok: boolean, reference?: string, error?: string }>
  * - getPopups(): Promise<Array<{
  *     id: string,
  *     tag?: string,
@@ -127,19 +156,31 @@ const API_BASE = "";
 
 async function requestJson(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
-    credentials: "same-origin",
+    credentials: "include",
     ...options,
   });
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    const err = new Error(body.error || `Request failed (${res.status})`);
+    const errObj = body && typeof body.error === "object" && body.error !== null ? body.error : null;
+    const message = errObj?.message || (typeof body.error === "string" ? body.error : "") || `Request failed (${res.status})`;
+    const err = new Error(message);
+    err.code = errObj?.code || "UNKNOWN_ERROR";
     err.status = res.status;
-    err.body = body;
+    err.details = errObj || body;
     throw err;
   }
 
   return res.json();
+}
+
+export async function getDemoStatus() {
+  try {
+    const data = await requestJson("/api/public/mock-status");
+    return Boolean(data && data.demoMode);
+  } catch {
+    return false;
+  }
 }
 
 export async function getFeatures() {
@@ -179,9 +220,40 @@ export async function getArticles() {
   return Array.isArray(data) ? data : [];
 }
 
-export async function getArticleBySlug(slug) {
+export async function getArticle(slug) {
   const articles = await getArticles();
   return articles.find((item) => item.slug === slug) || null;
+}
+
+export async function getArticleBySlug(slug) {
+  return getArticle(slug);
+}
+
+export async function getPosts() {
+  const data = await requestJson("/api/public/posts");
+  return Array.isArray(data) ? data : [];
+}
+
+export async function getPost(slug) {
+  const posts = await getPosts();
+  return posts.find((item) => item.slug === slug) || null;
+}
+
+export async function getStatus() {
+  return requestJson("/api/public/status");
+}
+
+// Mock implementation until the Fastify support-request endpoint is wired here
+export async function createSupportRequest(payload) {
+  if (!payload || !payload.name || !payload.email || !payload.message) {
+    return { ok: false, error: "Please complete all required fields." };
+  }
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "";
+  for (let i = 0; i < 6; i += 1) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return { ok: true, reference: `REQ-${code}` };
 }
 
 export async function getPopups() {
@@ -199,11 +271,103 @@ export async function getLocations() {
   return Array.isArray(data) ? data : [];
 }
 
-export async function createOrder(payload) {
-  return requestJson("/api/orders", {
+// --- Auth API ---
+
+export async function register(payload) {
+  return requestJson("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+  });
+}
+
+export async function verifyEmail(token) {
+  return requestJson("/api/auth/verify-email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerification(email) {
+  return requestJson("/api/auth/resend-verification", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function login(payload) {
+  return requestJson("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function logout() {
+  return requestJson("/api/auth/logout", {
+    method: "POST",
+  });
+}
+
+export async function getMe() {
+  return requestJson("/api/auth/me");
+}
+
+export async function forgotPassword(email) {
+  return requestJson("/api/auth/forgot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(payload) {
+  return requestJson("/api/auth/reset", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function changePassword(payload) {
+  return requestJson("/api/auth/change-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+// --- Catalog, Orders & Provisioning API ---
+
+export async function getCatalog() {
+  return requestJson("/api/catalog");
+}
+
+export async function createOrder(payload, idempotencyKey) {
+  const headers = { "Content-Type": "application/json" };
+  if (idempotencyKey) {
+    headers["Idempotency-Key"] = idempotencyKey;
+  }
+  return requestJson("/api/orders", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function getOrder(id) {
+  return requestJson(`/api/orders/${encodeURIComponent(id)}`);
+}
+
+export async function getServerStatus(id) {
+  return requestJson(`/api/servers/${encodeURIComponent(id)}/status`);
+}
+
+export async function markDemoServerPaid(serverId) {
+  return requestJson(`/api/mock/servers/${encodeURIComponent(serverId)}/mark-paid`, {
+    method: "POST",
   });
 }
 

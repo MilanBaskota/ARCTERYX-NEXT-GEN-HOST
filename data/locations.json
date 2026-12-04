@@ -1,7 +1,7 @@
 [
   {
     "id": "india-1",
-    "cityCountry": "[TODO: provider location]",
-    "note": "Single VPS (control plane and game node) in India. [TODO: confirm exact city and provider network details]"
+    "cityCountry": "India (city to be confirmed)",
+    "note": "Hosted in India. Ping depends on your internet provider and distance."
   }
 ]

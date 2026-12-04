@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Blog List Page Styles (blog.html)
+   ========================================================================== */
+
+.blog-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.blog-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.blog-card-link {
+  margin-top: auto;
+  font-weight: 600;
+  color: var(--color-brand);
+  text-decoration: underline;
+}

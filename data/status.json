@@ -1,0 +1,27 @@
+{
+  "updated": "[TODO: set by owner]",
+  "components": [
+    {
+      "id": "website",
+      "name": "Website",
+      "state": "operational"
+    },
+    {
+      "id": "customer-panel",
+      "name": "Customer panel",
+      "state": "operational"
+    },
+    {
+      "id": "game-servers",
+      "name": "Game servers",
+      "state": "operational"
+    },
+    {
+      "id": "billing-payments",
+      "name": "Billing and payments",
+      "state": "operational"
+    }
+  ],
+  "incidents": [],
+  "maintenance": []
+}

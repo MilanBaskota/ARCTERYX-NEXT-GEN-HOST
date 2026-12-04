@@ -1,0 +1,99 @@
+/* ==========================================================================
+   Service Status Page Styles (status.html)
+   ========================================================================== */
+
+.status-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.overall-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.overall-banner--operational {
+  border-left: 5px solid var(--color-success);
+}
+
+.overall-banner--degraded {
+  border-left: 5px solid var(--color-warning);
+}
+
+.overall-banner--maintenance {
+  border-left: 5px solid var(--color-accent);
+}
+
+.overall-banner--outage {
+  border-left: 5px solid var(--color-danger);
+}
+
+.components-list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.component-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.component-row:last-child {
+  border-bottom: none;
+}
+
+.component-name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.badge-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border-color: transparent;
+}
+
+.incidents-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.incident-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.incident-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.incident-head h3 {
+  margin: 0;
+}
+
+.incident-updates {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Log in to your ARCTERYX | NEXT-GEN HOST customer account.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/auth.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="section" data-reveal>
+      <div class="site-container auth-wrap">
+        <div class="card auth-card">
+          <div>
+            <p class="eyebrow">Account</p>
+            <h1>Log in</h1>
+          </div>
+
+          <div class="status-banner status-banner--success" id="authNoticeBox" role="status" hidden></div>
+          <div class="status-banner status-banner--error" id="authErrorBox" role="alert" hidden></div>
+
+          <div class="resend-wrap" id="loginResendWrap" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="loginResendBtn">Send the verification link again</button>
+            <p class="muted-note" id="loginResendStatus" hidden></p>
+          </div>
+
+          <form id="loginForm" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" name="email" required autocomplete="email" aria-describedby="loginEmailError">
+              <span class="field-error" id="loginEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="loginPassword">Password</label>
+              <div class="password-row">
+                <input type="password" id="loginPassword" name="password" required autocomplete="current-password" aria-describedby="loginPasswordError">
+                <button type="button" class="btn btn-secondary btn-sm" id="loginPwToggle" aria-pressed="false">Show</button>
+              </div>
+              <span class="field-error" id="loginPasswordError" role="alert"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="loginSubmitBtn">Log in</button>
+          </form>
+
+          <div class="auth-links">
+            <a href="/account/forgot.html" class="inline-link">Forgot password?</a>
+            <a href="/account/register.html" class="inline-link">Create an account</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/auth.js"></script>
+</body>
+</html>

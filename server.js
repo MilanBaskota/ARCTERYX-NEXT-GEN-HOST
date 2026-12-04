@@ -6,6 +6,7 @@ const path = require("path");
 const express = require("express");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
+const { createMockApi } = require("./lib/mockApi");
 
 // Create the Express app and pick the port from .env or default to 3000
 const app = express();
@@ -28,6 +29,8 @@ const ALLOWED_PUBLIC_DATA = new Set([
   "faq",
   "announcements",
   "articles",
+  "posts",
+  "status",
   "popups",
   "software",
   "locations",
@@ -75,6 +78,11 @@ app.get("/api/public/settings", (req, res, next) => {
   }
 });
 
+// Route: GET /api/public/mock-status — tells frontend whether demo mode (MOCK_API=true) is active
+app.get("/api/public/mock-status", (req, res) => {
+  res.json({ demoMode: process.env.MOCK_API === "true" });
+});
+
 // Route: GET /api/public/:collection — serves the other allowlisted seed JSON files
 app.get("/api/public/:collection", (req, res, next) => {
   try {
@@ -88,6 +96,11 @@ app.get("/api/public/:collection", (req, res, next) => {
   }
 });
 
+// Mount the in-memory mock API ONLY when MOCK_API=true
+if (process.env.MOCK_API === "true") {
+  app.use("/api", createMockApi({ readSeedJson }));
+}
+
 // Catch-all 404 for any unknown /api/* path — always return JSON, never HTML
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "API route not found" });
@@ -97,6 +110,11 @@ app.use("/api", (req, res) => {
 app.use("/admin", express.static(ADMIN_DIR));
 app.use("/account", express.static(ACCOUNT_DIR));
 app.use(express.static(PUBLIC_DIR));
+
+// Serve the friendly 404 page for any unknown non-API route
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
+});
 
 // Final error handler so broken JSON or read errors return clean JSON on /api
 app.use((err, req, res, next) => {

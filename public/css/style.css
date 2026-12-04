@@ -271,7 +271,7 @@ button {
 
 @media (max-width: 1124px) {
   .primary-navigation,
-  .header-actions .primary-btn,
+  .header-actions .header-auth-slot,
   .header-actions .currency-toggle {
     display: none;
   }
@@ -283,6 +283,65 @@ button {
   .mobile-menu {
     display: flex;
   }
+}
+
+.header-auth-slot,
+.mobile-auth-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.demo-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: 8px var(--space-4);
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  border-top: 1px solid var(--color-warning);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.demo-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+body.has-demo-banner {
+  padding-bottom: 44px;
+}
+
+.account-guard-skeleton {
+  padding: var(--space-10) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeleton-line {
+  height: 18px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  max-width: 520px;
+}
+
+.skeleton-title {
+  height: 28px;
+  max-width: 280px;
+}
+
+.skeleton-short {
+  max-width: 340px;
 }
 
 @media (max-width: 480px) {

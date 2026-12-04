@@ -62,14 +62,9 @@ function renderSoftwareList(items) {
     .join("");
 }
 
-// Apply factual settings (node location and support channels)
+// Apply factual settings (support channels; hide Discord link if empty)
 function applySettings(settings) {
   if (!settings || typeof settings !== "object") return;
-
-  const nodeEl = document.getElementById("featuresNodeLocation");
-  if (nodeEl) {
-    nodeEl.textContent = settings.nodeLocation || "[TODO]";
-  }
 
   const promiseEl = document.getElementById("featuresSupportPromise");
   if (promiseEl && settings.supportPromise) {
@@ -82,12 +77,14 @@ function applySettings(settings) {
   }
 
   const discordEl = document.getElementById("featuresDiscord");
-  if (discordEl && settings.discordUrl) {
-    const val = String(settings.discordUrl).trim();
+  if (discordEl) {
+    const val = String(settings.discordUrl || "").trim();
     if (/^https?:\/\//i.test(val)) {
       discordEl.innerHTML = `<a href="${escapeHtml(val)}" target="_blank" rel="noopener noreferrer">Discord community</a>`;
+      discordEl.hidden = false;
     } else {
-      discordEl.textContent = `Discord: ${val}`;
+      discordEl.textContent = "";
+      discordEl.hidden = true;
     }
   }
 

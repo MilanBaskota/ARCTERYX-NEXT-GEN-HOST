@@ -134,11 +134,15 @@ function applySupportStrip(settings) {
   const emailEl = document.getElementById("homeSupportEmail");
 
   if (promiseEl && settings.supportPromise) promiseEl.textContent = settings.supportPromise;
-  if (discordEl && settings.discordUrl) {
-    const url = String(settings.discordUrl).trim();
-    discordEl.innerHTML = /^https?:\/\//i.test(url)
-      ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Join our Discord</a>`
-      : escapeHtml(`Discord: ${url}`);
+  if (discordEl) {
+    const url = String(settings.discordUrl || "").trim();
+    if (/^https?:\/\//i.test(url)) {
+      discordEl.innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Join our Discord</a>`;
+      discordEl.hidden = false;
+    } else {
+      discordEl.textContent = "";
+      discordEl.hidden = true;
+    }
   }
   if (emailEl && settings.email) {
     const mail = String(settings.email).trim();

@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Knowledge Base Page Styles (knowledge-base.html)
+   ========================================================================== */
+
+.kb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.kb-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.kb-search-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 460px;
+}
+
+.kb-search-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.kb-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.kb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.kb-chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.kb-chip.is-active,
+.kb-chip[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-color: var(--color-brand);
+}
+
+.kb-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.kb-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.kb-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.kb-card-link {
+  margin-top: auto;
+  font-weight: 600;
+  color: var(--color-brand);
+  text-decoration: underline;
+}

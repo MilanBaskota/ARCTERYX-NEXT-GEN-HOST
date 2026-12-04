@@ -2,7 +2,13 @@
   {
     "id": "wood",
     "name": "Wood",
+    "enabled": true,
     "featured": false,
+    "billingPeriods": ["monthly"],
+    "supports": {
+      "plugins": true,
+      "mods": false
+    },
     "ramGb": 2,
     "vCores": 1,
     "vCoreType": "shared",
@@ -11,7 +17,7 @@
     "storageType": "NVMe",
     "backups": 2,
     "supportsPlugins": true,
-    "supportsMods": true,
+    "supportsMods": false,
     "supportsJava": true,
     "supportsBedrock": true,
     "highlights": [
@@ -33,7 +39,13 @@
   {
     "id": "stone",
     "name": "Stone",
+    "enabled": true,
     "featured": false,
+    "billingPeriods": ["monthly"],
+    "supports": {
+      "plugins": true,
+      "mods": false
+    },
     "ramGb": 4,
     "vCores": 2,
     "vCoreType": "shared",
@@ -42,7 +54,7 @@
     "storageType": "NVMe",
     "backups": 3,
     "supportsPlugins": true,
-    "supportsMods": true,
+    "supportsMods": false,
     "supportsJava": true,
     "supportsBedrock": true,
     "highlights": [
@@ -64,7 +76,13 @@
   {
     "id": "iron",
     "name": "Iron",
+    "enabled": true,
     "featured": true,
+    "billingPeriods": ["monthly"],
+    "supports": {
+      "plugins": true,
+      "mods": true
+    },
     "ramGb": 6,
     "vCores": 3,
     "vCoreType": "shared",
@@ -95,7 +113,13 @@
   {
     "id": "diamond",
     "name": "Diamond",
+    "enabled": true,
     "featured": false,
+    "billingPeriods": ["monthly"],
+    "supports": {
+      "plugins": true,
+      "mods": true
+    },
     "ramGb": 8,
     "vCores": 4,
     "vCoreType": "shared",

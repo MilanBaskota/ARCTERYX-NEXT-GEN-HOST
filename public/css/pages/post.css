@@ -1,0 +1,30 @@
+/* ==========================================================================
+   Single Blog Post Page Styles (post.html)
+   ========================================================================== */
+
+.post-container {
+  max-width: 780px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: var(--space-5);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.back-link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.post-blocks {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+#postNotFound .btn {
+  margin-top: var(--space-4);
+}

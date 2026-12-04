@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node -e \"process.env.MOCK_API = process.env.MOCK_API || 'true'; const app = require('./server.js'); const p = Number(process.env.PORT) || 3000; app.listen(p, () => console.log('ARCTERYX dev server listening on http://localhost:' + p));\"",
+    "sitemap": "node scripts/build-sitemap.js"
   },
   "keywords": [
     "minecraft",

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Support — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Open a support request for billing, technical help, sales questions, or abuse reports. Tickets are answered within 24 hours.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/contact.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container">
+        <p class="eyebrow">Support</p>
+        <h1>Contact &amp; Support Request</h1>
+        <p class="lead">Send us a message below. Support tickets are answered within 24 hours.</p>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container contact-grid">
+        <div class="card">
+          <h2>Open a support request</h2>
+
+          <div class="status-banner status-banner--success" id="contactSuccessBox" role="status" hidden>
+            <p class="banner-title">Support request received</p>
+            <p>Reference number: <strong class="mono" id="contactRefCode"></strong></p>
+            <p id="contactSuccessPromise">Tickets are answered within 24 hours.</p>
+          </div>
+
+          <div class="status-banner status-banner--error" id="contactErrorBox" role="alert" hidden></div>
+
+          <form id="supportRequestForm" class="contact-form" novalidate>
+            <!-- Anti-spam honeypot hidden off-screen from human visitors -->
+            <div class="hp-field" aria-hidden="true">
+              <label for="contactWebsite">Website</label>
+              <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label for="contactName">Name <span aria-hidden="true">*</span></label>
+              <input type="text" id="contactName" name="name" required autocomplete="name" aria-describedby="contactNameError">
+              <span class="field-error" id="contactNameError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactEmail">Email <span aria-hidden="true">*</span></label>
+              <input type="email" id="contactEmail" name="email" required autocomplete="email" aria-describedby="contactEmailError">
+              <span class="field-error" id="contactEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactCategory">Category <span aria-hidden="true">*</span></label>
+              <select id="contactCategory" name="category" required aria-describedby="contactCategoryError">
+                <option value="">Select a category</option>
+                <option value="Billing">Billing</option>
+                <option value="Technical">Technical</option>
+                <option value="Sales question">Sales question</option>
+                <option value="Report abuse">Report abuse</option>
+                <option value="Other">Other</option>
+              </select>
+              <span class="field-error" id="contactCategoryError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="contactServerName">Server name (optional)</label>
+              <input type="text" id="contactServerName" name="serverName" autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <div class="label-row">
+                <label for="contactMessage">Message <span aria-hidden="true">*</span></label>
+                <span class="muted-note mono" id="messageCounter">0 / 2000</span>
+              </div>
+              <textarea id="contactMessage" name="message" rows="5" maxlength="2000" required aria-describedby="contactMessageError messageCounter"></textarea>
+              <span class="field-error" id="contactMessageError" role="alert"></span>
+            </div>
+
+            <div id="turnstileContainer" class="turnstile-box" hidden></div>
+
+            <button type="submit" class="btn btn-primary" id="contactSubmitBtn">Submit request</button>
+          </form>
+        </div>
+
+        <aside class="contact-sidebar">
+          <article class="card side-card">
+            <h2>Support channels</h2>
+            <dl class="side-meta">
+              <div id="contactDiscordRow" hidden>
+                <dt>Discord</dt>
+                <dd id="contactDiscord"></dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd id="contactSidebarEmail">support@example.com</dd>
+              </div>
+              <div>
+                <dt>Support hours</dt>
+                <dd id="contactSupportHours">Daily 9:00 AM - 9:00 PM NPT. Tickets are answered within 24 hours.</dd>
+              </div>
+            </dl>
+            <a href="/status.html" class="btn btn-secondary btn-sm" id="contactStatusLink">Check status page</a>
+          </article>
+
+          <article class="callout">
+            <h3>Reporting abuse?</h3>
+            <p>Abuse reports should include the server address (IP:port or subdomain) and any relevant timestamps or details so we can investigate promptly.</p>
+          </article>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/contact.js"></script>
+</body>
+</html>

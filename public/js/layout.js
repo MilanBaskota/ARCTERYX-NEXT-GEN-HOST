@@ -6,7 +6,7 @@
  * Ported from SMART-Website header/footer/mobile-menu/social-icon patterns.
  */
 
-import { getSettings } from "./api.js";
+import { getDemoStatus, getMe, getSettings, logout } from "./api.js";
 import { getCurrency, setCurrency, updateBoundPrices } from "./currency.js";
 
 const BRAND_WORDMARK = "ARCTERYX | NEXT-GEN HOST";
@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   { label: "Plans", href: "/plans.html" },
   { label: "Features", href: "/features.html" },
   { label: "Locations", href: "/locations.html" },
-  { label: "Knowledge Base", href: "/kb.html" },
+  { label: "Knowledge Base", href: "/knowledge-base.html" },
   { label: "FAQ", href: "/faq.html" },
   { label: "Status", href: "/status.html" },
   { label: "Contact", href: "/contact.html" },
@@ -28,7 +28,8 @@ const EXPLORE_LINKS = [
   { label: "Locations & Ping", href: "/locations.html" },
   { label: "Java vs Bedrock", href: "/java-vs-bedrock.html" },
   { label: "Mods & Plugins", href: "/mods-plugins.html" },
-  { label: "Knowledge Base", href: "/kb.html" },
+  { label: "Knowledge Base", href: "/knowledge-base.html" },
+  { label: "Blog", href: "/blog.html" },
   { label: "FAQ", href: "/faq.html" },
   { label: "About", href: "/about.html" },
 ];
@@ -38,8 +39,9 @@ const LEGAL_LINKS = [
   { label: "Privacy Policy", href: "/legal/privacy.html" },
   { label: "Refund Policy", href: "/legal/refund-policy.html" },
   { label: "Acceptable Use", href: "/legal/acceptable-use.html" },
-  { label: "Honest Service Statement", href: "/legal/honest-service.html" },
+  { label: "Service Statement", href: "/legal/service-statement.html" },
   { label: "Minecraft Notice", href: "/legal/minecraft-notice.html" },
+  { label: "Company Info", href: "/legal/company-info.html" },
 ];
 
 const SOCIAL_ICONS = {
@@ -80,7 +82,13 @@ function isRealUrl(value) {
   if (!value || typeof value !== "string") return false;
   const trimmed = value.trim();
   if (!trimmed || trimmed.startsWith("[TODO")) return false;
-  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/");
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/") || /^[a-z0-9._/-]+\.html$/i.test(trimmed);
+}
+
+function resolveNavHref(value) {
+  const trimmed = String(value || "").trim();
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) return trimmed;
+  return `/${trimmed}`;
 }
 
 function isRealEmail(value) {
@@ -145,7 +153,7 @@ function renderHeader(targetEl) {
       </nav>
       <div class="header-actions">
         ${buildCurrencyToggleMarkup(activeCurrency)}
-        <a href="/login.html" class="primary-btn">Log In</a>
+        <span class="header-auth-slot" id="headerAuthSlot" hidden></span>
         <button type="button" class="ham-btn" id="hamBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
           <span></span>
           <span></span>
@@ -157,7 +165,7 @@ function renderHeader(targetEl) {
       ${mobileLinks}
       <div class="mobile-menu-footer">
         ${buildCurrencyToggleMarkup(activeCurrency)}
-        <a href="/login.html" class="primary-btn">Log In</a>
+        <span class="mobile-auth-slot" id="mobileAuthSlot" hidden></span>
       </div>
     </div>
   `;
@@ -180,7 +188,7 @@ function renderFooter(targetEl) {
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="/index.html" class="footer-brand-title" data-setting="brandName">${BRAND_WORDMARK}</a>
-          <p class="footer-tagline" data-setting="tagline">[TODO: short tagline from owner]</p>
+          <p class="footer-tagline" data-setting="tagline">Minecraft server hosting for Nepal, India and beyond.</p>
           <div class="footer-social" id="footerSocialLinks" hidden></div>
         </div>
 
@@ -192,11 +200,11 @@ function renderFooter(targetEl) {
         <div>
           <h4 class="footer-heading">Support</h4>
           <ul class="footer-links">
-            <li><span id="footerDiscordWrap">[TODO: Discord invite URL]</span></li>
-            <li><span id="footerEmailWrap">[TODO: support email]</span></li>
+            <li id="footerDiscordItem" hidden><span id="footerDiscordWrap"></span></li>
+            <li><span id="footerEmailWrap">support@example.com</span></li>
             <li><a href="/status.html" id="footerStatusLink">Status Page</a></li>
             <li><span data-setting="supportPromise">Tickets answered within 24 hours</span></li>
-            <li><span data-setting="supportHours">[TODO: support hours]</span></li>
+            <li><span data-setting="supportHours">Daily 9:00 AM - 9:00 PM NPT. Tickets are answered within 24 hours.</span></li>
           </ul>
         </div>
 
@@ -207,9 +215,9 @@ function renderFooter(targetEl) {
       </div>
 
       <div class="footer-cta" id="footerCtaBanner">
-        <p class="footer-cta-text" data-setting="footerCtaText">[TODO: footer CTA text]</p>
+        <p class="footer-cta-text" data-setting="footerCtaText">Ready to launch your Minecraft server?</p>
         <a href="/plans.html" class="footer-cta-btn" id="footerCtaBtn">
-          <span data-setting="footerCtaLabel">View Plans</span>
+          <span data-setting="footerCtaLabel">View plans</span>
         </a>
       </div>
 
@@ -234,12 +242,15 @@ function applySettingsToLayout(settings) {
     }
   });
 
+  const discordItem = document.getElementById("footerDiscordItem");
   const discordWrap = document.getElementById("footerDiscordWrap");
-  if (discordWrap) {
+  if (discordItem && discordWrap) {
     if (isRealUrl(settings.discordUrl)) {
       discordWrap.innerHTML = `<a href="${escapeHtml(settings.discordUrl)}" target="_blank" rel="noopener noreferrer">Discord Community</a>`;
-    } else if (settings.discordUrl) {
-      discordWrap.textContent = settings.discordUrl;
+      discordItem.hidden = false;
+    } else {
+      discordWrap.textContent = "";
+      discordItem.hidden = true;
     }
   }
 
@@ -254,7 +265,7 @@ function applySettingsToLayout(settings) {
 
   const statusLink = document.getElementById("footerStatusLink");
   if (statusLink && isRealUrl(settings.statusPageUrl)) {
-    statusLink.setAttribute("href", settings.statusPageUrl);
+    statusLink.setAttribute("href", resolveNavHref(settings.statusPageUrl));
   }
 
   const ctaBanner = document.getElementById("footerCtaBanner");
@@ -264,7 +275,7 @@ function applySettingsToLayout(settings) {
     ctaBanner.style.display = hasCta ? "" : "none";
   }
   if (ctaBtn && isRealUrl(settings.footerCtaLink)) {
-    ctaBtn.setAttribute("href", settings.footerCtaLink);
+    ctaBtn.setAttribute("href", resolveNavHref(settings.footerCtaLink));
   }
 
   const socialContainer = document.getElementById("footerSocialLinks");
@@ -362,6 +373,50 @@ function bindFooterBehaviours() {
   }
 }
 
+function renderAuthControls(user) {
+  const desktopSlot = document.getElementById("headerAuthSlot");
+  const mobileSlot = document.getElementById("mobileAuthSlot");
+
+  const loggedInHtml = `
+    <a href="/account/dashboard.html" class="nav-links">My account</a>
+    <button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>
+  `;
+  const loggedOutHtml = `<a href="/account/login.html" class="primary-btn">Log in</a>`;
+  const markup = user ? loggedInHtml : loggedOutHtml;
+
+  [desktopSlot, mobileSlot].forEach((slot) => {
+    if (!slot) return;
+    slot.innerHTML = markup;
+    slot.hidden = false;
+  });
+
+  document.querySelectorAll("[data-logout-btn]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      try {
+        await logout();
+      } catch {
+        // Ignore logout network error and return to home
+      }
+      window.location.href = "/index.html";
+    });
+  });
+}
+
+function renderDemoBanner() {
+  if (document.getElementById("demoModeBanner")) return;
+  const banner = document.createElement("div");
+  banner.id = "demoModeBanner";
+  banner.className = "demo-banner";
+  banner.setAttribute("role", "status");
+  banner.innerHTML = `
+    <span class="demo-banner-text">Demo mode: accounts and orders are fake and reset when the server restarts.</span>
+    <span class="demo-banner-actions" id="demoBannerActions"></span>
+  `;
+  document.body.appendChild(banner);
+  document.body.classList.add("has-demo-banner");
+}
+
 export async function initLayout() {
   ensureBaseStylesheet();
 
@@ -385,11 +440,21 @@ export async function initLayout() {
   bindFooterBehaviours();
   updateBoundPrices(document);
 
-  try {
-    const settings = await getSettings();
-    applySettingsToLayout(settings);
-  } catch {
-    // Keep safe defaults already rendered in the footer if settings fail to load
+  const [settingsRes, meRes, demoRes] = await Promise.allSettled([
+    getSettings(),
+    getMe(),
+    getDemoStatus(),
+  ]);
+
+  if (settingsRes.status === "fulfilled") {
+    applySettingsToLayout(settingsRes.value);
+  }
+
+  const user = meRes.status === "fulfilled" && meRes.value ? meRes.value.user : null;
+  renderAuthControls(user);
+
+  if (demoRes.status === "fulfilled" && demoRes.value === true) {
+    renderDemoBanner();
   }
 }
 

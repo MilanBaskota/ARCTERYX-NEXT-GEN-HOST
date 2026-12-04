@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Article — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Read a Minecraft hosting knowledge base guide on ARCTERYX | NEXT-GEN HOST.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/article.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="section" data-reveal>
+      <div class="site-container article-container">
+        <a href="/knowledge-base.html" class="back-link">&larr; Back to Knowledge Base</a>
+
+        <article id="articleBodyWrap" hidden>
+          <div class="article-meta">
+            <span class="badge" id="articleCategory"></span>
+            <span class="muted-note mono" id="articleUpdated"></span>
+          </div>
+          <h1 id="articleTitle"></h1>
+          <p class="lead" id="articleSummary"></p>
+          <div class="doc-blocks article-blocks" id="articleBlocks"></div>
+
+          <div class="card article-feedback">
+            <p class="feedback-prompt" id="helpfulPrompt">Was this helpful?</p>
+            <div class="btn-group" id="helpfulButtons">
+              <button type="button" class="btn btn-secondary btn-sm" data-helpful="yes">Yes</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-helpful="no">No</button>
+            </div>
+            <p class="muted-note" id="helpfulThanks" hidden>Thanks for your feedback.</p>
+          </div>
+
+          <div class="callout article-help-cta">
+            <p>Still need help? <a href="/contact.html" class="inline-link">Open a support request</a>.</p>
+          </div>
+        </article>
+
+        <div class="empty-state" id="articleNotFound" hidden>
+          <h2 class="empty-state-title">Article not found</h2>
+          <p class="empty-state-message">We could not find that knowledge base guide. It may have been moved or removed.</p>
+          <a href="/knowledge-base.html" class="btn btn-primary btn-sm">Browse all articles</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/article.js"></script>
+</body>
+</html>

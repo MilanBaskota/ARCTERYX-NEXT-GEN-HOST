@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Shared Auth Pages Styles (register, login, forgot, reset, verify-email)
+   ========================================================================== */
+
+.auth-wrap {
+  max-width: 480px;
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field input[type="password"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.password-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.password-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.strength-hint {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: 0.88rem;
+  color: var(--color-text-secondary);
+}
+
+.checkbox-field input {
+  margin-top: 3px;
+}
+
+.field-error {
+  min-height: 1em;
+  font-size: 0.82rem;
+  color: var(--color-danger);
+}
+
+.status-banner {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+}
+
+.status-banner--success {
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  color: var(--color-text);
+}
+
+.status-banner--error {
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.demo-only-box {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning);
+  font-size: 0.86rem;
+  word-break: break-all;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 0.88rem;
+}
+
+.inline-link {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.resend-wrap {
+  margin-top: var(--space-2);
+}

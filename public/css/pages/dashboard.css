@@ -1,0 +1,14 @@
+/* ==========================================================================
+   Customer Dashboard Stub Styles (account/dashboard.html)
+   ========================================================================== */
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.dash-card .btn {
+  margin-top: auto;
+}
