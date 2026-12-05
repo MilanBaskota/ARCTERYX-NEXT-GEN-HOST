@@ -32,6 +32,7 @@ export function computeEstimatedTotal(state, catalog) {
 export function renderOrderSummary(container, state, catalog) {
   if (!container) return;
   const currency = getCurrency();
+  const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   const plan = catalog.plans.find((p) => p.id === state.planId);
   const sw = catalog.software.find((s) => s.id === state.softwareId);
   const loc = catalog.locations.find((l) => l.id === state.locationId);
@@ -42,10 +43,12 @@ export function renderOrderSummary(container, state, catalog) {
     .map(([id, qty]) => {
       const addon = catalog.addons.find((a) => a.id === id);
       const unitLabel = addon ? formatPrice(addon.prices, currency) : "Price on request";
-      return `<div class="summary-row"><span>${escapeHtml(addon?.name || id)} &times; ${qty}</span><span>${escapeHtml(unitLabel)}</span></div>`;
+      const tag = isDev && addon?.placeholder ? ' <span class="unconfirmed-price-tag">unconfirmed price</span>' : "";
+      return `<div class="summary-row"><span>${escapeHtml(addon?.name || id)} &times; ${qty}</span><span>${escapeHtml(unitLabel)}${tag}</span></div>`;
     })
     .join("");
 
+  const planTag = isDev && plan?.placeholder ? ' <span class="unconfirmed-price-tag">unconfirmed price</span>' : "";
   const estText = plan
     ? hasUnknown && total === 0
       ? "Price on request"
@@ -55,7 +58,7 @@ export function renderOrderSummary(container, state, catalog) {
   container.innerHTML = `
     <div class="summary-list">
       <div class="summary-row"><span>Plan</span><span>${escapeHtml(plan ? `${plan.name} (${state.billingPeriod})` : "None")}</span></div>
-      <div class="summary-row"><span>Plan price</span><span>${escapeHtml(plan ? formatPrice(plan.prices, currency) : "—")}</span></div>
+      <div class="summary-row"><span>Plan price</span><span>${escapeHtml(plan ? formatPrice(plan.prices, currency) : "—")}${planTag}</span></div>
       ${addonRows}
       <div class="summary-row"><span>Software</span><span>${escapeHtml(sw ? `${sw.name} (${state.version})` : "—")}</span></div>
       <div class="summary-row"><span>Server name</span><span>${escapeHtml(state.serverName || "—")}</span></div>
@@ -63,7 +66,7 @@ export function renderOrderSummary(container, state, catalog) {
     </div>
     <div class="summary-total">
       <span>Estimated total, confirmed on your invoice</span>
-      <span>${escapeHtml(estText)}</span>
+      <span>${escapeHtml(estText)}${planTag}</span>
     </div>
   `;
 }

@@ -8,6 +8,12 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const { createMockApi } = require("./lib/mockApi");
 
+// Production safety guard: never allow the in-memory mock API in production
+if (process.env.NODE_ENV === "production" && process.env.MOCK_API === "true") {
+  console.error("FATAL: MOCK_API=true is not allowed when NODE_ENV=production. Exiting.");
+  process.exit(1);
+}
+
 // Create the Express app and pick the port from .env or default to 3000
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -78,10 +84,12 @@ app.get("/api/public/settings", (req, res, next) => {
   }
 });
 
-// Route: GET /api/public/mock-status — tells frontend whether demo mode (MOCK_API=true) is active
-app.get("/api/public/mock-status", (req, res) => {
-  res.json({ demoMode: process.env.MOCK_API === "true" });
-});
+// Route: GET /api/public/mock-status — ONLY available when MOCK_API=true (404 otherwise)
+if (process.env.MOCK_API === "true") {
+  app.get("/api/public/mock-status", (req, res) => {
+    res.json({ demoMode: true });
+  });
+}
 
 // Route: GET /api/public/:collection — serves the other allowlisted seed JSON files
 app.get("/api/public/:collection", (req, res, next) => {
@@ -124,6 +132,27 @@ app.use((err, req, res, next) => {
   }
   return res.status(500).send("Internal server error");
 });
+
+// Warn in production if any plan or add-on still has placeholder: true
+function warnPlaceholderPricesInProduction() {
+  if (process.env.NODE_ENV !== "production") return;
+  const flagged = [];
+  for (const collection of ["plans", "addons"]) {
+    const items = readSeedJson(collection);
+    if (Array.isArray(items)) {
+      items.forEach((item) => {
+        if (item && item.placeholder === true) {
+          flagged.push(`${collection}:${item.id || item.name}`);
+        }
+      });
+    }
+  }
+  if (flagged.length > 0) {
+    console.warn(`WARNING: Placeholder prices active in production: ${flagged.join(", ")}`);
+  }
+}
+
+warnPlaceholderPricesInProduction();
 
 // Start listening for HTTP requests when run directly
 if (require.main === module) {

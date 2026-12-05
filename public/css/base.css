@@ -304,6 +304,19 @@ p:last-child {
   color: var(--color-muted);
 }
 
+.unconfirmed-price-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .plan-specs {
   margin: 0;
   display: grid;

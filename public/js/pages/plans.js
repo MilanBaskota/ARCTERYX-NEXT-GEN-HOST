@@ -54,7 +54,7 @@ function renderPlanCards() {
 
   empty.hidden = true;
   cachedPlans.forEach((plan) => {
-    grid.appendChild(createPlanCard(plan, { includeCurrency: true }));
+    grid.appendChild(createPlanCard(plan, { includeCurrency: true, showUnconfirmedLabel: true }));
   });
 }
 
@@ -133,12 +133,13 @@ function renderAddons() {
     );
     if (items.length === 0) return "";
 
+    const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     const listMarkup = items
       .map(
         (addon) => `
           <li>
             <span>${escapeHtml(addon.name)}:</span>
-            <span class="addon-price" data-addon-price>${escapeHtml(formatPrice(addon.prices, currency))} per month</span>
+            <span class="addon-price" data-addon-price>${escapeHtml(formatPrice(addon.prices, currency))} per month${isDev && addon.placeholder ? ' <span class="unconfirmed-price-tag">unconfirmed price</span>' : ""}</span>
           </li>
         `
       )

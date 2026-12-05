@@ -12,8 +12,12 @@ import { escapeHtml } from "./escape.js";
  * @param {{ includeCurrency?: boolean }} options
  */
 export function createPlanCard(plan, options = {}) {
-  const { includeCurrency = false } = options;
+  const { includeCurrency = false, showUnconfirmedLabel = false } = options;
   const currency = getCurrency();
+  const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+  const unconfirmedTag = showUnconfirmedLabel && isDev && plan.placeholder
+    ? `<span class="unconfirmed-price-tag">unconfirmed price</span>`
+    : "";
   const card = document.createElement("article");
   card.className = plan.featured ? "card plan-card plan-card--featured" : "card plan-card";
 
@@ -45,6 +49,7 @@ export function createPlanCard(plan, options = {}) {
     <p class="plan-price">
       <strong class="plan-price-amount">${escapeHtml(formatPrice(plan.prices, currency))}</strong>
       <span class="plan-price-cycle">/ month</span>
+      ${unconfirmedTag}
     </p>
     <dl class="plan-specs">
       <div><dt>RAM</dt><dd>${escapeHtml(plan.ramGb)} GB</dd></div>

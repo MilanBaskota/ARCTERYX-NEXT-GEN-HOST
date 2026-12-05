@@ -27,8 +27,9 @@ Single source of truth for the customer authentication, catalog, ordering, and p
 - **Errors**: `VALIDATION` (400), `TOKEN_INVALID` (400)
 
 ### `POST /api/auth/resend-verification`
+- **Rate limits**: enforced per IP and per normalized email address (`RATE_LIMITED` 429 with `Retry-After` header and `error.retryAfterSeconds`).
 - **Request**: `{ "email": string }`
-- **200 Success**: `{ "ok": true, "message": "If an unverified account exists for that email, a new verification link has been sent.", "demoVerificationUrl"?: string }`
+- **200 Success**: `{ "ok": true, "message": "If an unverified account exists for that email, a new verification link has been sent." }` (always returns the exact same response whether the email exists, does not exist, or is already verified)
 - **Errors**: `VALIDATION` (400), `RATE_LIMITED` (429)
 
 ### `POST /api/auth/login`
