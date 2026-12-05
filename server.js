@@ -7,12 +7,38 @@ const express = require("express");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const { createMockApi } = require("./lib/mockApi");
+const { createRequestsRouter } = require("./lib/requestsRoute");
+const { createContactRouter } = require("./lib/contactRoute");
+
+const IS_PROD = process.env.NODE_ENV !== "development";
 
 // Production safety guard: never allow the in-memory mock API in production
-if (process.env.NODE_ENV === "production" && process.env.MOCK_API === "true") {
-  console.error("FATAL: MOCK_API=true is not allowed when NODE_ENV=production. Exiting.");
+if (IS_PROD && process.env.MOCK_API === "true") {
+  console.error("FATAL: MOCK_API=true is not allowed in production. Exiting.");
   process.exit(1);
 }
+
+// Production startup validation
+if (IS_PROD) {
+  const siteOrigin = typeof process.env.SITE_ORIGIN === "string" ? process.env.SITE_ORIGIN.trim() : "";
+  if (!siteOrigin || !siteOrigin.startsWith("https://")) {
+    console.error("FATAL: SITE_ORIGIN is missing or does not start with https:// in production. Exiting.");
+    process.exit(1);
+  }
+  const requestSalt = typeof process.env.REQUEST_SALT === "string" ? process.env.REQUEST_SALT.trim() : "";
+  if (!requestSalt || requestSalt.length < 32) {
+    console.error("FATAL: REQUEST_SALT is missing or shorter than 32 characters in production. Exiting.");
+    process.exit(1);
+  }
+  if (!process.env.TRUST_PROXY || !process.env.TRUST_PROXY.trim()) {
+    console.warn("WARNING: TRUST_PROXY is empty. Rate limiting will use the direct socket IP.");
+  }
+  if (!process.env.DISCORD_WEBHOOK_URL || !process.env.DISCORD_WEBHOOK_URL.trim()) {
+    console.warn("WARNING: DISCORD_WEBHOOK_URL is empty. New server requests will not send Discord notifications.");
+  }
+}
+
+const IS_MOCK = !IS_PROD && process.env.MOCK_API === "true";
 
 // Create the Express app and pick the port from .env or default to 3000
 const app = express();
@@ -26,7 +52,6 @@ const ACCOUNT_DIR = path.join(ROOT_DIR, "account");
 const DATA_DIR = path.join(ROOT_DIR, "data");
 
 // Only allow reading these specific JSON seed files through /api/public/*
-// (prevents anyone from requesting arbitrary files on disk)
 const ALLOWED_PUBLIC_DATA = new Set([
   "features",
   "settings",
@@ -42,27 +67,79 @@ const ALLOWED_PUBLIC_DATA = new Set([
   "locations",
 ]);
 
-// Add basic security headers (CSP disabled for simple local static scripts)
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: false,
+      reportOnly: false,
+      directives: {
+        defaultSrc: ["'none'"],
+        scriptSrc: ["'self'", "https://challenges.cloudflare.com"],
+        styleSrc: ["'self'"],
+        imgSrc: ["'self'", "data:"],
+        connectSrc: ["'self'"],
+        frameSrc: ["https://challenges.cloudflare.com"],
+      },
+    },
+  })
+);
+const rawTrustProxy = (process.env.TRUST_PROXY || "").trim().toLowerCase();
+if (rawTrustProxy === "true") {
+  app.set("trust proxy", true);
+} else if (rawTrustProxy && /^\d+$/.test(rawTrustProxy)) {
+  app.set("trust proxy", Number(rawTrustProxy));
+} else {
+  app.set("trust proxy", false);
+}
 
-// Parse JSON request bodies and cookies
+// Mount /api/requests and /api/contact before global express.json() so their 20kb limits apply
+const requestsRouter = createRequestsRouter({ readSeedJson, isProd: IS_PROD });
+app.use("/api/requests", (req, res, next) => {
+  try {
+    const features = readSeedJson("features");
+    if (!features || features.requests !== true) {
+      return res.status(404).json({ error: "API route not found" });
+    }
+  } catch {
+    return res.status(404).json({ error: "API route not found" });
+  }
+  return requestsRouter(req, res, next);
+});
+
+const contactRouter = createContactRouter({ isProd: IS_PROD });
+app.use("/api/contact", (req, res, next) => {
+  try {
+    const features = readSeedJson("features");
+    if (!features || features.contact !== true) {
+      return res.status(404).json({ error: "API route not found" });
+    }
+  } catch {
+    return res.status(404).json({ error: "API route not found" });
+  }
+  return contactRouter(req, res, next);
+});
+
 app.use(express.json());
 app.use(cookieParser());
 
-// Helper: safely read and parse a JSON file from the /data folder
 function readSeedJson(name) {
-  if (!ALLOWED_PUBLIC_DATA.has(name)) {
-    return null;
-  }
+  if (!ALLOWED_PUBLIC_DATA.has(name)) return null;
   const filePath = path.join(DATA_DIR, `${name}.json`);
-  if (!fs.existsSync(filePath)) {
-    return null;
-  }
-  const raw = fs.readFileSync(filePath, "utf8");
-  return JSON.parse(raw);
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, "utf8"));
 }
 
-// Route: GET /api/public/features — returns feature flags (e.g., trial, reviews)
+function isAccountsEnabled() {
+  if (!IS_PROD) return true;
+  try {
+    const features = readSeedJson("features");
+    return Boolean(features && features.accounts === true);
+  } catch {
+    return false;
+  }
+}
+
+// Public feature flags and settings
 app.get("/api/public/features", (req, res, next) => {
   try {
     const data = readSeedJson("features");
@@ -73,7 +150,6 @@ app.get("/api/public/features", (req, res, next) => {
   }
 });
 
-// Route: GET /api/public/settings — returns public site settings (brand, footer, hours)
 app.get("/api/public/settings", (req, res, next) => {
   try {
     const data = readSeedJson("settings");
@@ -84,47 +160,52 @@ app.get("/api/public/settings", (req, res, next) => {
   }
 });
 
-// Route: GET /api/public/mock-status — ONLY available when MOCK_API=true (404 otherwise)
-if (process.env.MOCK_API === "true") {
+// Demo status endpoint: ONLY mounted when MOCK_API=true and not in production
+if (IS_MOCK) {
   app.get("/api/public/mock-status", (req, res) => {
     res.json({ demoMode: true });
   });
 }
 
-// Route: GET /api/public/:collection — serves the other allowlisted seed JSON files
 app.get("/api/public/:collection", (req, res, next) => {
   try {
     const data = readSeedJson(req.params.collection);
-    if (data === null) {
-      return res.status(404).json({ error: "Public collection not found" });
-    }
+    if (data === null) return res.status(404).json({ error: "Public collection not found" });
     return res.json(data);
   } catch (err) {
     return next(err);
   }
 });
 
-// Mount the in-memory mock API ONLY when MOCK_API=true
-if (process.env.MOCK_API === "true") {
+// In production, block account/order/server/mock API paths with JSON 404
+if (IS_PROD) {
+  app.use(["/api/auth", "/api/orders", "/api/servers", "/api/mock"], (req, res) => {
+    res.status(404).json({ error: "API route not found" });
+  });
+} else if (IS_MOCK) {
   app.use("/api", createMockApi({ readSeedJson }));
 }
 
-// Catch-all 404 for any unknown /api/* path — always return JSON, never HTML
+// Catch-all 404 for any unknown /api/* path — always return JSON
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
 
-// Serve static files for the public site, admin dashboard, and customer account area
+// Serve static files ONLY from public/, admin/, and (when enabled) account/
 app.use("/admin", express.static(ADMIN_DIR));
-app.use("/account", express.static(ACCOUNT_DIR));
+app.use("/account", (req, res, next) => {
+  if (!isAccountsEnabled()) {
+    return res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
+  }
+  return express.static(ACCOUNT_DIR)(req, res, next);
+});
 app.use(express.static(PUBLIC_DIR));
 
-// Serve the friendly 404 page for any unknown non-API route
+// Friendly 404 page for any unknown non-API route (including blocked /.env, /.git, /data, etc.)
 app.use((req, res) => {
   res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
 });
 
-// Final error handler so broken JSON or read errors return clean JSON on /api
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
   if (req.path.startsWith("/api")) {
@@ -133,9 +214,8 @@ app.use((err, req, res, next) => {
   return res.status(500).send("Internal server error");
 });
 
-// Warn in production if any plan or add-on still has placeholder: true
 function warnPlaceholderPricesInProduction() {
-  if (process.env.NODE_ENV !== "production") return;
+  if (!IS_PROD) return;
   const flagged = [];
   for (const collection of ["plans", "addons"]) {
     const items = readSeedJson(collection);
@@ -154,7 +234,6 @@ function warnPlaceholderPricesInProduction() {
 
 warnPlaceholderPricesInProduction();
 
-// Start listening for HTTP requests when run directly
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`ARCTERYX dev server listening on http://localhost:${PORT}`);

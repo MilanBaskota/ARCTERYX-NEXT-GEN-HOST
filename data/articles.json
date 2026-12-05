@@ -9,7 +9,7 @@
     "blocks": [
       {
         "type": "p",
-        "text": "Minecraft: Java Edition connects using a server IP address (or hostname) and a TCP port. The standard default port for Java servers is 25565, though shared hosts often assign a specific port shown on your dashboard."
+        "text": "Minecraft: Java Edition connects using a server IP address (or hostname) and a TCP port. The standard default port for Java servers is 25565, though shared hosts often assign a specific port sent to you once your server is ready."
       },
       {
         "type": "h2",
@@ -18,7 +18,7 @@
       {
         "type": "ol",
         "items": [
-          "Open your customer dashboard or control panel and copy the server IP:port.",
+          "Check the setup details sent to you and copy the server IP:port.",
           "Launch Minecraft: Java Edition matching your server version.",
           "Click Multiplayer, then click Add Server (or Direct Connection).",
           "Paste the full IP:port into the Server Address field and click Join Server."
@@ -66,19 +66,18 @@
     "slug": "open-control-panel",
     "title": "How to open the control panel for the first time",
     "category": "Control Panel",
-    "summary": "Set up your initial Pterodactyl panel login from your customer dashboard.",
+    "summary": "Access your Pterodactyl panel once your server setup details are sent.",
     "updated": "2026-12-04",
     "blocks": [
       {
         "type": "p",
-        "text": "After your order is verified and server provisioning finishes, your server is managed through the Pterodactyl web panel."
+        "text": "After your payment is confirmed and our team sets up your server, you will receive your Pterodactyl panel details."
       },
       {
         "type": "ol",
         "items": [
-          "Log in to your customer dashboard and open your server details.",
-          "Complete the first-time panel password setup if prompted.",
-          "[TODO: panel URL and first-login steps]"
+          "Open https://panel.watermelonmc.fun in your browser.",
+          "[TODO: owner to confirm first-login steps]"
         ]
       },
       {
@@ -152,12 +151,12 @@
     "slug": "how-to-open-a-support-ticket",
     "title": "How to open a support ticket",
     "category": "Support",
-    "summary": "Reach our support team with the details needed to solve your issue within 24 hours.",
+    "summary": "Reach our support team with the details needed to solve your issue within 8 hours.",
     "updated": "2026-12-04",
     "blocks": [
       {
         "type": "p",
-        "text": "We aim to answer all support tickets within 24 hours. Before submitting a request, check the status page to see if an incident or planned maintenance is already posted."
+        "text": "We reply to all support tickets within 8 hours. Before submitting a request, check the status page to see if an incident or planned maintenance is already posted."
       },
       {
         "type": "h2",
@@ -168,7 +167,7 @@
         "items": [
           "The email address on your account.",
           "Your server name or IP:port (for technical or abuse issues).",
-          "For billing questions, your invoice reference code.",
+          "For billing questions, your request reference code.",
           "Recent console log lines or error messages, if applicable."
         ]
       }

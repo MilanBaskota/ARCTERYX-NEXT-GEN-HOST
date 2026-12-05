@@ -6,8 +6,11 @@
  * Ported from SMART-Website header/footer/mobile-menu/social-icon patterns.
  */
 
-import { getDemoStatus, getMe, getSettings, logout } from "./api.js";
+import { getFeatures, getMe, getSettings, logout } from "./api.js";
 import { getCurrency, setCurrency, updateBoundPrices } from "./currency.js";
+import { isPlaceholder } from "./ui/placeholder.js";
+
+const EA_BANNER_KEY = "arcteryx_ea_banner_dismissed";
 
 const BRAND_WORDMARK = "ARCTERYX | NEXT-GEN HOST";
 
@@ -79,9 +82,8 @@ function escapeHtml(str) {
 }
 
 function isRealUrl(value) {
-  if (!value || typeof value !== "string") return false;
+  if (isPlaceholder(value) || typeof value !== "string") return false;
   const trimmed = value.trim();
-  if (!trimmed || trimmed.startsWith("[TODO")) return false;
   return /^https?:\/\//i.test(trimmed) || trimmed.startsWith("/") || /^[a-z0-9._/-]+\.html$/i.test(trimmed);
 }
 
@@ -92,7 +94,7 @@ function resolveNavHref(value) {
 }
 
 function isRealEmail(value) {
-  return typeof value === "string" && value.includes("@") && !value.trim().startsWith("[TODO");
+  return typeof value === "string" && !isPlaceholder(value) && value.includes("@");
 }
 
 function detectPlatformIcon(label, url) {
@@ -201,10 +203,10 @@ function renderFooter(targetEl) {
           <h4 class="footer-heading">Support</h4>
           <ul class="footer-links">
             <li id="footerDiscordItem" hidden><span id="footerDiscordWrap"></span></li>
-            <li><span id="footerEmailWrap">support@example.com</span></li>
+            <li id="footerEmailItem" hidden><span id="footerEmailWrap"></span></li>
             <li><a href="/status.html" id="footerStatusLink">Status Page</a></li>
-            <li><span data-setting="supportPromise">Tickets answered within 24 hours</span></li>
-            <li><span data-setting="supportHours">Daily 9:00 AM - 9:00 PM NPT. Tickets are answered within 24 hours.</span></li>
+            <li><span data-setting="supportReplyPromise">We reply within 8 hours at any time, and much faster during our business hours.</span></li>
+            <li id="footerBusinessHoursItem" hidden><span id="footerBusinessHours"></span></li>
           </ul>
         </div>
 
@@ -232,8 +234,20 @@ function renderFooter(targetEl) {
   `;
 }
 
+function applyRobotsMeta(indexing) {
+  if (indexing !== false) return;
+  let meta = document.querySelector('meta[name="robots"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.setAttribute("name", "robots");
+    document.head.appendChild(meta);
+  }
+  meta.setAttribute("content", "noindex, nofollow");
+}
+
 function applySettingsToLayout(settings) {
   if (!settings || typeof settings !== "object") return;
+  applyRobotsMeta(settings.indexing);
 
   document.querySelectorAll("[data-setting]").forEach((el) => {
     const key = el.getAttribute("data-setting");
@@ -254,12 +268,28 @@ function applySettingsToLayout(settings) {
     }
   }
 
+  const emailItem = document.getElementById("footerEmailItem");
   const emailWrap = document.getElementById("footerEmailWrap");
   if (emailWrap) {
     if (isRealEmail(settings.email)) {
       emailWrap.innerHTML = `<a href="mailto:${escapeHtml(settings.email)}">${escapeHtml(settings.email)}</a>`;
-    } else if (settings.email) {
-      emailWrap.textContent = settings.email;
+      if (emailItem) emailItem.hidden = false;
+    } else {
+      emailWrap.textContent = "";
+      if (emailItem) emailItem.hidden = true;
+    }
+  }
+
+  const hoursItem = document.getElementById("footerBusinessHoursItem");
+  const hoursEl = document.getElementById("footerBusinessHours");
+  if (hoursItem && hoursEl) {
+    const bh = String(settings.businessHours || "").trim();
+    if (bh && !isPlaceholder(bh)) {
+      hoursEl.textContent = `Business hours: ${bh}`;
+      hoursItem.hidden = false;
+    } else {
+      hoursEl.textContent = "";
+      hoursItem.hidden = true;
     }
   }
 
@@ -373,16 +403,16 @@ function bindFooterBehaviours() {
   }
 }
 
-function renderAuthControls(user) {
+function renderAuthControls(user, accountsEnabled) {
   const desktopSlot = document.getElementById("headerAuthSlot");
   const mobileSlot = document.getElementById("mobileAuthSlot");
 
-  const loggedInHtml = `
-    <a href="/account/dashboard.html" class="nav-links">My account</a>
-    <button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>
-  `;
-  const loggedOutHtml = `<a href="/account/login.html" class="primary-btn">Log in</a>`;
-  const markup = user ? loggedInHtml : loggedOutHtml;
+  let markup = `<a href="/request.html" class="primary-btn">Request a server</a>`;
+  if (accountsEnabled) {
+    markup = user
+      ? `<a href="/account/dashboard.html" class="nav-links">My account</a><button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>`
+      : `<a href="/account/login.html" class="primary-btn">Log in</a>`;
+  }
 
   [desktopSlot, mobileSlot].forEach((slot) => {
     if (!slot) return;
@@ -390,31 +420,39 @@ function renderAuthControls(user) {
     slot.hidden = false;
   });
 
-  document.querySelectorAll("[data-logout-btn]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      btn.disabled = true;
-      try {
-        await logout();
-      } catch {
-        // Ignore logout network error and return to home
-      }
-      window.location.href = "/index.html";
+  if (accountsEnabled && user) {
+    document.querySelectorAll("[data-logout-btn]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        try { await logout(); } catch { /* ignore */ }
+        window.location.href = "/index.html";
+      });
     });
-  });
+  }
 }
 
-function renderDemoBanner() {
-  if (document.getElementById("demoModeBanner")) return;
-  const banner = document.createElement("div");
-  banner.id = "demoModeBanner";
-  banner.className = "demo-banner";
-  banner.setAttribute("role", "status");
-  banner.innerHTML = `
-    <span class="demo-banner-text">Demo mode: accounts and orders are fake and reset when the server restarts.</span>
-    <span class="demo-banner-actions" id="demoBannerActions"></span>
+function renderEarlyAccessBanner() {
+  if (document.getElementById("earlyAccessBanner")) return;
+  try {
+    if (window.localStorage.getItem(EA_BANNER_KEY) === "1") return;
+  } catch { /* ignore blocked storage */ }
+
+  const bar = document.createElement("div");
+  bar.id = "earlyAccessBanner";
+  bar.className = "early-access-bar";
+  bar.setAttribute("role", "region");
+  bar.setAttribute("aria-label", "Early access notice");
+  bar.innerHTML = `
+    <span>Early access: we set up servers by hand. Expect a reply within 8 hours.</span>
+    <button type="button" class="early-access-dismiss" aria-label="Dismiss early access notice">&times;</button>
   `;
-  document.body.appendChild(banner);
-  document.body.classList.add("has-demo-banner");
+  bar.querySelector(".early-access-dismiss").addEventListener("click", () => {
+    try {
+      window.localStorage.setItem(EA_BANNER_KEY, "1");
+    } catch { /* ignore */ }
+    bar.remove();
+  });
+  document.body.prepend(bar);
 }
 
 export async function initLayout() {
@@ -436,26 +474,27 @@ export async function initLayout() {
 
   renderHeader(headerEl);
   renderFooter(footerEl);
+  renderEarlyAccessBanner();
   bindHeaderBehaviours(headerEl);
   bindFooterBehaviours();
   updateBoundPrices(document);
 
-  const [settingsRes, meRes, demoRes] = await Promise.allSettled([
+  const [settingsRes, featuresRes] = await Promise.allSettled([
     getSettings(),
-    getMe(),
-    getDemoStatus(),
+    getFeatures(),
   ]);
 
   if (settingsRes.status === "fulfilled") {
     applySettingsToLayout(settingsRes.value);
   }
 
-  const user = meRes.status === "fulfilled" && meRes.value ? meRes.value.user : null;
-  renderAuthControls(user);
-
-  if (demoRes.status === "fulfilled" && demoRes.value === true) {
-    renderDemoBanner();
+  const accountsEnabled = featuresRes.status === "fulfilled" && featuresRes.value?.accounts === true;
+  let user = null;
+  if (accountsEnabled) {
+    const meRes = await Promise.allSettled([getMe()]);
+    user = meRes[0].status === "fulfilled" ? meRes[0].value?.user || null : null;
   }
+  renderAuthControls(user, accountsEnabled);
 }
 
 function onDomReady(fn) {

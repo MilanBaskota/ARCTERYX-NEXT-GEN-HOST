@@ -292,6 +292,31 @@ button {
   gap: var(--space-2);
 }
 
+.early-access-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 6px var(--space-4);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.early-access-dismiss {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: inherit;
+  border-radius: var(--radius-sm);
+  width: 24px;
+  height: 24px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .demo-banner {
   position: fixed;
   left: 0;
@@ -845,4 +870,18 @@ body.has-demo-banner {
     transform: none !important;
     transition: none !important;
   }
+}
+
+.missing-data-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
 }

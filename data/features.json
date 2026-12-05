@@ -1,4 +1,7 @@
 {
   "trial": false,
-  "reviews": false
+  "reviews": false,
+  "accounts": false,
+  "requests": true,
+  "contact": true
 }

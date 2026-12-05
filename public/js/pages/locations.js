@@ -6,6 +6,7 @@
 import { getLocations, getSettings } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
 import { getIconSvg } from "../ui/icons.js";
+import { isPlaceholder, missingDataTagHtml } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 // Render location cards from data/locations.json
@@ -30,7 +31,7 @@ function renderLocations(locations, settings) {
           <div class="location-card-head">
             <div>
               <p class="eyebrow">${escapeHtml(regionName)}</p>
-              <h2>${escapeHtml(loc.cityCountry || "[TODO: provider location]")}</h2>
+              <h2>${isPlaceholder(loc.cityCountry) ? `Not available yet${missingDataTagHtml("locations.cityCountry")}` : escapeHtml(loc.cityCountry)}</h2>
             </div>
             <span class="location-icon">${getIconSvg("globe")}</span>
           </div>

@@ -188,6 +188,9 @@ export async function getFeatures() {
   return {
     trial: Boolean(data && data.trial),
     reviews: Boolean(data && data.reviews),
+    accounts: Boolean(data && data.accounts),
+    requests: Boolean(data && data.requests),
+    contact: Boolean(data && data.contact),
   };
 }
 
@@ -243,17 +246,12 @@ export async function getStatus() {
   return requestJson("/api/public/status");
 }
 
-// Mock implementation until the Fastify support-request endpoint is wired here
 export async function createSupportRequest(payload) {
-  if (!payload || !payload.name || !payload.email || !payload.message) {
-    return { ok: false, error: "Please complete all required fields." };
-  }
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 6; i += 1) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return { ok: true, reference: `REQ-${code}` };
+  return requestJson("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
 }
 
 export async function getPopups() {
@@ -382,5 +380,15 @@ export async function submitPaymentProof(invoiceId, payload) {
     method: "POST",
     headers: isFormData ? undefined : { "Content-Type": "application/json" },
     body: isFormData ? payload : JSON.stringify(payload),
+  });
+}
+
+// --- Early-Access Server Requests ---
+
+export async function createRequest(payload) {
+  return requestJson("/api/requests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
 }

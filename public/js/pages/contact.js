@@ -6,29 +6,45 @@
 
 import { createSupportRequest, getSettings } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
+import { isPlaceholder } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 const MAX_MESSAGE_LEN = 2000;
+const RENDERED_AT = Date.now();
 
 function applyContactSidebar(settings) {
   if (!settings || typeof settings !== "object") return;
 
+  const emailRow = document.getElementById("contactEmailRow");
   const emailEl = document.getElementById("contactSidebarEmail");
   const mail = String(settings.supportEmail || settings.email || "").trim();
-  if (emailEl && mail) {
-    emailEl.innerHTML = mail.includes("@") && !mail.startsWith("[TODO")
-      ? `<a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`
-      : escapeHtml(mail);
+  if (emailEl) {
+    if (mail.includes("@") && !isPlaceholder(mail)) {
+      emailEl.innerHTML = `<a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`;
+      if (emailRow) emailRow.hidden = false;
+    } else {
+      emailEl.textContent = "";
+      if (emailRow) emailRow.hidden = true;
+    }
   }
 
+  const hoursRow = document.getElementById("contactHoursRow");
   const hoursEl = document.getElementById("contactSupportHours");
-  if (hoursEl && settings.supportHours) {
-    hoursEl.textContent = settings.supportHours;
+  const bh = String(settings.businessHours || "").trim();
+  if (hoursEl) {
+    if (bh && !isPlaceholder(bh)) {
+      hoursEl.textContent = bh;
+      if (hoursRow) hoursRow.hidden = false;
+    } else {
+      hoursEl.textContent = "";
+      if (hoursRow) hoursRow.hidden = true;
+    }
   }
 
   const promiseEl = document.getElementById("contactSuccessPromise");
-  if (promiseEl && settings.supportPromise) {
-    promiseEl.textContent = settings.supportPromise;
+  const replyPromise = settings.supportReplyPromise || settings.supportPromise;
+  if (promiseEl && replyPromise) {
+    promiseEl.textContent = replyPromise;
   }
 
   const discordRow = document.getElementById("contactDiscordRow");
@@ -80,13 +96,13 @@ function setFieldError(inputId, errorId, message) {
 
 function validateForm() {
   const rules = [
-    ["contactName", "contactNameError", (v) => !v && "Please enter your name."],
-    ["contactEmail", "contactEmailError", (v) => (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && "Please enter a valid email address."],
+    ["contactName", "contactNameError", (v) => (v.length < 2 || v.length > 80) && "Name must be between 2 and 80 characters."],
+    ["contactEmail", "contactEmailError", (v) => (!v || v.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && "Please enter a valid email address."],
     ["contactCategory", "contactCategoryError", (v) => !v && "Please choose a category."],
     [
       "contactMessage",
       "contactMessageError",
-      (v) => (!v && "Please enter your message.") || (v.length > MAX_MESSAGE_LEN && `Message must be ${MAX_MESSAGE_LEN} characters or fewer.`),
+      (v) => (v.length < 10 && "Message must be at least 10 characters.") || (v.length > MAX_MESSAGE_LEN && `Message must be ${MAX_MESSAGE_LEN} characters or fewer.`),
     ],
   ];
 
@@ -137,6 +153,8 @@ function bindSupportForm() {
     if (!validateForm()) return;
 
     const payload = {
+      website: hp ? hp.value : "",
+      renderedAt: RENDERED_AT,
       name: document.getElementById("contactName").value.trim(),
       email: document.getElementById("contactEmail").value.trim(),
       category: document.getElementById("contactCategory").value.trim(),
@@ -153,16 +171,23 @@ function bindSupportForm() {
     try {
       const result = await createSupportRequest(payload);
       if (!result || result.ok !== true) {
-        errorBox.textContent = (result && result.error) || "Could not send support request. Please try again.";
+        errorBox.textContent = "Could not send support request. Please try again.";
         errorBox.hidden = false;
         return;
       }
 
-      refCodeEl.textContent = result.reference || "REQ-PENDING";
+      refCodeEl.textContent = result.reference || "MSG-PENDING";
       successBox.hidden = false;
       form.reset();
       counterEl.textContent = `0 / ${MAX_MESSAGE_LEN}`;
     } catch (err) {
+      const fields = err.details && err.details.fields;
+      if (fields && typeof fields === "object") {
+        if (fields.name) setFieldError("contactName", "contactNameError", fields.name);
+        if (fields.email) setFieldError("contactEmail", "contactEmailError", fields.email);
+        if (fields.category) setFieldError("contactCategory", "contactCategoryError", fields.category);
+        if (fields.message) setFieldError("contactMessage", "contactMessageError", fields.message);
+      }
       errorBox.textContent = err.message || "Could not send support request. Please try again.";
       errorBox.hidden = false;
     } finally {

@@ -9,6 +9,7 @@ node_modules/
 # User / admin uploads (private payment proofs, QR codes, etc.)
 uploads/
 public/uploads/
+data/private/
 
 # OS / editor / log files
 .DS_Store

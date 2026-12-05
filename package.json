@@ -8,8 +8,11 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node -e \"process.env.MOCK_API = process.env.MOCK_API || 'true'; const app = require('./server.js'); const p = Number(process.env.PORT) || 3000; app.listen(p, () => console.log('ARCTERYX dev server listening on http://localhost:' + p));\"",
-    "sitemap": "node scripts/build-sitemap.js"
+    "dev": "node -e \"process.env.NODE_ENV = 'development'; process.env.MOCK_API = process.env.MOCK_API || 'true'; const app = require('./server.js'); const p = Number(process.env.PORT) || 3000; app.listen(p, () => console.log('ARCTERYX dev server listening on http://localhost:' + p));\"",
+    "sitemap": "node scripts/build-sitemap.js",
+    "test:requests": "node scripts/test-requests.js",
+    "test:contact": "node scripts/test-contact.js",
+    "check:launch": "node scripts/check-launch.js"
   },
   "keywords": [
     "minecraft",

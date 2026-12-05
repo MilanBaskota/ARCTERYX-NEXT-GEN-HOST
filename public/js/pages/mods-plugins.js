@@ -5,6 +5,7 @@
 
 import { getSoftware } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
+import { isPlaceholder, missingDataTagHtml } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 const EDITION_GROUPS = [
@@ -14,9 +15,10 @@ const EDITION_GROUPS = [
 
 // Build markup for a single software card
 function renderSoftwareCard(sw) {
-  const versionsText = Array.isArray(sw.versions) && sw.versions.length
-    ? sw.versions.join(", ")
-    : "[TODO]";
+  const hasVersions = Array.isArray(sw.versions) && sw.versions.length > 0;
+  const versionsHtml = hasVersions
+    ? `<span class="mono">${escapeHtml(sw.versions.join(", "))}</span>`
+    : `Not available yet${missingDataTagHtml("software.versions")}`;
 
   return `
     <article class="card software-card">
@@ -32,7 +34,7 @@ function renderSoftwareCard(sw) {
           Mods: ${sw.supportsMods ? "Supported" : "Not supported"}
         </span>
       </div>
-      <p class="muted-note">Versions: <span class="mono">${escapeHtml(versionsText)}</span></p>
+      <p class="muted-note">Versions: ${versionsHtml}</p>
       ${sw.note ? `<p>${escapeHtml(sw.note)}</p>` : ""}
     </article>
   `;

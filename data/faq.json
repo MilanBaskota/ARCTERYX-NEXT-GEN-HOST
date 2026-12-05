@@ -1,5 +1,35 @@
 [
   {
+    "id": "how-to-order",
+    "category": "Ordering",
+    "question": "How do I order?",
+    "answer": "Pick a plan and submit a server request on our Request a server page. During early access, we do not take automated gateway or card payments."
+  },
+  {
+    "id": "how-to-pay",
+    "category": "Billing",
+    "question": "How do I pay?",
+    "answer": "Payment instructions are sent privately by us after you submit your request and receive a reference code. We never ask for payment before a request reference exists."
+  },
+  {
+    "id": "setup-time",
+    "category": "Setup",
+    "question": "How long until my server is ready?",
+    "answer": "Setup time after payment: [TODO: owner states a real time]."
+  },
+  {
+    "id": "missed-renewal",
+    "category": "Billing",
+    "question": "What happens if I miss a renewal?",
+    "answer": "There is a 3-day grace period after the renewal date, then suspension, and server data is deleted 7 days after termination."
+  },
+  {
+    "id": "registered-company",
+    "category": "Company",
+    "question": "Is this a registered company?",
+    "answer": "Business registration is in progress. See our Company information page for current details."
+  },
+  {
     "id": "shared-vcore",
     "category": "Plans & Specs",
     "question": "What does \"shared vCore\" mean?",
@@ -9,18 +39,12 @@
     "id": "java-bedrock",
     "category": "Minecraft",
     "question": "Do you support both Java and Bedrock editions?",
-    "answer": "Yes. You can choose Java or Bedrock server software during order setup."
-  },
-  {
-    "id": "manual-qr-payment",
-    "category": "Billing",
-    "question": "How do payments and server setup work at launch?",
-    "answer": "Your invoice shows our payment QR code and a unique reference code. After you submit your payment reference (and optional screenshot), an admin or billing staff member verifies it and automated provisioning starts."
+    "answer": "Yes. You can choose Java or Bedrock server software when you send your request."
   },
   {
     "id": "support-and-sla",
     "category": "Support",
     "question": "What support and uptime guarantees are included?",
-    "answer": "Support tickets are answered within 24 hours, alongside our Discord community and status page. We do not promise an uptime SLA."
+    "answer": "We reply within 8 hours at any time, and much faster during our business hours, alongside our status page. We do not promise an uptime SLA."
   }
 ]

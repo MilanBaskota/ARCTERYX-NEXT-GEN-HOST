@@ -6,6 +6,7 @@
 import { getSettings, getSoftware } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
 import { getIconSvg } from "../ui/icons.js";
+import { isPlaceholder, missingDataTagHtml } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 function populateIcons() {
@@ -36,9 +37,10 @@ function renderSoftwareList(items) {
   empty.hidden = true;
   grid.innerHTML = items
     .map((sw) => {
-      const versionsText = Array.isArray(sw.versions) && sw.versions.length
-        ? sw.versions.join(", ")
-        : "[TODO]";
+      const hasVersions = Array.isArray(sw.versions) && sw.versions.length > 0;
+      const versionsHtml = hasVersions
+        ? `<span class="mono">${escapeHtml(sw.versions.join(", "))}</span>`
+        : `Not available yet${missingDataTagHtml("software.versions")}`;
 
       return `
         <article class="card software-card">
@@ -54,7 +56,7 @@ function renderSoftwareList(items) {
               Mods: ${sw.supportsMods ? "Yes" : "No"}
             </span>
           </div>
-          <p class="muted-note">Versions: <span class="mono">${escapeHtml(versionsText)}</span></p>
+          <p class="muted-note">Versions: ${versionsHtml}</p>
           ${sw.note ? `<p>${escapeHtml(sw.note)}</p>` : ""}
         </article>
       `;
@@ -67,13 +69,21 @@ function applySettings(settings) {
   if (!settings || typeof settings !== "object") return;
 
   const promiseEl = document.getElementById("featuresSupportPromise");
-  if (promiseEl && settings.supportPromise) {
-    promiseEl.textContent = settings.supportPromise;
+  const replyPromise = settings.supportReplyPromise || settings.supportPromise;
+  if (promiseEl && replyPromise) {
+    promiseEl.textContent = replyPromise;
   }
 
   const hoursEl = document.getElementById("featuresSupportHours");
-  if (hoursEl && settings.supportHours) {
-    hoursEl.textContent = `Support hours: ${settings.supportHours}`;
+  if (hoursEl) {
+    const bh = String(settings.businessHours || "").trim();
+    if (bh && !isPlaceholder(bh)) {
+      hoursEl.textContent = `Business hours: ${bh}`;
+      hoursEl.hidden = false;
+    } else {
+      hoursEl.textContent = "";
+      hoursEl.hidden = true;
+    }
   }
 
   const discordEl = document.getElementById("featuresDiscord");
@@ -89,12 +99,14 @@ function applySettings(settings) {
   }
 
   const emailEl = document.getElementById("featuresEmail");
-  if (emailEl && settings.email) {
-    const mail = String(settings.email).trim();
-    if (mail.includes("@") && !mail.startsWith("[TODO")) {
+  if (emailEl) {
+    const mail = String(settings.email || "").trim();
+    if (mail.includes("@") && !isPlaceholder(mail)) {
       emailEl.innerHTML = `<a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`;
+      emailEl.hidden = false;
     } else {
-      emailEl.textContent = `Email: ${mail}`;
+      emailEl.textContent = "";
+      emailEl.hidden = true;
     }
   }
 

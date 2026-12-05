@@ -5,6 +5,7 @@
 
 import { getSettings } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
+import { isPlaceholder } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 function applyAboutSettings(settings) {
@@ -26,15 +27,20 @@ function applyAboutSettings(settings) {
   if (locEl && settings.location) {
     locEl.textContent = settings.location;
   }
-  if (promiseEl && settings.supportPromise) {
-    promiseEl.textContent = settings.supportPromise;
+  const replyPromise = settings.supportReplyPromise || settings.supportPromise;
+  if (promiseEl && replyPromise) {
+    promiseEl.textContent = replyPromise;
   }
 
   const mail = String(settings.supportEmail || settings.email || "").trim();
-  if (emailEl && mail) {
-    emailEl.innerHTML = mail.includes("@") && !mail.startsWith("[TODO")
-      ? `Email: <a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`
-      : escapeHtml(`Email: ${mail}`);
+  if (emailEl) {
+    if (mail.includes("@") && !isPlaceholder(mail)) {
+      emailEl.innerHTML = `Email: <a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`;
+      emailEl.hidden = false;
+    } else {
+      emailEl.textContent = "";
+      emailEl.hidden = true;
+    }
   }
 
   if (discordEl) {

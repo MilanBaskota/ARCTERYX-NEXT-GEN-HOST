@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request a Server — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Request a Minecraft server (Java or Bedrock) in NPR or INR during early access. No payment is taken upfront.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/request.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="page-intro" data-reveal>
+      <div class="site-container">
+        <p class="eyebrow">Early Access</p>
+        <h1>Request a Minecraft Server</h1>
+        <p class="lead">Tell us which plan and software you want. We review requests by hand and reply with your reference code and private payment instructions.</p>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="callout request-notice" role="note">
+          <p><strong>Do not send money yet.</strong> We will contact you with payment instructions and a reference code.</p>
+        </div>
+
+        <div class="request-grid">
+          <div class="card">
+            <div class="status-banner status-banner--error" id="requestErrorBox" role="alert" hidden></div>
+
+            <form id="serverRequestForm" class="request-form" novalidate>
+              <!-- Hidden honeypot field to catch automated bots -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="reqWebsite">Website</label>
+                <input type="text" id="reqWebsite" name="website" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div class="form-field">
+                <label for="reqName">Full name <span aria-hidden="true">*</span></label>
+                <input type="text" id="reqName" name="name" minlength="2" maxlength="80" required autocomplete="name" aria-describedby="reqNameError">
+                <span class="field-error" id="reqNameError" role="alert"></span>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="reqContactMethod">How to reach you <span aria-hidden="true">*</span></label>
+                  <select id="reqContactMethod" name="contactMethod" required aria-describedby="reqContactMethodError">
+                    <option value="Discord">Discord</option>
+                    <option value="Email">Email</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                  </select>
+                  <span class="field-error" id="reqContactMethodError" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="reqContact">Contact details <span aria-hidden="true">*</span></label>
+                  <input type="text" id="reqContact" name="contact" minlength="3" maxlength="120" required autocomplete="off" aria-describedby="reqContactHint reqContactError">
+                  <span class="field-hint" id="reqContactHint">Your Discord username (for example, @yourname).</span>
+                  <span class="field-error" id="reqContactError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="reqCountry">Country <span aria-hidden="true">*</span></label>
+                  <select id="reqCountry" name="country" required aria-describedby="reqCountryError">
+                    <option value="Nepal">Nepal</option>
+                    <option value="India">India</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <span class="field-error" id="reqCountryError" role="alert"></span>
+                </div>
+
+                <div class="form-field" id="reqCountryOtherWrap" hidden>
+                  <label for="reqCountryOther">Your country <span aria-hidden="true">*</span></label>
+                  <input type="text" id="reqCountryOther" name="countryOther" maxlength="60" autocomplete="country-name" aria-describedby="reqCountryOtherError">
+                  <span class="field-error" id="reqCountryOtherError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="reqPlan">Plan <span aria-hidden="true">*</span></label>
+                  <select id="reqPlan" name="planId" required aria-describedby="reqPlanError"></select>
+                  <span class="field-error" id="reqPlanError" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="reqCurrency">Billing currency <span aria-hidden="true">*</span></label>
+                  <select id="reqCurrency" name="currency" required aria-describedby="reqCurrencyError">
+                    <option value="NPR">NPR (Nepalese Rupee)</option>
+                    <option value="INR">INR (Indian Rupee)</option>
+                  </select>
+                  <span class="field-error" id="reqCurrencyError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="reqSoftware">Server software <span aria-hidden="true">*</span></label>
+                  <select id="reqSoftware" name="softwareId" required aria-describedby="reqSoftwareError"></select>
+                  <span class="field-error" id="reqSoftwareError" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="reqVersion">Minecraft version</label>
+                  <input type="text" id="reqVersion" name="version" value="Latest stable" maxlength="40" autocomplete="off" aria-describedby="reqVersionError">
+                  <span class="field-error" id="reqVersionError" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="reqServerName">Preferred server name <span aria-hidden="true">*</span></label>
+                <input type="text" id="reqServerName" name="serverName" minlength="3" maxlength="32" required autocomplete="off" placeholder="my-survival-smp" aria-describedby="reqServerNameHint reqServerNameError">
+                <span class="field-hint" id="reqServerNameHint">3–32 characters: letters, numbers, and hyphens only.</span>
+                <span class="field-error" id="reqServerNameError" role="alert"></span>
+              </div>
+
+              <div class="form-field">
+                <div class="label-row">
+                  <label for="reqNotes">Notes (optional)</label>
+                  <span class="muted-note mono" id="reqNotesCounter">0 / 1000</span>
+                </div>
+                <textarea id="reqNotes" name="notes" rows="4" maxlength="1000" aria-describedby="reqNotesError reqNotesCounter" placeholder="Any plugin/modpack notes, player count, or questions"></textarea>
+                <span class="field-error" id="reqNotesError" role="alert"></span>
+              </div>
+
+              <div class="form-field">
+                <label class="checkbox-label" for="reqAgreeTerms">
+                  <input type="checkbox" id="reqAgreeTerms" name="agreeTerms" required aria-describedby="reqAgreeTermsError">
+                  <span>I agree to the <a href="/legal/terms.html" target="_blank" rel="noopener noreferrer">Terms of Service</a> and <a href="/legal/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a> <span aria-hidden="true">*</span></span>
+                </label>
+                <span class="field-error" id="reqAgreeTermsError" role="alert"></span>
+              </div>
+
+              <div id="turnstileContainer" class="turnstile-box" hidden></div>
+
+              <button type="submit" class="btn btn-primary" id="reqSubmitBtn">Submit server request</button>
+            </form>
+
+            <div class="request-success" id="requestSuccessBox" role="status" hidden>
+              <p class="eyebrow">Request Received</p>
+              <h2>Your server request is queued</h2>
+              <div class="ref-box">
+                <span class="ref-label">Reference code</span>
+                <div class="ref-row">
+                  <strong class="ref-code mono" id="reqSuccessRef"></strong>
+                  <button type="button" class="btn btn-secondary btn-sm" id="reqCopyRefBtn">Copy</button>
+                </div>
+              </div>
+              <p class="ref-save-note"><strong>Save this reference code. Use it when you pay.</strong></p>
+              <p id="reqSuccessContact"></p>
+              <div class="callout anti-scam-box">
+                <p>We never ask for payment before sending you this reference, and we only contact you from the details on this site.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="request-sidebar">
+            <article class="card summary-card" aria-live="polite">
+              <h2>Request summary</h2>
+              <dl class="summary-meta" id="reqSummaryMeta">
+                <div>
+                  <dt>Selected plan</dt>
+                  <dd id="summaryPlanName">—</dd>
+                </div>
+                <div>
+                  <dt>Specs</dt>
+                  <dd id="summaryPlanSpecs">—</dd>
+                </div>
+                <div>
+                  <dt>Software</dt>
+                  <dd id="summarySoftware">—</dd>
+                </div>
+                <div>
+                  <dt>Monthly price</dt>
+                  <dd class="summary-price" id="summaryPrice">—</dd>
+                </div>
+              </dl>
+              <p class="muted-note" id="summaryBillingNote">No payment is taken now. You will receive payment instructions after we review your request.</p>
+            </article>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/request.js"></script>
+</body>
+</html>

@@ -5,11 +5,12 @@
 
 import { formatPrice, getCurrency } from "../currency.js";
 import { escapeHtml } from "./escape.js";
+import { orderUrl } from "./orderLink.js";
 
 /**
  * Build a plan card DOM node from a plan seed object.
  * @param {object} plan
- * @param {{ includeCurrency?: boolean }} options
+ * @param {{ includeCurrency?: boolean, showUnconfirmedLabel?: boolean }} options
  */
 export function createPlanCard(plan, options = {}) {
   const { includeCurrency = false, showUnconfirmedLabel = false } = options;
@@ -22,8 +23,8 @@ export function createPlanCard(plan, options = {}) {
   card.className = plan.featured ? "card plan-card plan-card--featured" : "card plan-card";
 
   const orderHref = includeCurrency
-    ? `/account/order.html?plan=${encodeURIComponent(plan.id)}&currency=${encodeURIComponent(currency)}`
-    : `/account/order.html?plan=${encodeURIComponent(plan.id)}`;
+    ? orderUrl(plan.id, currency)
+    : orderUrl(plan.id, currency);
 
   const highlights = Array.isArray(plan.highlights) ? plan.highlights : [];
   const highlightsMarkup = highlights
@@ -59,7 +60,7 @@ export function createPlanCard(plan, options = {}) {
     </dl>
     ${highlightsMarkup ? `<ul class="plan-highlights">${highlightsMarkup}</ul>` : ""}
     <div class="plan-card-actions">
-      <a href="${orderHref}" class="btn btn-primary btn-block">Order</a>
+      <a href="${orderHref}" class="btn btn-primary btn-block">Request this plan</a>
     </div>
   `;
 

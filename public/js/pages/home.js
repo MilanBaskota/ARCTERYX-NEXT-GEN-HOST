@@ -6,6 +6,7 @@
 
 import { getAnnouncements, getFaq, getFeatures, getPlans, getSettings } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
+import { isPlaceholder } from "../ui/placeholder.js";
 import { getIconSvg } from "../ui/icons.js";
 import { createPlanCard } from "../ui/planCard.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
@@ -16,7 +17,7 @@ const FEATURE_ITEMS = [
   { icon: "plugins", title: "Plugin and mod support per plan", body: "Run Paper or Purpur plugins, or Fabric and Forge mods, based on your chosen software." },
   { icon: "storage", title: "NVMe storage", body: "Every draft plan includes dedicated NVMe disk allocation from 10 GB to 50 GB." },
   { icon: "backups", title: "Backups per plan", body: "Each plan comes with a set number of backup slots (2 to 7 slots on draft plans)." },
-  { icon: "support", title: "Support within 24h", body: "Support tickets are answered within 24 hours, alongside our Discord and status page." },
+  { icon: "support", title: "Support within 8h", body: "We reply within 8 hours at any time, and much faster during our business hours." },
 ];
 
 let cachedPlans = [];
@@ -133,7 +134,8 @@ function applySupportStrip(settings) {
   const discordEl = document.getElementById("homeSupportDiscord");
   const emailEl = document.getElementById("homeSupportEmail");
 
-  if (promiseEl && settings.supportPromise) promiseEl.textContent = settings.supportPromise;
+  const replyPromise = settings.supportReplyPromise || settings.supportPromise;
+  if (promiseEl && replyPromise) promiseEl.textContent = replyPromise;
   if (discordEl) {
     const url = String(settings.discordUrl || "").trim();
     if (/^https?:\/\//i.test(url)) {
@@ -144,11 +146,15 @@ function applySupportStrip(settings) {
       discordEl.hidden = true;
     }
   }
-  if (emailEl && settings.email) {
-    const mail = String(settings.email).trim();
-    emailEl.innerHTML = mail.includes("@") && !mail.startsWith("[TODO")
-      ? `<a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`
-      : escapeHtml(`Email: ${mail}`);
+  if (emailEl) {
+    const mail = String(settings.email || "").trim();
+    if (mail.includes("@") && !isPlaceholder(mail)) {
+      emailEl.innerHTML = `<a href="mailto:${escapeHtml(mail)}">${escapeHtml(mail)}</a>`;
+      emailEl.hidden = false;
+    } else {
+      emailEl.textContent = "";
+      emailEl.hidden = true;
+    }
   }
 }
 

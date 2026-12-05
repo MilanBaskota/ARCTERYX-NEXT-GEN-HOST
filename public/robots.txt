@@ -1,7 +1,2 @@
 User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /account/
-Disallow: /api/
-
-Sitemap: [TODO]/sitemap.xml
+Disallow: /

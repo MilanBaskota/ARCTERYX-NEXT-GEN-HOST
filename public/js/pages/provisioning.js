@@ -6,6 +6,7 @@
 
 import { getDemoStatus, getServerStatus, markDemoServerPaid } from "../api.js";
 import { getIconSvg } from "../ui/icons.js";
+import { setFallbackContent } from "../ui/placeholder.js";
 import { requireLogin } from "../ui/requireLogin.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
@@ -44,7 +45,7 @@ function renderStatus(data, isDemo) {
   const details = document.getElementById("provDetails");
   if (data.state === "ACTIVE") {
     details.hidden = false;
-    document.getElementById("provAddress").textContent = data.address || "[TODO]";
+    setFallbackContent(document.getElementById("provAddress"), data.address, "server.address");
     const panelBtn = document.getElementById("provPanelBtn");
     const panelTodo = document.getElementById("provPanelTodo");
     if (data.panelUrl && /^https?:\/\//i.test(data.panelUrl)) {
