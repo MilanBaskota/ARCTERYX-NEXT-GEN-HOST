@@ -9,6 +9,8 @@ const cookieParser = require("cookie-parser");
 const { createMockApi } = require("./lib/mockApi");
 const { createRequestsRouter } = require("./lib/requestsRoute");
 const { createContactRouter } = require("./lib/contactRoute");
+const { createAdminAuthRouter } = require("./lib/adminAuthRoute");
+const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 
 const IS_PROD = process.env.NODE_ENV !== "development";
 
@@ -28,6 +30,11 @@ if (IS_PROD) {
   const requestSalt = typeof process.env.REQUEST_SALT === "string" ? process.env.REQUEST_SALT.trim() : "";
   if (!requestSalt || requestSalt.length < 32) {
     console.error("FATAL: REQUEST_SALT is missing or shorter than 32 characters in production. Exiting.");
+    process.exit(1);
+  }
+  const adminJwtSecret = typeof process.env.ADMIN_JWT_SECRET === "string" ? process.env.ADMIN_JWT_SECRET.trim() : "";
+  if (!adminJwtSecret || adminJwtSecret.length < 32) {
+    console.error("FATAL: ADMIN_JWT_SECRET is missing or shorter than 32 characters in production. Exiting.");
     process.exit(1);
   }
   if (!process.env.TRUST_PROXY || !process.env.TRUST_PROXY.trim()) {
@@ -122,6 +129,17 @@ app.use("/api/contact", (req, res, next) => {
 app.use(express.json());
 app.use(cookieParser());
 
+// Admin API headers + auth routes (protected endpoints require valid full session)
+app.use("/api/admin", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  next();
+});
+app.use("/api/admin/auth", createAdminAuthRouter({ isProd: IS_PROD }));
+app.use("/api/admin", requireAdminSession(), (req, res) => {
+  res.status(404).json({ error: "API route not found" });
+});
+
 function readSeedJson(name) {
   if (!ALLOWED_PUBLIC_DATA.has(name)) return null;
   const filePath = path.join(DATA_DIR, `${name}.json`);
@@ -191,8 +209,24 @@ app.use("/api", (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
 
-// Serve static files ONLY from public/, admin/, and (when enabled) account/
-app.use("/admin", express.static(ADMIN_DIR));
+// Serve static files ONLY from public/, admin/ (guarded), and (when enabled) account/
+const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+app.use("/admin", async (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+
+  const relPath = req.path || "/";
+  const isPublicAsset = /\.(css|js)$/i.test(relPath);
+  if (PUBLIC_ADMIN_PATHS.has(relPath) || isPublicAsset) {
+    return next();
+  }
+
+  const session = await verifyAdminSession(req);
+  if (!session) {
+    return res.redirect(302, "/admin/login.html");
+  }
+  return next();
+}, express.static(ADMIN_DIR));
 app.use("/account", (req, res, next) => {
   if (!isAccountsEnabled()) {
     return res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));

@@ -1,4 +1,4 @@
-import { getDemoStatus } from "../api.js";
+import { getDemoStatus } from "/js/api.js";
 
 function renderDemoBanner() {
   if (document.getElementById("demoModeBanner")) return;

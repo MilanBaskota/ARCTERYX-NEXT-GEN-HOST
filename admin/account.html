@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Account — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Account</h1>
+        <p class="page-lead">Manage your password and active sessions.</p>
+
+        <div class="account-grid">
+          <section class="card" aria-labelledby="profileHeading">
+            <h2 id="profileHeading">Staff profile</h2>
+            <p><strong>Email:</strong> <span id="accountEmail">—</span></p>
+            <p><strong>Role:</strong> <span class="role-badge" id="accountRole">—</span></p>
+
+            <hr>
+
+            <h3>Sessions</h3>
+            <p>Sign out of all active browsers and devices.</p>
+            <button type="button" class="btn btn-secondary" id="logoutAllTriggerBtn">Log out of all devices</button>
+
+            <div class="confirm-box" id="logoutAllConfirmBox" hidden>
+              <p><strong>Are you sure?</strong> This will end all active sessions, including this browser.</p>
+              <div class="action-row">
+                <button type="button" class="btn btn-danger btn-sm" id="logoutAllConfirmBtn">Yes, log out everywhere</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="logoutAllCancelBtn">Cancel</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="passwordHeading">
+            <h2 id="passwordHeading">Change password</h2>
+
+            <div class="alert alert-success" id="pwSuccess" role="status" hidden></div>
+            <div class="alert alert-danger" id="pwError" role="alert" hidden></div>
+
+            <form id="changePasswordForm" class="admin-form" novalidate>
+              <div class="form-field">
+                <label for="currentPassword">Current password</label>
+                <input type="password" id="currentPassword" name="current" autocomplete="current-password" required>
+              </div>
+
+              <div class="form-field">
+                <label for="newPassword">New password (min 12 characters)</label>
+                <input type="password" id="newPassword" name="next" autocomplete="new-password" minlength="12" required>
+              </div>
+
+              <div class="form-field">
+                <label for="confirmPassword">Confirm new password</label>
+                <input type="password" id="confirmPassword" name="confirm" autocomplete="new-password" minlength="12" required>
+              </div>
+
+              <button type="submit" class="btn btn-primary" id="changePwSubmitBtn">Update password</button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/admin/js/account.js"></script>
+</body>
+</html>

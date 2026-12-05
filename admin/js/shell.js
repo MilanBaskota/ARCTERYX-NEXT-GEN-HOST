@@ -1,0 +1,114 @@
+import { adminFetch } from "./adminFetch.js";
+import { escapeHtml } from "./escape.js";
+import { ADMIN_NAV } from "./nav.js";
+
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
+function startIdleLogoutTimer() {
+  // Convenience-only idle logout: not a security boundary (the server enforces the 8-hour limit).
+  let timer = null;
+  const reset = () => {
+    if (timer) window.clearTimeout(timer);
+    timer = window.setTimeout(async () => {
+      try {
+        await adminFetch("/api/admin/auth/logout", { method: "POST", body: "{}" }, { redirectOn401: false });
+      } catch {
+        // Ignore network errors during idle logout
+      }
+      window.location.replace("/admin/login.html");
+    }, IDLE_TIMEOUT_MS);
+  };
+
+  ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach((evt) => {
+    window.addEventListener(evt, reset, { passive: true });
+  });
+  reset();
+}
+
+export async function initAdminShell(pageTitle = "Dashboard") {
+  const user = await adminFetch("/api/admin/auth/me", { method: "GET" }, { redirectOn401: true });
+
+  const sidebar = document.getElementById("adminSidebar");
+  const topbar = document.getElementById("adminTopbar");
+  const currentPath = window.location.pathname;
+
+  if (sidebar) {
+    const enabledItems = ADMIN_NAV.filter((item) => item.enabled === true);
+    const navLinks = enabledItems
+      .map((item) => {
+        const isActive = currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html"));
+        return `<li><a href="${escapeHtml(item.href)}" class="nav-link${isActive ? " is-active" : ""}">${escapeHtml(item.label)}</a></li>`;
+      })
+      .join("");
+
+    sidebar.innerHTML = `
+      <div class="sidebar-brand">
+        <span class="brand-title">ARCTERYX</span>
+        <span class="brand-sub">Admin</span>
+      </div>
+      <nav aria-label="Admin navigation">
+        <ul class="sidebar-nav">${navLinks}</ul>
+      </nav>
+    `;
+  }
+
+  if (topbar) {
+    topbar.innerHTML = `
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="adminMenuBtn" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
+        <span class="topbar-title">${escapeHtml(pageTitle)}</span>
+      </div>
+      <div class="user-menu-wrap">
+        <button type="button" class="user-menu-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="menu">
+          <span class="user-email">${escapeHtml(user.email)}</span>
+          <span class="role-badge">${escapeHtml(user.role)}</span>
+        </button>
+        <div class="user-dropdown" id="userDropdown" role="menu" hidden>
+          <a href="/admin/account.html" class="dropdown-item" role="menuitem">Account</a>
+          <button type="button" class="dropdown-item dropdown-danger" id="adminLogoutBtn" role="menuitem">Log out</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const backdrop = document.getElementById("sidebarBackdrop");
+  const menuBtn = document.getElementById("adminMenuBtn");
+  const setSidebarOpen = (open) => {
+    sidebar?.classList.toggle("is-open", open);
+    if (backdrop) backdrop.hidden = !open;
+    menuBtn?.setAttribute("aria-expanded", String(open));
+  };
+
+  menuBtn?.addEventListener("click", () => {
+    setSidebarOpen(!sidebar?.classList.contains("is-open"));
+  });
+  backdrop?.addEventListener("click", () => setSidebarOpen(false));
+
+  const userMenuBtn = document.getElementById("userMenuBtn");
+  const userDropdown = document.getElementById("userDropdown");
+  userMenuBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const nextOpen = Boolean(userDropdown?.hidden);
+    if (userDropdown) userDropdown.hidden = !nextOpen;
+    userMenuBtn.setAttribute("aria-expanded", String(nextOpen));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (userDropdown && !userDropdown.hidden && !userDropdown.contains(e.target) && e.target !== userMenuBtn) {
+      userDropdown.hidden = true;
+      userMenuBtn?.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.getElementById("adminLogoutBtn")?.addEventListener("click", async () => {
+    try {
+      await adminFetch("/api/admin/auth/logout", { method: "POST", body: "{}" }, { redirectOn401: false });
+    } catch {
+      // Redirect even on error
+    }
+    window.location.replace("/admin/login.html");
+  });
+
+  startIdleLogoutTimer();
+  return user;
+}

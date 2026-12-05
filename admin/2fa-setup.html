@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Set Up Two-Factor Authentication — ARCTERYX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="setupTitle">
+      <p class="login-brand">ARCTERYX Admin</p>
+      <h1 class="login-title" id="setupTitle">Set up two-factor authentication</h1>
+
+      <div class="alert alert-danger" id="setupError" role="alert" hidden></div>
+
+      <div id="setupExpiredBox" class="admin-form" hidden>
+        <p>Your setup session has ended. Please sign in again.</p>
+        <a href="/admin/login.html" class="btn btn-primary">Back to sign in</a>
+      </div>
+
+      <div id="setupStepsWrap" class="admin-form">
+        <div>
+          <p class="login-sub">Open your authenticator app, choose enter a setup key, type this key, choose time-based.</p>
+          <div class="secret-box">
+            <span class="secret-code" id="setupSecretText">Loading...</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copySecretBtn" disabled>Copy</button>
+          </div>
+        </div>
+
+        <form id="confirmEnrolForm" class="admin-form" novalidate>
+          <div class="form-field">
+            <label for="setupCodeInput">Enter the 6-digit code from your app</label>
+            <input type="text" id="setupCodeInput" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="confirmEnrolBtn">Confirm and enable 2FA</button>
+        </form>
+      </div>
+
+      <div id="recoveryWrap" class="admin-form" hidden>
+        <div class="alert alert-warning" role="note">
+          <strong>Save these recovery codes now.</strong> They will never be shown again.
+        </div>
+
+        <div class="recovery-grid" id="recoveryGrid"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn btn-secondary btn-sm" id="copyRecoveryBtn">Copy codes</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="downloadRecoveryBtn">Download as .txt</button>
+        </div>
+
+        <label class="checkbox-row" for="savedCodesCheck">
+          <input type="checkbox" id="savedCodesCheck">
+          <span>I have saved these codes</span>
+        </label>
+
+        <button type="button" class="btn btn-primary" id="continueDashboardBtn" disabled>Continue</button>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/admin/js/2fa-setup.js"></script>
+</body>
+</html>

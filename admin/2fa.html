@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Two-Factor Verification — ARCTERYX</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="twoFaTitle">
+      <p class="login-brand">ARCTERYX Admin</p>
+      <h1 class="login-title" id="twoFaTitle">Two-factor verification</h1>
+      <p class="login-sub" id="twoFaSubtitle">Enter the 6-digit code from your authenticator app.</p>
+
+      <div class="alert alert-danger" id="twoFaError" role="alert" hidden></div>
+
+      <div id="twoFaExpiredBox" class="admin-form" hidden>
+        <p>Your verification session has ended. Please sign in again.</p>
+        <a href="/admin/login.html" class="btn btn-primary">Back to sign in</a>
+      </div>
+
+      <form id="twoFaForm" class="admin-form" novalidate>
+        <div class="form-field">
+          <label for="twoFaCode" id="twoFaCodeLabel">6-digit code</label>
+          <input type="text" id="twoFaCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="16" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="twoFaSubmitBtn">Verify</button>
+        <button type="button" class="btn-link" id="toggleRecoveryBtn">Use a recovery code instead</button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="/admin/js/2fa.js"></script>
+</body>
+</html>

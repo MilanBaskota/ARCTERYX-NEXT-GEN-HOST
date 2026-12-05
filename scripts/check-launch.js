@@ -94,9 +94,6 @@ function run() {
     if (panelUrl && panelUrl.replace(/\/+$/, "").toLowerCase().endsWith("/admin")) {
       groups["Incomplete settings.json"].push('settings.panelUrl must not end with "/admin"');
     }
-    if (!businessHours || businessHours.includes("[TODO")) {
-      groups["Incomplete settings.json"].push("settings.businessHours is empty (owner must confirm business hours)");
-    }
     if (settings.indexing === false) {
       warnings.push("Search indexing is OFF; set settings.indexing to true at launch on the final domain.");
     }

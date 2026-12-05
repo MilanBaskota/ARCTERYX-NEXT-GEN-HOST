@@ -12,7 +12,11 @@
     "sitemap": "node scripts/build-sitemap.js",
     "test:requests": "node scripts/test-requests.js",
     "test:contact": "node scripts/test-contact.js",
-    "check:launch": "node scripts/check-launch.js"
+    "test:admin": "node scripts/test-admin-auth.js",
+    "test:admin-pages": "node scripts/test-admin-pages.js",
+    "check:launch": "node scripts/check-launch.js",
+    "admin:create-owner": "node scripts/create-owner.js",
+    "admin:reset-2fa": "node scripts/reset-2fa.js"
   },
   "keywords": [
     "minecraft",
