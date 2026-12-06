@@ -89,6 +89,7 @@ const ALLOWED_PUBLIC_DATA = new Set([
 
 app.use(
   helmet({
+    hsts: false,
     contentSecurityPolicy: {
       useDefaults: false,
       reportOnly: false,
@@ -99,6 +100,10 @@ app.use(
         imgSrc: ["'self'", "data:"],
         connectSrc: ["'self'"],
         frameSrc: ["https://challenges.cloudflare.com"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'self'"],
+        formAction: ["'self'"],
+        objectSrc: ["'none'"],
       },
     },
   })
@@ -111,6 +116,13 @@ if (rawTrustProxy === "true") {
 } else {
   app.set("trust proxy", false);
 }
+
+app.use((req, res, next) => {
+  if (req.secure) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
 
 // Mount /api/requests and /api/contact before global express.json() so their 20kb limits apply
 const requestsRouter = createRequestsRouter({ readSeedJson, isProd: IS_PROD });

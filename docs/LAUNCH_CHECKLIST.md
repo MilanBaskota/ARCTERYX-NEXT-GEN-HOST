@@ -1,21 +1,18 @@
-# ARCTERYX | NEXT-GEN HOST — Pre-Launch Checklist
+# ARCTERYX Launch Checklist
 
-Do not deploy or accept live customer payments until every box below is checked.
+Complete every item before switching `indexing` to `true` and announcing public launch.
 
-- [ ] `MOCK_API` is set to `false` (or unset) in production environment variables
-- [ ] `NODE_ENV` is set to `production`
-- [ ] No `"[TODO"` text remains anywhere in the site, data, or legal drafts:
-  - PowerShell:
-    ```powershell
-    Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|reference)\\' } | Select-String -Pattern '\[TODO'
-    ```
-  - POSIX / ripgrep:
-    ```bash
-    rg -n '\[TODO' --glob '!node_modules/**' --glob '!.git/**' --glob '!reference/**'
-    ```
-- [ ] No placeholder prices remain (`"placeholder": true` removed or set to `false` in `data/plans.json` and `data/addons.json`, and startup logs show zero placeholder-price warnings)
-- [ ] All secrets (`JWT_SECRET`, SMTP credentials, API keys) are rotated, and no `.env` file is present in any zip archive or git commit
-- [ ] All legal pages in `public/legal/` have been reviewed by the owner and `legalReviewed` in `data/settings.json` is set deliberately to `true`
-- [ ] Support email (`email`) and Discord invite link (`discordUrl`) in `data/settings.json` are real, tested, and active
-- [ ] All plan and add-on prices are confirmed by hand in both currencies (`NPR` and `INR`)
-- [ ] Trademark check for `"ARCTERYX | NEXT-GEN HOST"` and business registration checks are completed
+- [ ] **Pterodactyl test server:** Provision a test server on Pterodactyl and verify joining it from Minecraft (Java & Bedrock if advertised).
+- [ ] **Real prices confirmed:** Confirm all plan and add-on prices in `/admin/catalog.html` with `pricesFinal` checked (no placeholder badges remaining).
+- [ ] **Nepal registration & PAN + legal review:** Complete Nepal business registration and PAN, and have a lawyer or accountant review all `public/legal/*.html` pages; mark `legalReviewed` true in Settings.
+- [ ] **Trademark check:** Verify there are no trademark conflicts for **ARCTERYX** in your operating jurisdictions.
+- [ ] **Mojang / Minecraft EULA compliance:** Review Mojang's Minecraft Commercial Usage Guidelines and EULA rules for selling hosting.
+- [ ] **MoradoSolution answers & renewal price:** Obtain MoradoSolution's written answers on node specs, SLA/support, and confirmed renewal pricing.
+- [ ] **Close/restrict database port 3306:** Ensure port `3306` on the VPS is closed publicly or restricted to localhost/private network via `ufw`.
+- [ ] **Discord invite:** Set the public Discord invite link to **never expire** and update `discordUrl` in Settings.
+- [ ] **Final domain & indexing:** Point final domain DNS, verify HTTPS/TLS, update `siteUrl` in Settings, and toggle `indexing` ON (confirm with `ENABLE`).
+- [ ] **Remove all TODO text:** Resolve every remaining `[TODO]` marker in `public/` and `data/` (`npm run check:launch` reports 0 TODO markers).
+- [ ] **Secrets rotated & owner created on server:** Generate fresh `REQUEST_SALT` and `ADMIN_JWT_SECRET` in `/etc/arcteryx.env` (mode `600`) and run `npm run admin:create-owner` on the production VPS.
+- [ ] **Off-server backups tested:** Run `npm run backup`, copy the snapshot off-server, and test `npm run restore` in a staging/temp directory.
+- [ ] **One Node process only:** Confirm `deploy/arcteryx.service` runs a single `node server.js` process (no cluster mode).
+- [ ] **Written payment-verification procedure:** Write and share the broker SOP: *always confirm money has arrived in your own bank/eSewa/UPI account before recording a payment.*

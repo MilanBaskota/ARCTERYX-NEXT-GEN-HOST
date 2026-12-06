@@ -219,7 +219,9 @@ async function run() {
         cookie: fullCookieA,
       });
       assert.strictEqual(meRes.status, 200);
-      assert.deepStrictEqual(meRes.json, { email: ownerEmail, role: "owner" });
+      assert.strictEqual(meRes.json.email, ownerEmail);
+      assert.strictEqual(meRes.json.role, "owner");
+      assert.ok(Array.isArray(meRes.json.permissions) && meRes.json.permissions.includes("staff.read"));
       assertNoSecretsInText(meRes.text, [totpSecret, ...recoveryCodes]);
       results.push("PASS: 2FA enrolment returns secret+recovery codes once and issues HttpOnly+SameSite=Strict session");
     }

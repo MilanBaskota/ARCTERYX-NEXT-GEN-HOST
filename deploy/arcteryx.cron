@@ -1,0 +1,4 @@
+# Daily backup at 03:15 UTC + off-server rsync example
+# Install with: crontab -u arcteryx -e
+15 3 * * * cd /opt/arcteryx && /usr/bin/npm run backup >> /var/log/arcteryx-backup.log 2>&1
+30 3 * * * /usr/bin/rsync -avz /opt/arcteryx/backups/ backupuser@offsite.example:/backups/arcteryx/ >> /var/log/arcteryx-backup.log 2>&1

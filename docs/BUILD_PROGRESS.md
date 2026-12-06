@@ -29,7 +29,13 @@
   - Files: `lib/publicSettings.js`, `lib/adminContentRoute.js`, `lib/permissions.js`, `admin/content.html`, `admin/js/content.js`, `admin/settings.html`, `admin/js/settings.js`, `admin/js/nav.js`, `server.js`, `scripts/test-admin-content.js`.
 - P6 (6D-2b Backup and Export): **done** (3/3 `test:backup` passed; all 91 tests across 12 suites passed).
   - Files: `.gitignore`, `lib/backup.js`, `scripts/backup.js`, `scripts/restore.js`, `lib/adminBackupRoute.js`, `lib/permissions.js`, `admin/backup.html`, `admin/js/backup.js`, `admin/js/nav.js`, `server.js`, `package.json`, `scripts/test-backup.js`.
-- P7 (6E Staff, Roles, Audit Screen): **in_progress**
+- P7 (6E Staff, Roles, Audit Screen): **done** (3/3 `test:admin-roles` passed; all 94 tests across 13 suites passed).
+  - Files: `lib/permissions.js`, `lib/adminCatalogRoute.js`, `lib/adminSession.js`, `lib/adminAuthRoute.js`, `lib/adminStaffRoute.js`, `lib/adminAuditRoute.js`, `admin/staff.html`, `admin/js/staff.js`, `admin/audit.html`, `admin/js/audit.js`, `admin/js/nav.js`, `admin/js/shell.js`, `server.js`, `package.json`, `scripts/test-admin-roles.js`.
+  - Test harness note (rule D): updated `test-admin-auth.js` `/me` assertion to expect `permissions` and `mustChangePassword` fields added in P7.
+- P8 (Deployment Preparation): **done** (3/3 `test:deploy-config` passed).
+  - Files: `docs/DEPLOY.md`, `deploy/nginx-arcteryx.conf`, `deploy/arcteryx.service`, `deploy/arcteryx.env.example`, `deploy/arcteryx.cron`, `deploy/arcteryx.logrotate`, `server.js`, `package.json`, `scripts/test-deploy-config.js`.
+- P9 (Final Docs & Launch Check): **done** (complete 14-suite run verified; `npm run check:launch` reported expected 34 pre-launch items: 21 TODOs, 9 placeholder prices, 4 missing prod env vars, 1 indexing warning).
+  - Files: `docs/OWNER_GUIDE.md`, `docs/KNOWN_LIMITS.md`, `docs/LAUNCH_CHECKLIST.md`.
 - P7 (6E Staff, Roles, Audit Screen): pending
 - P8 (Deployment Preparation): pending
 - P9 (Final Docs & Launch Check): pending

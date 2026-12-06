@@ -1,0 +1,27 @@
+# Systemd unit for ARCTERYX (single Node process only; do NOT use cluster mode)
+# Copy to /etc/systemd/system/arcteryx.service
+# Ensure /etc/arcteryx.env has mode 600 and is owned by root:arcteryx (or arcteryx:arcteryx).
+
+[Unit]
+Description=ARCTERYX Hosting Website & Admin Panel
+After=network.target
+
+[Service]
+Type=simple
+User=arcteryx
+Group=arcteryx
+WorkingDirectory=/opt/arcteryx
+EnvironmentFile=/etc/arcteryx.env
+ExecStart=/usr/bin/node /opt/arcteryx/server.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/arcteryx/data /opt/arcteryx/backups
+
+[Install]
+WantedBy=multi-user.target

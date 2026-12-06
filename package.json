@@ -23,6 +23,7 @@
     "test:admin-content": "node scripts/test-admin-content.js",
     "test:backup": "node scripts/test-backup.js",
     "test:admin-roles": "node scripts/test-admin-roles.js",
+    "test:deploy-config": "node scripts/test-deploy-config.js",
     "backup": "node scripts/backup.js",
     "restore": "node scripts/restore.js",
     "check:launch": "node scripts/check-launch.js",

@@ -1,0 +1,8 @@
+/var/log/arcteryx-backup.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    create 0640 arcteryx arcteryx
+}
