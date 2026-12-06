@@ -67,7 +67,6 @@ function buildSitemap() {
     "User-agent: *",
     "Allow: /",
     "Disallow: /account/",
-    "Disallow: /admin/",
     "Disallow: /api/",
     "",
     `Sitemap: ${baseUrl}/sitemap.xml`,

@@ -288,7 +288,7 @@ async function run() {
     const welcomeText = await evalJs("document.getElementById('dashboardWelcome').textContent");
     assert.ok(welcomeText.includes(ownerEmail));
     const navLabels = await evalJs("Array.from(document.querySelectorAll('.sidebar-nav .nav-link')).map(a => a.textContent)");
-    assert.deepStrictEqual(navLabels, ["Dashboard"]);
+    assert.deepStrictEqual(navLabels, ["Dashboard", "Plans & add-ons"]);
     results.push("PASS: keyboard-only login, 2FA enrolment, one-time recovery codes, and dashboard shell");
 
     // 2. Log out and confirm Back button does not show the dashboard (no-store)

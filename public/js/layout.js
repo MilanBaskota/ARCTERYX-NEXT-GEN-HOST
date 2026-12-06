@@ -403,21 +403,26 @@ function bindFooterBehaviours() {
   }
 }
 
-function renderAuthControls(user, accountsEnabled) {
+function renderAuthControls(user, accountsEnabled, settings) {
   const desktopSlot = document.getElementById("headerAuthSlot");
   const mobileSlot = document.getElementById("mobileAuthSlot");
 
-  let markup = `<a href="/request.html" class="primary-btn">Request a server</a>`;
+  let markup = "";
   if (accountsEnabled) {
     markup = user
       ? `<a href="/account/dashboard.html" class="nav-links">My account</a><button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>`
       : `<a href="/account/login.html" class="primary-btn">Log in</a>`;
+  } else {
+    const panelUrl = String(settings?.customerPanelUrl || "").trim();
+    if (!isPlaceholder(panelUrl) && /^https:\/\//i.test(panelUrl)) {
+      markup = `<a href="${escapeHtml(panelUrl)}" class="primary-btn" rel="noopener">Login</a>`;
+    }
   }
 
   [desktopSlot, mobileSlot].forEach((slot) => {
     if (!slot) return;
     slot.innerHTML = markup;
-    slot.hidden = false;
+    slot.hidden = !markup;
   });
 
   if (accountsEnabled && user) {
@@ -484,8 +489,9 @@ export async function initLayout() {
     getFeatures(),
   ]);
 
-  if (settingsRes.status === "fulfilled") {
-    applySettingsToLayout(settingsRes.value);
+  const settings = settingsRes.status === "fulfilled" ? settingsRes.value : null;
+  if (settings) {
+    applySettingsToLayout(settings);
   }
 
   const accountsEnabled = featuresRes.status === "fulfilled" && featuresRes.value?.accounts === true;
@@ -494,7 +500,7 @@ export async function initLayout() {
     const meRes = await Promise.allSettled([getMe()]);
     user = meRes[0].status === "fulfilled" ? meRes[0].value?.user || null : null;
   }
-  renderAuthControls(user, accountsEnabled);
+  renderAuthControls(user, accountsEnabled, settings);
 }
 
 function onDomReady(fn) {

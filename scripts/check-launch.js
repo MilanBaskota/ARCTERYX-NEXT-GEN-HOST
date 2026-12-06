@@ -97,6 +97,10 @@ function run() {
     if (settings.indexing === false) {
       warnings.push("Search indexing is OFF; set settings.indexing to true at launch on the final domain.");
     }
+    const customerPanelUrl = typeof settings.customerPanelUrl === "string" ? settings.customerPanelUrl.trim() : "";
+    if (!customerPanelUrl || !customerPanelUrl.startsWith("https://")) {
+      warnings.push("settings.customerPanelUrl is missing or does not start with https:// (Header Login button will be hidden).");
+    }
     const siteUrl = typeof settings.siteUrl === "string" ? settings.siteUrl.trim() : "";
     if (!siteUrl || siteUrl.includes("[TODO")) {
       groups["Incomplete settings.json"].push("settings.siteUrl is missing or contains [TODO");

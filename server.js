@@ -10,6 +10,7 @@ const { createMockApi } = require("./lib/mockApi");
 const { createRequestsRouter } = require("./lib/requestsRoute");
 const { createContactRouter } = require("./lib/contactRoute");
 const { createAdminAuthRouter } = require("./lib/adminAuthRoute");
+const { createAdminCatalogRouter } = require("./lib/adminCatalogRoute");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 
 const IS_PROD = process.env.NODE_ENV !== "development";
@@ -136,6 +137,7 @@ app.use("/api/admin", (req, res, next) => {
   next();
 });
 app.use("/api/admin/auth", createAdminAuthRouter({ isProd: IS_PROD }));
+app.use("/api/admin/catalog", requireAdminSession(), createAdminCatalogRouter({ isProd: IS_PROD }));
 app.use("/api/admin", requireAdminSession(), (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });

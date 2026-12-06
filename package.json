@@ -14,6 +14,7 @@
     "test:contact": "node scripts/test-contact.js",
     "test:admin": "node scripts/test-admin-auth.js",
     "test:admin-pages": "node scripts/test-admin-pages.js",
+    "test:admin-catalog": "node scripts/test-admin-catalog.js",
     "check:launch": "node scripts/check-launch.js",
     "admin:create-owner": "node scripts/create-owner.js",
     "admin:reset-2fa": "node scripts/reset-2fa.js"

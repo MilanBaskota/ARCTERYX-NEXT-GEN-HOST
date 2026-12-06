@@ -2,7 +2,7 @@ export const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin/index.html", enabled: true },
   { label: "Requests", href: "/admin/requests.html", enabled: false },
   { label: "Messages", href: "/admin/messages.html", enabled: false },
-  { label: "Plans and add-ons", href: "/admin/plans.html", enabled: false },
+  { label: "Plans & add-ons", href: "/admin/catalog.html", enabled: true },
   { label: "Capacity", href: "/admin/capacity.html", enabled: false },
   { label: "Payments", href: "/admin/payments.html", enabled: false },
   { label: "Customers", href: "/admin/customers.html", enabled: false },
