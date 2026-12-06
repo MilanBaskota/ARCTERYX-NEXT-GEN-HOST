@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Audit log — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Audit log</h1>
+        <p class="page-lead">Owner-only immutable audit history. IP hashes and secrets are never exposed.</p>
+
+        <div class="toolbar-row">
+          <div class="action-row">
+            <input type="search" class="search-input" id="auditActionInput" placeholder="Filter action (e.g. payment)" aria-label="Filter by action">
+            <input type="search" class="search-input" id="auditActorInput" placeholder="Filter actor email" aria-label="Filter by actor">
+            <select class="filter-select" id="auditResultFilter" aria-label="Filter by result">
+              <option value="all">All results</option>
+              <option value="success">Success</option>
+              <option value="failure">Failure</option>
+              <option value="locked">Locked</option>
+            </select>
+            <input type="date" class="filter-select" id="auditDateInput" aria-label="Filter by date">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Actor</th>
+                <th>Action</th>
+                <th>Result</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <button type="button" class="btn btn-secondary btn-sm" id="prevAuditBtn">Previous</button>
+          <span id="auditPageInfo">Page 1</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="nextAuditBtn">Next</button>
+        </div>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/audit.js"></script>
+</body>
+</html>

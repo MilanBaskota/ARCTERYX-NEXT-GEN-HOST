@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Staff management</h1>
+        <p class="page-lead">Owner-only staff accounts, roles, 2FA resets, and session revocation. Owner accounts are created only via CLI.</p>
+
+        <section class="card">
+          <h2>Create staff member</h2>
+          <div class="alert alert-danger" id="staffCreateError" role="alert" hidden></div>
+          <div class="alert alert-warning" id="tempPassBox" role="status" hidden>
+            <p id="tempPassText"></p>
+          </div>
+          <form id="createStaffForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="staffEmailInput">Email</label>
+                <input type="email" id="staffEmailInput" maxlength="120" required>
+              </div>
+              <div class="form-field">
+                <label for="staffRoleSelect">Role</label>
+                <select id="staffRoleSelect" class="filter-select">
+                  <option value="admin">Admin</option>
+                  <option value="billing">Billing</option>
+                  <option value="support">Support</option>
+                  <option value="viewer">Viewer</option>
+                </select>
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary btn-sm">Create staff account</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="editor-panel">
+          <div class="alert alert-danger" id="staffActionError" role="alert" hidden></div>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>2FA</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/staff.js"></script>
+</body>
+</html>

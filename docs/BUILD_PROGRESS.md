@@ -25,11 +25,11 @@
 - P4 (6C-2b Customers, Servers, Renewals, Capacity): **done** (6/6 `test:admin-servers` passed; all 84 tests across 10 suites passed).
   - Files: `lib/customerStore.js`, `lib/serverStore.js`, `lib/adminCustomersRoute.js`, `lib/adminServersRoute.js`, `lib/adminCapacityRoute.js`, `lib/requestState.js`, `lib/adminRequestsRoute.js`, `lib/adminPaymentsRoute.js`, `lib/adminDashboardRoute.js`, `lib/permissions.js`, `admin/customers.html`, `admin/js/customers.js`, `admin/servers.html`, `admin/js/servers.js`, `admin/capacity.html`, `admin/js/capacity.js`, `admin/renewals.html`, `admin/js/renewals.js`, `admin/requests.html`, `admin/js/requests.js`, `admin/js/index.js`, `admin/js/nav.js`, `server.js`, `scripts/test-admin-servers.js`.
   - Test harness note (rule D): updated `test-admin-requests.js`, `test-admin-payments.js`, and `test-admin-dashboard.js` to reflect `server_created`, `renewals`, and `capacity` now being live in P4.
-- P5 (6D-2a Content Editors): **in_progress**
-- P3 (6C-2a Payment Ledger): pending
-- P4 (6C-2b Customers, Servers, Renewals, Capacity): pending
-- P5 (6D-2a Content Editors): pending
-- P6 (6D-2b Backup and Export): pending
+- P5 (6D-2a Content Editors): **done** (4/4 `test:admin-content` passed; all 88 tests across 11 suites passed).
+  - Files: `lib/publicSettings.js`, `lib/adminContentRoute.js`, `lib/permissions.js`, `admin/content.html`, `admin/js/content.js`, `admin/settings.html`, `admin/js/settings.js`, `admin/js/nav.js`, `server.js`, `scripts/test-admin-content.js`.
+- P6 (6D-2b Backup and Export): **done** (3/3 `test:backup` passed; all 91 tests across 12 suites passed).
+  - Files: `.gitignore`, `lib/backup.js`, `scripts/backup.js`, `scripts/restore.js`, `lib/adminBackupRoute.js`, `lib/permissions.js`, `admin/backup.html`, `admin/js/backup.js`, `admin/js/nav.js`, `server.js`, `package.json`, `scripts/test-backup.js`.
+- P7 (6E Staff, Roles, Audit Screen): **in_progress**
 - P7 (6E Staff, Roles, Audit Screen): pending
 - P8 (Deployment Preparation): pending
 - P9 (Final Docs & Launch Check): pending

@@ -28,12 +28,20 @@ function startIdleLogoutTimer() {
 export async function initAdminShell(pageTitle = "Dashboard") {
   const user = await adminFetch("/api/admin/auth/me", { method: "GET" }, { redirectOn401: true });
 
+  const currentPath = window.location.pathname;
+  if (user?.mustChangePassword === true && currentPath !== "/admin/account.html") {
+    window.location.replace("/admin/account.html?mustChangePassword=1");
+    return user;
+  }
+
+  const permSet = new Set(Array.isArray(user?.permissions) ? user.permissions : []);
   const sidebar = document.getElementById("adminSidebar");
   const topbar = document.getElementById("adminTopbar");
-  const currentPath = window.location.pathname;
 
   if (sidebar) {
-    const enabledItems = ADMIN_NAV.filter((item) => item.enabled === true);
+    const enabledItems = ADMIN_NAV.filter(
+      (item) => item.enabled === true && (!item.permission || permSet.size === 0 || permSet.has(item.permission))
+    );
     const navLinks = enabledItems
       .map((item) => {
         const isActive = currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html"));
@@ -113,22 +121,26 @@ export async function initAdminShell(pageTitle = "Dashboard") {
   startIdleLogoutTimer();
 
   // Populate new-requests count badge on the Requests nav link
-  adminFetch("/api/admin/requests?limit=1", { method: "GET" }, { redirectOn401: false })
-    .then((data) => {
-      updateRequestsNavBadge(data?.counts?.new);
-    })
-    .catch(() => {
-      // Ignore if endpoint is unavailable
-    });
+  if (permSet.size === 0 || permSet.has("requests.read")) {
+    adminFetch("/api/admin/requests?limit=1", { method: "GET" }, { redirectOn401: false })
+      .then((data) => {
+        updateRequestsNavBadge(data?.counts?.new);
+      })
+      .catch(() => {
+        // Ignore if endpoint is unavailable
+      });
+  }
 
   // Populate new-messages count badge on the Messages nav link
-  adminFetch("/api/admin/messages?limit=1", { method: "GET" }, { redirectOn401: false })
-    .then((data) => {
-      updateMessagesNavBadge(data?.counts?.new);
-    })
-    .catch(() => {
-      // Ignore if endpoint is unavailable
-    });
+  if (permSet.size === 0 || permSet.has("messages.read")) {
+    adminFetch("/api/admin/messages?limit=1", { method: "GET" }, { redirectOn401: false })
+      .then((data) => {
+        updateMessagesNavBadge(data?.counts?.new);
+      })
+      .catch(() => {
+        // Ignore if endpoint is unavailable
+      });
+  }
 
   return user;
 }

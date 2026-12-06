@@ -20,6 +20,8 @@ const { createAdminServersRouter } = require("./lib/adminServersRoute");
 const { createAdminCapacityRouter } = require("./lib/adminCapacityRoute");
 const { createAdminContentRouter } = require("./lib/adminContentRoute");
 const { createAdminBackupRouter } = require("./lib/adminBackupRoute");
+const { createAdminStaffRouter } = require("./lib/adminStaffRoute");
+const { createAdminAuditRouter } = require("./lib/adminAuditRoute");
 const { PUBLIC_SETTINGS_KEYS } = require("./lib/publicSettings");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 
@@ -157,6 +159,8 @@ app.use("/api/admin/servers", requireAdminSession(), createAdminServersRouter({ 
 app.use("/api/admin/capacity", requireAdminSession(), createAdminCapacityRouter({ isProd: IS_PROD }));
 app.use("/api/admin/content", requireAdminSession(), createAdminContentRouter({ isProd: IS_PROD }));
 app.use("/api/admin/backup", requireAdminSession(), createAdminBackupRouter({ isProd: IS_PROD }));
+app.use("/api/admin/staff", requireAdminSession(), createAdminStaffRouter({ isProd: IS_PROD }));
+app.use("/api/admin/audit", requireAdminSession(), createAdminAuditRouter({ isProd: IS_PROD }));
 app.use("/api/admin", requireAdminSession(), (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
