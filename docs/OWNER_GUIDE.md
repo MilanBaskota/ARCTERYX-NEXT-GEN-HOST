@@ -38,3 +38,13 @@ Welcome to the ARCTERYX admin panel. Keep this guide handy for day-to-day operat
 1. Provision a fresh Ubuntu 22.04 VPS following `docs/DEPLOY.md`.
 2. Restore your latest off-server backup (`data/` and `data/private/`) using `npm run restore -- <folder>`.
 3. Recreate `/etc/arcteryx.env` with rotated secrets, run `npm run admin:create-owner` if `staff.json` was not backed up, and start `systemctl enable --now arcteryx`.
+
+## 8. Admin Login Troubleshooting
+- **Exact email & password length:** Log in with the exact email shown by `npm run admin:list-staff`. Passwords must be at least 12 characters.
+- **8-failure lockout:** After 8 failed login attempts, the account locks temporarily (`locked: true`). Clear the lock with `npm run admin:unlock -- <email>`.
+- **First-login 2FA setup:** New accounts prompt for TOTP authenticator enrolment on first login and show one-time recovery codes.
+- **Useful CLI commands:**
+  - `npm run admin:list-staff` — list staff emails, roles, disabled state, 2FA state, failed logins, and lock status.
+  - `npm run admin:unlock -- <email>` — clear `failedLogins` and `lockedUntil`.
+  - `npm run admin:create-owner -- --force` — replace/recreate the owner account if you forgot the password or want a different email.
+  - `npm run admin:reset-2fa` — disable 2FA on an account so it can re-enrol on next login.

@@ -415,7 +415,7 @@ function renderAuthControls(user, accountsEnabled, settings) {
   } else {
     const panelUrl = String(settings?.panelUrl || "").trim();
     if (settings?.showPanelLogin === true && !isPlaceholder(panelUrl) && /^https:\/\//i.test(panelUrl)) {
-      markup = `<a href="${escapeHtml(panelUrl)}" class="primary-btn" rel="noopener">Panel login</a>`;
+      markup = `<a href="${escapeHtml(panelUrl)}" class="primary-btn" target="_blank" rel="noopener noreferrer">Panel login</a>`;
     }
   }
 

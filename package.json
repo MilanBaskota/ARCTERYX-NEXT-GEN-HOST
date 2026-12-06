@@ -28,7 +28,9 @@
     "restore": "node scripts/restore.js",
     "check:launch": "node scripts/check-launch.js",
     "admin:create-owner": "node scripts/create-owner.js",
-    "admin:reset-2fa": "node scripts/reset-2fa.js"
+    "admin:reset-2fa": "node scripts/reset-2fa.js",
+    "admin:list-staff": "node scripts/list-staff.js",
+    "admin:unlock": "node scripts/unlock-staff.js"
   },
   "keywords": [
     "minecraft",
