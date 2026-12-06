@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Payments — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Payment ledger</h1>
+        <p class="page-lead">Record verified payments and refunds. Records are append-only and never deleted.</p>
+
+        <section class="card-grid" id="summaryGrid" aria-label="Monthly summary">
+          <article class="card">
+            <h2>NPR (<span id="summaryMonthNpr"></span>)</h2>
+            <p id="summaryNprText">Loading...</p>
+          </article>
+          <article class="card">
+            <h2>INR (<span id="summaryMonthInr"></span>)</h2>
+            <p id="summaryInrText">Loading...</p>
+          </article>
+        </section>
+
+        <section class="card editor-panel" aria-labelledby="recordPaymentHeading">
+          <h2 id="recordPaymentHeading">Record payment or refund</h2>
+          <div class="alert alert-danger" id="paymentFormError" role="alert" hidden></div>
+          <div class="alert alert-warning" id="paymentWarningsBox" role="status" hidden>
+            <p id="paymentWarningsText"></p>
+            <div class="action-row">
+              <button type="button" class="btn btn-primary btn-sm" id="saveAnywayBtn">Save anyway</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cancelWarningBtn">Cancel</button>
+            </div>
+          </div>
+
+          <form id="recordPaymentForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="payKind">Kind</label>
+                <select id="payKind">
+                  <option value="payment">Payment</option>
+                  <option value="refund">Refund</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="payRequestRef">Request reference</label>
+                <input type="text" id="payRequestRef" placeholder="ARC-XXXXXX" required>
+              </div>
+              <div class="form-field">
+                <label for="payCurrency">Currency</label>
+                <select id="payCurrency">
+                  <option value="NPR">NPR</option>
+                  <option value="INR">INR</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="payAmount">Amount (digits, up to 2 decimals)</label>
+                <input type="text" id="payAmount" inputmode="decimal" placeholder="1100.00" required>
+              </div>
+              <div class="form-field">
+                <label for="payReceivedOn">Received on (YYYY-MM-DD)</label>
+                <input type="date" id="payReceivedOn" required>
+              </div>
+              <div class="form-field">
+                <label for="payMethod">Method</label>
+                <input type="text" id="payMethod" maxlength="60" placeholder="eSewa / UPI / Bank transfer" required>
+              </div>
+              <div class="form-field">
+                <label for="payTxnRef">Transaction reference (4-64 chars)</label>
+                <input type="text" id="payTxnRef" maxlength="64" required>
+              </div>
+              <div class="form-field">
+                <label for="payServerId">Server ID (optional)</label>
+                <input type="text" id="payServerId" maxlength="32" placeholder="SRV-000001">
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="payNote">Note (optional, max 500)</label>
+              <input type="text" id="payNote" maxlength="500">
+            </div>
+            <div class="form-field">
+              <label class="inline-copy-row">
+                <input type="checkbox" id="payVerified">
+                <span>Confirm the money is in your own account or statement before recording it.</span>
+              </label>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary" id="savePaymentBtn">Record payment</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="editor-panel">
+          <div class="toolbar-row">
+            <div class="action-row">
+              <input type="month" class="filter-select" id="filterMonth" aria-label="Filter by month">
+              <select class="filter-select" id="filterCurrency" aria-label="Filter by currency">
+                <option value="ALL">All currencies</option>
+                <option value="NPR">NPR</option>
+                <option value="INR">INR</option>
+              </select>
+              <select class="filter-select" id="filterKind" aria-label="Filter by kind">
+                <option value="all">All kinds</option>
+                <option value="payment">Payment</option>
+                <option value="refund">Refund</option>
+              </select>
+              <select class="filter-select" id="filterStatus" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="recorded">Recorded</option>
+                <option value="voided">Voided</option>
+              </select>
+            </div>
+            <div class="action-row">
+              <input type="search" class="search-input" id="paymentSearchInput" placeholder="Search ref or last 4 of txnRef" aria-label="Search payments">
+              <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table" id="paymentsTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Kind</th>
+                  <th>Request</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Txn Ref</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn">Previous</button>
+            <span id="pageInfoText">Page 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">Next</button>
+          </div>
+        </section>
+
+        <section class="card editor-panel" id="voidPanel" hidden tabindex="-1" aria-labelledby="voidHeading">
+          <h2 id="voidHeading">Void payment</h2>
+          <div class="alert alert-danger" id="voidErrorBox" role="alert" hidden></div>
+          <p id="voidTargetText"></p>
+          <div class="form-field">
+            <label for="voidReasonInput">Reason for voiding (10-300 characters)</label>
+            <textarea id="voidReasonInput" rows="3" maxlength="300"></textarea>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-danger btn-sm" id="confirmVoidBtn">Confirm void</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelVoidBtn">Cancel</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script type="module" src="/admin/js/payments.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ node_modules/
 uploads/
 public/uploads/
 data/private/
+backups/
 
 # OS / editor / log files
 .DS_Store

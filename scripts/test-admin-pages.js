@@ -11,6 +11,9 @@ const cookieParser = require("cookie-parser");
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
 const { totpAt } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
+const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
+const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
+const { createAdminDashboardRouter } = require("../lib/adminDashboardRoute");
 const { verifyAdminSession, requireAdminSession } = require("../lib/adminSession");
 
 const ROOT_DIR = path.join(__dirname, "..");
@@ -133,6 +136,30 @@ async function run() {
     next();
   });
   app.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
+  app.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
+    isProd: false,
+    requestsFile: path.join(tmpDir, "requests.jsonl"),
+    stateFile: path.join(tmpDir, "request-state.json"),
+    templatesFile: path.join(tmpDir, "reply-templates.json"),
+    auditFile,
+  }));
+  app.use("/api/admin/messages", requireAdminSession({ staffFile }), createAdminMessagesRouter({
+    isProd: false,
+    messagesFile: path.join(tmpDir, "contact.jsonl"),
+    stateFile: path.join(tmpDir, "contact-state.json"),
+    auditFile,
+  }));
+  app.use("/api/admin/dashboard", requireAdminSession({ staffFile }), createAdminDashboardRouter({
+    isProd: false,
+    requestsFile: path.join(tmpDir, "requests.jsonl"),
+    reqStateFile: path.join(tmpDir, "request-state.json"),
+    messagesFile: path.join(tmpDir, "contact.jsonl"),
+    msgStateFile: path.join(tmpDir, "contact-state.json"),
+    dataDir: path.join(ROOT_DIR, "data"),
+    privateDir: tmpDir,
+    auditFile,
+    staffFile,
+  }));
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => {
     res.status(404).json({ error: "API route not found" });
   });
@@ -287,8 +314,8 @@ async function run() {
 
     const welcomeText = await evalJs("document.getElementById('dashboardWelcome').textContent");
     assert.ok(welcomeText.includes(ownerEmail));
-    const navLabels = await evalJs("Array.from(document.querySelectorAll('.sidebar-nav .nav-link')).map(a => a.textContent)");
-    assert.deepStrictEqual(navLabels, ["Dashboard", "Plans & add-ons"]);
+    const navLabels = await evalJs("Array.from(document.querySelectorAll('.sidebar-nav .nav-link')).map(a => a.childNodes[0].textContent.trim())");
+    assert.ok(navLabels.includes("Dashboard") && navLabels.includes("Requests") && navLabels.includes("Plans & add-ons"));
     results.push("PASS: keyboard-only login, 2FA enrolment, one-time recovery codes, and dashboard shell");
 
     // 2. Log out and confirm Back button does not show the dashboard (no-store)
@@ -352,6 +379,30 @@ async function run() {
     app2.use(cookieParser());
     app2.use("/css", express.static(path.join(ROOT_DIR, "public", "css")));
     app2.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
+    app2.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
+      isProd: false,
+      requestsFile: path.join(tmpDir, "requests.jsonl"),
+      stateFile: path.join(tmpDir, "request-state.json"),
+      templatesFile: path.join(tmpDir, "reply-templates.json"),
+      auditFile,
+    }));
+    app2.use("/api/admin/messages", requireAdminSession({ staffFile }), createAdminMessagesRouter({
+      isProd: false,
+      messagesFile: path.join(tmpDir, "contact.jsonl"),
+      stateFile: path.join(tmpDir, "contact-state.json"),
+      auditFile,
+    }));
+    app2.use("/api/admin/dashboard", requireAdminSession({ staffFile }), createAdminDashboardRouter({
+      isProd: false,
+      requestsFile: path.join(tmpDir, "requests.jsonl"),
+      reqStateFile: path.join(tmpDir, "request-state.json"),
+      messagesFile: path.join(tmpDir, "contact.jsonl"),
+      msgStateFile: path.join(tmpDir, "contact-state.json"),
+      dataDir: path.join(ROOT_DIR, "data"),
+      privateDir: tmpDir,
+      auditFile,
+      staffFile,
+    }));
     app2.use(
       "/admin",
       async (req, res, next) => {

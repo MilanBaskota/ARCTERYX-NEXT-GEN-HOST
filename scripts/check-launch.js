@@ -91,15 +91,14 @@ function run() {
     if (!discordUrl) {
       groups["Incomplete settings.json"].push("settings.discordUrl is empty");
     }
-    if (panelUrl && panelUrl.replace(/\/+$/, "").toLowerCase().endsWith("/admin")) {
+    if (!panelUrl || !panelUrl.startsWith("https://")) {
+      warnings.push("settings.panelUrl is missing or does not start with https:// (Panel login button will be hidden).");
+    } else if (panelUrl.replace(/\/+$/, "").toLowerCase().endsWith("/admin")) {
+      warnings.push('settings.panelUrl ends with "/admin".');
       groups["Incomplete settings.json"].push('settings.panelUrl must not end with "/admin"');
     }
     if (settings.indexing === false) {
       warnings.push("Search indexing is OFF; set settings.indexing to true at launch on the final domain.");
-    }
-    const customerPanelUrl = typeof settings.customerPanelUrl === "string" ? settings.customerPanelUrl.trim() : "";
-    if (!customerPanelUrl || !customerPanelUrl.startsWith("https://")) {
-      warnings.push("settings.customerPanelUrl is missing or does not start with https:// (Header Login button will be hidden).");
     }
     const siteUrl = typeof settings.siteUrl === "string" ? settings.siteUrl.trim() : "";
     if (!siteUrl || siteUrl.includes("[TODO")) {

@@ -37,7 +37,8 @@ export async function initAdminShell(pageTitle = "Dashboard") {
     const navLinks = enabledItems
       .map((item) => {
         const isActive = currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html"));
-        return `<li><a href="${escapeHtml(item.href)}" class="nav-link${isActive ? " is-active" : ""}">${escapeHtml(item.label)}</a></li>`;
+        const badgeHtml = item.badgeId ? ` <span class="nav-badge" id="${escapeHtml(item.badgeId)}" hidden>0</span>` : "";
+        return `<li><a href="${escapeHtml(item.href)}" class="nav-link${isActive ? " is-active" : ""}">${escapeHtml(item.label)}${badgeHtml}</a></li>`;
       })
       .join("");
 
@@ -110,5 +111,44 @@ export async function initAdminShell(pageTitle = "Dashboard") {
   });
 
   startIdleLogoutTimer();
+
+  // Populate new-requests count badge on the Requests nav link
+  adminFetch("/api/admin/requests?limit=1", { method: "GET" }, { redirectOn401: false })
+    .then((data) => {
+      updateRequestsNavBadge(data?.counts?.new);
+    })
+    .catch(() => {
+      // Ignore if endpoint is unavailable
+    });
+
+  // Populate new-messages count badge on the Messages nav link
+  adminFetch("/api/admin/messages?limit=1", { method: "GET" }, { redirectOn401: false })
+    .then((data) => {
+      updateMessagesNavBadge(data?.counts?.new);
+    })
+    .catch(() => {
+      // Ignore if endpoint is unavailable
+    });
+
   return user;
+}
+
+function setNavBadge(badgeId, count) {
+  const badge = document.getElementById(badgeId);
+  if (!badge) return;
+  if (typeof count === "number" && count > 0) {
+    badge.textContent = String(count);
+    badge.hidden = false;
+  } else {
+    badge.textContent = "0";
+    badge.hidden = true;
+  }
+}
+
+export function updateRequestsNavBadge(count) {
+  setNavBadge("navRequestsBadge", count);
+}
+
+export function updateMessagesNavBadge(count) {
+  setNavBadge("navMessagesBadge", count);
 }

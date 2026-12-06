@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Messages — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Contact inbox</h1>
+        <p class="page-lead">Review incoming contact messages and abuse reports. Abuse reports are sorted first.</p>
+
+        <div class="alert alert-warning" id="corruptNotice" role="status" hidden></div>
+
+        <div class="toolbar-row">
+          <div class="status-tabs" id="statusTabs" role="tablist" aria-label="Filter by status"></div>
+          <div class="action-row">
+            <select class="filter-select" id="categoryFilter" aria-label="Filter by category">
+              <option value="all">All categories</option>
+              <option value="Report abuse">Report abuse</option>
+              <option value="Billing">Billing</option>
+              <option value="Technical">Technical</option>
+              <option value="Sales question">Sales question</option>
+              <option value="Other">Other</option>
+            </select>
+            <input type="search" class="search-input" id="messageSearchInput" placeholder="Search reference, name, email" aria-label="Search messages">
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table" id="messagesTable">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Created</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Age / Flags</th>
+              </tr>
+            </thead>
+            <tbody id="messagesTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar">
+          <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn">Previous</button>
+          <span id="pageInfoText">Page 1</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">Next</button>
+        </div>
+
+        <section class="card editor-panel" id="detailPanel" hidden aria-labelledby="detailHeading" tabindex="-1">
+          <div class="editor-header">
+            <div>
+              <h2 id="detailHeading">Message details</h2>
+              <span class="status-pill" id="detailStatusBadge"></span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
+          </div>
+
+          <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
+
+          <dl class="detail-grid" id="detailMetaGrid"></dl>
+
+          <div class="form-field">
+            <label>Message</label>
+            <p class="message-body-text" id="detailMessageText"></p>
+          </div>
+
+          <h3>Status actions</h3>
+          <div class="action-row" id="statusActionsRow"></div>
+
+          <div class="confirm-box" id="statusConfirmBox" hidden>
+            <p id="statusConfirmText"></p>
+            <div class="action-row">
+              <button type="button" class="btn btn-danger btn-sm" id="statusConfirmYesBtn">Confirm</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="statusConfirmNoBtn">Cancel</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="detailNoteInput">Add internal note (max 1000 characters)</label>
+            <textarea id="detailNoteInput" rows="3" maxlength="1000"></textarea>
+            <div class="action-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
+            </div>
+          </div>
+
+          <div class="reply-box">
+            <h3>Copy reply</h3>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="replyTemplateSelect">Template</label>
+                <select id="replyTemplateSelect"></select>
+              </div>
+              <div class="form-field">
+                <label>&nbsp;</label>
+                <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="replyPreviewText">Preview (plain text)</label>
+              <textarea id="replyPreviewText" rows="4" readonly></textarea>
+            </div>
+          </div>
+
+          <h3>History</h3>
+          <div class="timeline-list" id="detailHistoryList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script type="module" src="/admin/js/messages.js"></script>
+</body>
+</html>

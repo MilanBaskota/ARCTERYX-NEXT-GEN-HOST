@@ -11,6 +11,16 @@ const { createRequestsRouter } = require("./lib/requestsRoute");
 const { createContactRouter } = require("./lib/contactRoute");
 const { createAdminAuthRouter } = require("./lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("./lib/adminCatalogRoute");
+const { createAdminRequestsRouter } = require("./lib/adminRequestsRoute");
+const { createAdminMessagesRouter } = require("./lib/adminMessagesRoute");
+const { createAdminDashboardRouter } = require("./lib/adminDashboardRoute");
+const { createAdminPaymentsRouter } = require("./lib/adminPaymentsRoute");
+const { createAdminCustomersRouter } = require("./lib/adminCustomersRoute");
+const { createAdminServersRouter } = require("./lib/adminServersRoute");
+const { createAdminCapacityRouter } = require("./lib/adminCapacityRoute");
+const { createAdminContentRouter } = require("./lib/adminContentRoute");
+const { createAdminBackupRouter } = require("./lib/adminBackupRoute");
+const { PUBLIC_SETTINGS_KEYS } = require("./lib/publicSettings");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 
 const IS_PROD = process.env.NODE_ENV !== "development";
@@ -138,6 +148,15 @@ app.use("/api/admin", (req, res, next) => {
 });
 app.use("/api/admin/auth", createAdminAuthRouter({ isProd: IS_PROD }));
 app.use("/api/admin/catalog", requireAdminSession(), createAdminCatalogRouter({ isProd: IS_PROD }));
+app.use("/api/admin/requests", requireAdminSession(), createAdminRequestsRouter({ isProd: IS_PROD }));
+app.use("/api/admin/messages", requireAdminSession(), createAdminMessagesRouter({ isProd: IS_PROD }));
+app.use("/api/admin/dashboard", requireAdminSession(), createAdminDashboardRouter({ isProd: IS_PROD }));
+app.use("/api/admin/payments", requireAdminSession(), createAdminPaymentsRouter({ isProd: IS_PROD }));
+app.use("/api/admin/customers", requireAdminSession(), createAdminCustomersRouter({ isProd: IS_PROD }));
+app.use("/api/admin/servers", requireAdminSession(), createAdminServersRouter({ isProd: IS_PROD }));
+app.use("/api/admin/capacity", requireAdminSession(), createAdminCapacityRouter({ isProd: IS_PROD }));
+app.use("/api/admin/content", requireAdminSession(), createAdminContentRouter({ isProd: IS_PROD }));
+app.use("/api/admin/backup", requireAdminSession(), createAdminBackupRouter({ isProd: IS_PROD }));
 app.use("/api/admin", requireAdminSession(), (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
@@ -170,11 +189,24 @@ app.get("/api/public/features", (req, res, next) => {
   }
 });
 
+// Public settings keys imported from lib/publicSettings.js
+
+function pickPublicSettings(settings) {
+  if (!settings || typeof settings !== "object") return {};
+  const out = {};
+  for (const key of PUBLIC_SETTINGS_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(settings, key)) {
+      out[key] = settings[key];
+    }
+  }
+  return out;
+}
+
 app.get("/api/public/settings", (req, res, next) => {
   try {
     const data = readSeedJson("settings");
     if (data === null) return res.status(404).json({ error: "Settings seed not found" });
-    return res.json(data);
+    return res.json(pickPublicSettings(data));
   } catch (err) {
     return next(err);
   }
@@ -269,6 +301,8 @@ function warnPlaceholderPricesInProduction() {
 }
 
 warnPlaceholderPricesInProduction();
+
+app.locals.pickPublicSettings = pickPublicSettings;
 
 if (require.main === module) {
   app.listen(PORT, () => {

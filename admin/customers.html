@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Customers — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Customers</h1>
+        <p class="page-lead">Customers are created automatically when a server record is created, or can be added manually.</p>
+
+        <div class="toolbar-row">
+          <div class="action-row">
+            <select class="filter-select" id="customerStatusFilter" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+            </select>
+            <input type="search" class="search-input" id="customerSearchInput" placeholder="Search ID, name, contact" aria-label="Search customers">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="newCustomerBtn">New customer</button>
+        </div>
+
+        <section class="card editor-panel" id="newCustomerBox" hidden>
+          <h2>Add customer</h2>
+          <div class="alert alert-danger" id="newCustomerError" role="alert" hidden></div>
+          <form id="newCustomerForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="newCustName">Display name</label>
+                <input type="text" id="newCustName" maxlength="80" required>
+              </div>
+              <div class="form-field">
+                <label for="newCustMethod">Contact method</label>
+                <input type="text" id="newCustMethod" maxlength="40" required>
+              </div>
+              <div class="form-field">
+                <label for="newCustContact">Contact</label>
+                <input type="text" id="newCustContact" maxlength="120" required>
+              </div>
+              <div class="form-field">
+                <label for="newCustCountry">Country</label>
+                <input type="text" id="newCustCountry" maxlength="60">
+              </div>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary btn-sm">Create customer</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cancelNewCustomerBtn">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Country</th>
+                <th>Requests</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="customersTableBody"></tbody>
+          </table>
+        </div>
+
+        <section class="card editor-panel" id="customerDetailPanel" hidden tabindex="-1">
+          <div class="editor-header">
+            <div>
+              <h2 id="custDetailHeading">Customer</h2>
+              <span class="status-pill" id="custDetailStatus"></span>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="closeCustDetailBtn">Close</button>
+          </div>
+          <div class="alert alert-danger" id="custDetailError" role="alert" hidden></div>
+          <dl class="detail-grid" id="custDetailMeta"></dl>
+          <div class="form-field">
+            <label for="custNotesInput">Notes (max 1000)</label>
+            <textarea id="custNotesInput" rows="3" maxlength="1000"></textarea>
+          </div>
+          <div class="form-field">
+            <label for="custStatusSelect">Status</label>
+            <select id="custStatusSelect" class="filter-select">
+              <option value="active">Active</option>
+              <option value="archived">Archived</option>
+            </select>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" id="saveCustBtn">Save changes</button>
+          </div>
+          <h3>Servers</h3>
+          <div class="timeline-list" id="custServersList"></div>
+          <h3>Requests</h3>
+          <div class="timeline-list" id="custRequestsList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/customers.js"></script>
+</body>
+</html>

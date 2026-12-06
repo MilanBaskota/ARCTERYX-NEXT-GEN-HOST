@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Settings — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Public settings</h1>
+        <p class="page-lead">Only public site settings are stored here. Never enter secrets or private keys.</p>
+
+        <div class="alert alert-danger" id="settingsErrorBox" role="alert" hidden></div>
+
+        <section class="card">
+          <form id="settingsForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="setBrandName">Brand name</label>
+                <input type="text" id="setBrandName" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setTagline">Tagline</label>
+                <input type="text" id="setTagline" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setCompanyLegalName">Company legal name</label>
+                <input type="text" id="setCompanyLegalName" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setRegistrationStatus">Registration status</label>
+                <input type="text" id="setRegistrationStatus" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setSiteUrl">Site URL (https://)</label>
+                <input type="url" id="setSiteUrl" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setEmail">Contact email</label>
+                <input type="email" id="setEmail" maxlength="120">
+              </div>
+              <div class="form-field">
+                <label for="setDiscordUrl">Discord URL (https://)</label>
+                <input type="url" id="setDiscordUrl" maxlength="300">
+              </div>
+              <div class="form-field">
+                <label for="setPanelUrl">Panel URL (https://)</label>
+                <input type="url" id="setPanelUrl" maxlength="300">
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="inline-copy-row">
+                <input type="checkbox" id="setLegalReviewed">
+                <span>Legal pages reviewed</span>
+              </label>
+            </div>
+            <div class="form-field">
+              <label class="inline-copy-row">
+                <input type="checkbox" id="setShowPanelLogin">
+                <span>Show panel login link in header</span>
+              </label>
+            </div>
+            <div class="form-field">
+              <label class="inline-copy-row">
+                <input type="checkbox" id="setIndexing">
+                <span>Allow search engine indexing</span>
+              </label>
+            </div>
+            <div class="form-field" id="indexingConfirmWrap" hidden>
+              <label for="setIndexingConfirm" id="indexingConfirmLabel">Type ENABLE or DISABLE to confirm indexing change</label>
+              <input type="text" id="setIndexingConfirm">
+            </div>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary">Save settings</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/settings.js"></script>
+</body>
+</html>

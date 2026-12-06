@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Capacity — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Capacity</h1>
+        <p class="page-lead">Track active and suspended RAM allocation against sellable RAM. Note: the plan is to split the panel and billing onto another VPS around 70%.</p>
+
+        <div class="alert alert-warning" id="capacityWarnBox" role="status" hidden></div>
+
+        <section class="card">
+          <h2>RAM usage</h2>
+          <p id="capacitySummaryText">Loading...</p>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="sellableMbInput">Sellable RAM (MB)</label>
+              <input type="number" id="sellableMbInput" min="1024" max="1048576" step="1024">
+            </div>
+            <div class="form-field">
+              <label>&nbsp;</label>
+              <button type="button" class="btn btn-primary btn-sm" id="saveCapacityBtn">Update sellable RAM</button>
+            </div>
+          </div>
+          <div class="alert alert-danger" id="capacityErrorBox" role="alert" hidden></div>
+        </section>
+
+        <section class="card editor-panel">
+          <h2>Per-plan breakdown</h2>
+          <div class="health-list" id="byPlanList"></div>
+        </section>
+
+        <section class="card editor-panel">
+          <h2>Servers by RAM</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Server name</th>
+                  <th>Plan</th>
+                  <th>RAM (MB)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="capacityServersBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/capacity.js"></script>
+</body>
+</html>

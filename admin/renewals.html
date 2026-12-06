@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Renewals — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Renewals</h1>
+        <p class="page-lead">Computed renewal flags. This system never contacts Pterodactyl and never suspends anything itself; it only flags.</p>
+
+        <section class="card-grid" id="renewalsGroups">
+          <article class="card">
+            <h2>Due within 7 days</h2>
+            <div class="timeline-list" id="groupDueSoon"></div>
+          </article>
+          <article class="card">
+            <h2>Overdue</h2>
+            <div class="timeline-list" id="groupOverdue"></div>
+          </article>
+          <article class="card">
+            <h2>Suspend due (&gt;3d grace)</h2>
+            <div class="timeline-list" id="groupSuspendDue"></div>
+          </article>
+          <article class="card">
+            <h2>Delete due (&gt;=7d terminated)</h2>
+            <div class="timeline-list" id="groupDeleteDue"></div>
+          </article>
+        </section>
+
+        <section class="card editor-panel" id="renewalPayDialog" hidden tabindex="-1">
+          <div class="editor-header">
+            <h2 id="renPayHeading">Record renewal payment</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="closeRenPayBtn">Close</button>
+          </div>
+          <div class="alert alert-danger" id="renPayError" role="alert" hidden></div>
+          <form id="renPayForm" novalidate>
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="renServerId">Server ID</label>
+                <input type="text" id="renServerId" readonly>
+              </div>
+              <div class="form-field">
+                <label for="renRequestRef">Request reference</label>
+                <input type="text" id="renRequestRef" readonly>
+              </div>
+              <div class="form-field">
+                <label for="renCurrency">Currency</label>
+                <input type="text" id="renCurrency" readonly>
+              </div>
+              <div class="form-field">
+                <label for="renAmount">Amount</label>
+                <input type="text" id="renAmount" required>
+              </div>
+              <div class="form-field">
+                <label for="renReceivedOn">Received on (YYYY-MM-DD)</label>
+                <input type="date" id="renReceivedOn" required>
+              </div>
+              <div class="form-field">
+                <label for="renMethod">Method</label>
+                <input type="text" id="renMethod" maxlength="60" required>
+              </div>
+              <div class="form-field">
+                <label for="renTxnRef">Transaction reference</label>
+                <input type="text" id="renTxnRef" maxlength="64" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="inline-copy-row">
+                <input type="checkbox" id="renVerified">
+                <span>Confirm the money is in your own account or statement before recording it.</span>
+              </label>
+            </div>
+            <div class="form-field" id="renReactivateWrap" hidden>
+              <label class="inline-copy-row">
+                <input type="checkbox" id="renReactivate">
+                <span>Re-activate this suspended server now.</span>
+              </label>
+            </div>
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary btn-sm">Save renewal payment</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/renewals.js"></script>
+</body>
+</html>

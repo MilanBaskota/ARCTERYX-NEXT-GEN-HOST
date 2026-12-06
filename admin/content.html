@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Content — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Content &amp; status</h1>
+        <p class="page-lead">Edit public FAQ, articles, posts, announcements, and status page entries.</p>
+
+        <div class="tab-bar" role="tablist" aria-label="Content sections" id="contentTabs">
+          <button type="button" class="tab-btn is-active" data-section="faq" role="tab" aria-selected="true">FAQ</button>
+          <button type="button" class="tab-btn" data-section="articles" role="tab" aria-selected="false">Articles</button>
+          <button type="button" class="tab-btn" data-section="posts" role="tab" aria-selected="false">Posts</button>
+          <button type="button" class="tab-btn" data-section="announcements" role="tab" aria-selected="false">Announcements</button>
+          <button type="button" class="tab-btn" data-section="status" role="tab" aria-selected="false">Status</button>
+        </div>
+
+        <div class="alert alert-danger" id="contentErrorBox" role="alert" hidden></div>
+
+        <section class="card editor-panel">
+          <h2 id="sectionHeading">FAQ</h2>
+          <div class="form-field">
+            <label for="contentJsonEditor">Structured JSON data (validated on save)</label>
+            <textarea id="contentJsonEditor" rows="16" class="mono"></textarea>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="saveContentBtn">Save changes</button>
+            <button type="button" class="btn btn-secondary" id="reloadContentBtn">Reload</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/content.js"></script>
+</body>
+</html>

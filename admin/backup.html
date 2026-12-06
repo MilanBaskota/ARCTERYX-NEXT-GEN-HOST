@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Backups — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Backups &amp; export</h1>
+        <p class="page-lead">Download a JSON snapshot of public and private operational data (staff credentials are excluded).</p>
+
+        <section class="card">
+          <h2>Manual JSON export</h2>
+          <p id="lastExportText" class="muted-text">Last export: loading...</p>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary" id="downloadExportBtn">Download JSON export</button>
+          </div>
+        </section>
+
+        <section class="card editor-panel">
+          <h2>Server backup &amp; restore instructions</h2>
+          <p>Run <code>npm run backup</code> on the VPS to create a SHA-256 verified snapshot under <code>backups/YYYY-MM-DD-HHMMSS/</code> (excluding <code>staff.json</code> unless <code>--include-staff</code> is passed).</p>
+          <p>Copy backups off-server regularly using <code>scp</code> or <code>rsync</code>, and keep them in a safe location.</p>
+          <p>To restore a backup on the server, run <code>npm run restore -- backups/&lt;folder&gt;</code> and type <code>RESTORE</code> when prompted.</p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/backup.js"></script>
+</body>
+</html>

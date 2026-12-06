@@ -16,7 +16,7 @@
   "email": "support.arcteryx@gmail.com",
   "discordUrl": "https://discord.gg/4gXsymYaa8",
   "panelUrl": "https://panel.watermelonmc.fun",
-  "customerPanelUrl": "https://panel.watermelonmc.fun",
+  "showPanelLogin": false,
   "statusPageUrl": "/status.html",
   "qrCodeImage": "",
   "socialLinks": [],

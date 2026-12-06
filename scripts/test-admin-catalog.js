@@ -12,6 +12,9 @@ const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
 const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("../lib/adminCatalogRoute");
+const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
+const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
+const { createAdminDashboardRouter } = require("../lib/adminDashboardRoute");
 const { verifyAdminSession, requireAdminSession } = require("../lib/adminSession");
 const { readAllRequestsSync } = require("../lib/requests");
 
@@ -134,12 +137,21 @@ function validPlanBody(overrides = {}) {
 
 async function run() {
   process.env.NODE_ENV = "development";
+  const realServer = require("../server");
+  const pickPublicSettings = realServer.locals.pickPublicSettings;
+
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "arcteryx-catalog-test-"));
   const dataDir = path.join(tmpDir, "data");
   fs.mkdirSync(dataDir, { recursive: true });
   for (const name of ["plans.json", "addons.json", "features.json", "settings.json"]) {
     fs.copyFileSync(path.join(REAL_DATA_DIR, name), path.join(dataDir, name));
   }
+  // Add privateTestKey and enable showPanelLogin in the temp settings.json for testing
+  const tmpSettingsPath = path.join(dataDir, "settings.json");
+  const tmpSettings = JSON.parse(fs.readFileSync(tmpSettingsPath, "utf8"));
+  tmpSettings.privateTestKey = "should-never-be-public";
+  tmpSettings.showPanelLogin = true;
+  fs.writeFileSync(tmpSettingsPath, JSON.stringify(tmpSettings, null, 2), "utf8");
 
   const staffFile = path.join(tmpDir, "staff.json");
   const auditFile = path.join(tmpDir, "audit.jsonl");
@@ -179,7 +191,11 @@ async function run() {
   app.get("/api/public/:collection", (req, res) => {
     const allowed = new Set(["plans", "addons", "features", "settings"]);
     if (!allowed.has(req.params.collection)) return res.status(404).json({ error: "Not found" });
-    return res.json(JSON.parse(fs.readFileSync(path.join(dataDir, `${req.params.collection}.json`), "utf8")));
+    const parsed = JSON.parse(fs.readFileSync(path.join(dataDir, `${req.params.collection}.json`), "utf8"));
+    if (req.params.collection === "settings") {
+      return res.json(pickPublicSettings(parsed));
+    }
+    return res.json(parsed);
   });
 
   app.use("/api/admin", (req, res, next) => {
@@ -189,6 +205,30 @@ async function run() {
   });
   app.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
   app.use("/api/admin/catalog", requireAdminSession({ staffFile }), createAdminCatalogRouter({ isProd: false, dataDir, auditFile }));
+  app.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
+    isProd: false,
+    requestsFile: path.join(tmpDir, "requests.jsonl"),
+    stateFile: path.join(tmpDir, "request-state.json"),
+    templatesFile: path.join(tmpDir, "reply-templates.json"),
+    auditFile,
+  }));
+  app.use("/api/admin/messages", requireAdminSession({ staffFile }), createAdminMessagesRouter({
+    isProd: false,
+    messagesFile: path.join(tmpDir, "contact.jsonl"),
+    stateFile: path.join(tmpDir, "contact-state.json"),
+    auditFile,
+  }));
+  app.use("/api/admin/dashboard", requireAdminSession({ staffFile }), createAdminDashboardRouter({
+    isProd: false,
+    requestsFile: path.join(tmpDir, "requests.jsonl"),
+    reqStateFile: path.join(tmpDir, "request-state.json"),
+    messagesFile: path.join(tmpDir, "contact.jsonl"),
+    msgStateFile: path.join(tmpDir, "contact-state.json"),
+    dataDir,
+    privateDir: tmpDir,
+    auditFile,
+    staffFile,
+  }));
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
   const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
@@ -300,6 +340,7 @@ async function run() {
     // (c) Changing one price without pricesFinal sets placeholder=true
     // (d) Removing one price on disabled item restores placeholder=true
     {
+      // (a) Name-only edit keeps placeholder=true
       const rNameOnly = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
         method: "PUT",
         body: validPlanBody({ name: "Wood Starter", prices: { NPR: 479, INR: 299 } }),
@@ -309,7 +350,9 @@ async function run() {
       assert.strictEqual(rNameOnly.status, 200);
       assert.strictEqual(rNameOnly.json.item.placeholder, true);
       assert.strictEqual(rNameOnly.json.item.confirmed, false);
+      results.push("PASS: name-only edit keeps placeholder=true");
 
+      // (b) pricesFinal=true with both prices clears placeholder
       const rConfirm = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
         method: "PUT",
         body: validPlanBody({ prices: { NPR: 599, INR: 375 }, pricesFinal: true }),
@@ -319,7 +362,9 @@ async function run() {
       assert.strictEqual(rConfirm.status, 200);
       assert.strictEqual(rConfirm.json.item.placeholder, false);
       assert.strictEqual(rConfirm.json.item.confirmed, true);
+      results.push("PASS: pricesFinal=true with both prices clears placeholder");
 
+      // (c) Changed price without pricesFinal sets placeholder=true
       const rPriceChangedNoFinal = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
         method: "PUT",
         body: validPlanBody({ prices: { NPR: 610, INR: 375 }, pricesFinal: false }),
@@ -329,7 +374,20 @@ async function run() {
       assert.strictEqual(rPriceChangedNoFinal.status, 200);
       assert.strictEqual(rPriceChangedNoFinal.json.item.placeholder, true);
       assert.strictEqual(rPriceChangedNoFinal.json.item.confirmed, false);
+      results.push("PASS: changed price without pricesFinal sets placeholder=true");
 
+      // (d) pricesFinal=true with only one price set is rejected
+      const rFinalOnePrice = await apiReq(`${baseUrl}/api/admin/catalog/addons/addon-ram-1gb`, {
+        method: "PUT",
+        body: { name: "+1 GB RAM", enabled: false, prices: { NPR: 200, INR: null }, pricesFinal: true },
+        origin: baseUrl,
+        cookie: adminCookie,
+      });
+      assert.strictEqual(rFinalOnePrice.status, 400);
+      assert.strictEqual(rFinalOnePrice.json.error.code, "VALIDATION");
+      results.push("PASS: pricesFinal=true with only one price set is rejected");
+
+      // (e) Removing one price on disabled item restores placeholder=true
       const rUnconfirm = await apiReq(`${baseUrl}/api/admin/catalog/addons/addon-ram-1gb`, {
         method: "PUT",
         body: { name: "+1 GB RAM", enabled: false, prices: { NPR: 200, INR: null } },
@@ -339,7 +397,16 @@ async function run() {
       assert.strictEqual(rUnconfirm.status, 200);
       assert.strictEqual(rUnconfirm.json.item.placeholder, true);
       assert.strictEqual(rUnconfirm.json.item.confirmed, false);
-      results.push("PASS: explicit pricesFinal rules (name-only keeps placeholder, pricesFinal clears, price change restores)");
+      results.push("PASS: removing one price on disabled item restores placeholder=true");
+    }
+
+    // 5b. Public settings allowlist omits privateTestKey
+    {
+      const settingsRes = await apiReq(`${baseUrl}/api/public/settings`);
+      assert.strictEqual(settingsRes.status, 200);
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(settingsRes.json, "privateTestKey"), false);
+      assert.strictEqual(settingsRes.json.panelUrl, "https://panel.watermelonmc.fun");
+      results.push("PASS: /api/public/settings allowlist omits privateTestKey");
     }
 
     // 6. Featured is exclusive
@@ -383,13 +450,35 @@ async function run() {
       results.push("PASS: parallel saves safe and /api/public/plans reflects changes");
     }
 
-    // 8. Audit entry written with changedFields and pricesFinal
+    // 8. Audit entry written with changedFields, pricesFinal, and no price values
     {
       const entries = readAllRequestsSync(auditFile);
       const catEntry = entries.find((e) => e.action === "catalog.update" && e.meta?.itemId === "wood" && e.meta?.pricesFinal === true);
       assert.ok(catEntry, "Expected catalog.update audit entry with pricesFinal");
       assert.ok(Array.isArray(catEntry.meta.changedFields));
-      results.push("PASS: catalog.update audit entry written with changedFields and pricesFinal");
+      const rawMeta = JSON.stringify(catEntry.meta);
+      assert.ok(!rawMeta.includes("599") && !rawMeta.includes("375"), "Audit entry meta must not contain price values");
+      results.push("PASS: catalog.update audit entry contains field names, pricesFinal, and no price values");
+    }
+
+    // 8b. No public page, data file, robots.txt, or sitemap.xml contains "/admin"
+    {
+      const walk = (dir) => {
+        const out = [];
+        for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, ent.name);
+          if (ent.isDirectory()) out.push(...walk(p));
+          else if (ent.isFile()) out.push(p);
+        }
+        return out;
+      };
+      for (const f of [...walk(path.join(ROOT_DIR, "public")), ...walk(REAL_DATA_DIR)]) {
+        if (f.includes(`${path.sep}private${path.sep}`)) continue;
+        if (!/\.(html|json|txt|xml)$/i.test(f)) continue;
+        const content = fs.readFileSync(f, "utf8");
+        assert.ok(!content.includes("/admin"), `Unexpected /admin reference in ${f}`);
+      }
+      results.push("PASS: no public page, data file, robots.txt, or sitemap.xml contains /admin");
     }
 
     // 9. Browser test: log in, edit a plan in catalog.html, check 375px & 1280px, verify public plans.html shows new price in both currencies
@@ -498,7 +587,7 @@ async function run() {
           hasAdminLink: allHrefs.some(h => h && h.includes('/admin')),
         };
       })()`);
-      assert.strictEqual(headerInfo.loginText, "Login");
+      assert.strictEqual(headerInfo.loginText, "Panel login");
       assert.strictEqual(headerInfo.loginHref, "https://panel.watermelonmc.fun");
       assert.strictEqual(headerInfo.loginRel, "noopener");
       assert.strictEqual(headerInfo.hasAdminLink, false);
@@ -509,7 +598,7 @@ async function run() {
       assert.ok(inrText.includes("488"), `Expected INR 488 on plans.html, got ${inrText}`);
 
       assert.strictEqual(cdp.consoleErrors.length, 0, `Console errors: ${cdp.consoleErrors.join("; ")}`);
-      results.push("PASS: browser test logged in, edited plan, verified public plans.html prices and header Login (no /admin link)");
+      results.push("PASS: browser test logged in, edited plan, verified public plans.html prices and header Panel login (no /admin link)");
       cdp.close();
     } finally {
       chrome.kill();

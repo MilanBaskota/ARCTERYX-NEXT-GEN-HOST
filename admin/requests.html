@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Requests — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <h1 class="page-title">Server requests</h1>
+        <p class="page-lead">Review incoming early-access requests, track reply status, and manage private reply templates.</p>
+
+        <div class="tab-bar" role="tablist" aria-label="Requests views">
+          <button type="button" class="tab-btn is-active" id="mainTabRequests" role="tab" aria-selected="true">Requests</button>
+          <button type="button" class="tab-btn" id="mainTabTemplates" role="tab" aria-selected="false">Templates</button>
+        </div>
+
+        <section id="requestsView">
+          <div class="alert alert-warning" id="corruptNotice" role="status" hidden></div>
+
+          <div class="toolbar-row">
+            <div class="status-tabs" id="statusTabs" role="tablist" aria-label="Filter by status"></div>
+            <input type="search" class="search-input" id="requestSearchInput" placeholder="Search reference, name, contact" aria-label="Search requests">
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table" id="requestsTable">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Created</th>
+                  <th>Name</th>
+                  <th>Contact</th>
+                  <th>Plan</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Age / Flags</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar" id="paginationBar">
+            <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn">Previous</button>
+            <span id="pageInfoText">Page 1</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">Next</button>
+          </div>
+
+          <section class="card editor-panel" id="detailPanel" hidden aria-labelledby="detailHeading" tabindex="-1">
+            <div class="editor-header">
+              <div>
+                <h2 id="detailHeading">Request details</h2>
+                <span class="status-pill" id="detailStatusBadge"></span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
+            </div>
+
+            <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
+
+            <dl class="detail-grid" id="detailMetaGrid"></dl>
+
+            <div class="form-field">
+              <label>Customer notes</label>
+              <p id="detailCustomerNotes"></p>
+            </div>
+
+            <h3>Status actions</h3>
+            <div class="action-row" id="statusActionsRow"></div>
+
+            <div class="confirm-box" id="statusConfirmBox" hidden>
+              <p id="statusConfirmText"></p>
+              <div class="action-row">
+                <button type="button" class="btn btn-danger btn-sm" id="statusConfirmYesBtn">Confirm</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="statusConfirmNoBtn">Cancel</button>
+              </div>
+            </div>
+
+            <div class="confirm-box" id="shortfallBox" hidden>
+              <p id="shortfallText"></p>
+              <div class="form-field">
+                <label for="shortfallReasonInput">Shortfall reason (min 10 characters)</label>
+                <input type="text" id="shortfallReasonInput" maxlength="300">
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-danger btn-sm" id="shortfallConfirmBtn">Accept shortfall &amp; mark paid</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="shortfallCancelBtn">Cancel</button>
+              </div>
+            </div>
+
+            <div class="reply-box" id="createServerBox" hidden>
+              <h3>Create server record</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="srvPanelIdInput">Panel server ID (optional)</label>
+                  <input type="text" id="srvPanelIdInput" maxlength="64">
+                </div>
+                <div class="form-field">
+                  <label for="srvAddressInput">Address (optional)</label>
+                  <input type="text" id="srvAddressInput" maxlength="120">
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="srvRenewsOnInput">Renews on (optional, defaults to +1 month)</label>
+                <input type="date" id="srvRenewsOnInput">
+              </div>
+              <div class="confirm-box" id="capacityOverrideBox" hidden>
+                <p id="capacityOverrideText"></p>
+                <div class="form-field">
+                  <label for="capacityOverrideReasonInput">Capacity override reason (min 10 characters)</label>
+                  <input type="text" id="capacityOverrideReasonInput" maxlength="300">
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-danger btn-sm" id="capacityOverrideConfirmBtn">Override capacity &amp; create</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="capacityOverrideCancelBtn">Cancel</button>
+                </div>
+              </div>
+              <div class="action-row">
+                <button type="button" class="btn btn-primary btn-sm" id="createServerSubmitBtn">Create server record</button>
+              </div>
+            </div>
+
+            <div class="reply-box" id="detailPaymentsBox">
+              <h3>Payments</h3>
+              <p id="detailPaymentsSummaryText"></p>
+              <div id="detailPaymentsList"></div>
+              <div class="action-row">
+                <a class="btn btn-secondary btn-sm" id="recordPaymentLink" href="/admin/payments.html">Record payment</a>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="detailNoteInput">Add internal note (max 1000 characters)</label>
+              <textarea id="detailNoteInput" rows="3" maxlength="1000"></textarea>
+              <div class="action-row">
+                <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
+              </div>
+            </div>
+
+            <div class="reply-box">
+              <h3>Copy reply</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="replyTemplateSelect">Template</label>
+                  <select id="replyTemplateSelect"></select>
+                </div>
+                <div class="form-field">
+                  <label>&nbsp;</label>
+                  <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="replyPreviewText">Preview (plain text)</label>
+                <textarea id="replyPreviewText" rows="4" readonly></textarea>
+              </div>
+            </div>
+
+            <h3>History</h3>
+            <div class="timeline-list" id="detailHistoryList"></div>
+          </section>
+        </section>
+
+        <section id="templatesView" hidden>
+          <p class="page-lead">Allowed placeholders: <code>{{name}}</code>, <code>{{reference}}</code>, <code>{{plan}}</code>, <code>{{price}}</code>, <code>{{currency}}</code>.</p>
+          <div class="alert alert-danger" id="templatesErrorBox" role="alert" hidden></div>
+          <div id="templatesList"></div>
+          <button type="button" class="btn btn-primary" id="saveTemplatesBtn">Save templates</button>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/admin/js/requests.js"></script>
+</body>
+</html>
