@@ -6,11 +6,11 @@
     "unit": "1 GB",
     "enabled": true,
     "prices": {
-      "NPR": null,
-      "INR": null
+      "NPR": 995,
+      "INR": 99999
     },
-    "placeholder": true,
-    "confirmed": false
+    "placeholder": false,
+    "confirmed": true
   },
   {
     "id": "addon-storage-10gb",
@@ -19,11 +19,11 @@
     "unit": "10 GB",
     "enabled": true,
     "prices": {
-      "NPR": null,
-      "INR": null
+      "NPR": 99999,
+      "INR": 99999
     },
-    "placeholder": true,
-    "confirmed": false
+    "placeholder": false,
+    "confirmed": true
   },
   {
     "id": "addon-cpu-1vcore",
@@ -32,11 +32,11 @@
     "unit": "1 vCore",
     "enabled": true,
     "prices": {
-      "NPR": null,
-      "INR": null
+      "NPR": 99999,
+      "INR": 99999
     },
-    "placeholder": true,
-    "confirmed": false
+    "placeholder": false,
+    "confirmed": true
   },
   {
     "id": "addon-backups-2",
@@ -45,11 +45,11 @@
     "unit": "2 slots",
     "enabled": true,
     "prices": {
-      "NPR": null,
-      "INR": null
+      "NPR": 99,
+      "INR": 9999
     },
-    "placeholder": true,
-    "confirmed": false
+    "placeholder": false,
+    "confirmed": true
   },
   {
     "id": "addon-dedicated-ip",
@@ -58,10 +58,10 @@
     "unit": "1 IPv4",
     "enabled": true,
     "prices": {
-      "NPR": null,
-      "INR": null
+      "NPR": 9999,
+      "INR": 999
     },
-    "placeholder": true,
-    "confirmed": false
+    "placeholder": false,
+    "confirmed": true
   }
 ]

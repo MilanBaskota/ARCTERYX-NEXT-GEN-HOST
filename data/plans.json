@@ -4,7 +4,9 @@
     "name": "Wood",
     "enabled": true,
     "featured": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "supports": {
       "plugins": true,
       "mods": false
@@ -32,8 +34,8 @@
       "INR": 299
     },
     "billingCycle": "monthly",
-    "placeholder": true,
-    "confirmed": false,
+    "placeholder": false,
+    "confirmed": true,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   },
   {
@@ -41,7 +43,9 @@
     "name": "Stone",
     "enabled": true,
     "featured": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "supports": {
       "plugins": true,
       "mods": false
@@ -69,8 +73,8 @@
       "INR": 549
     },
     "billingCycle": "monthly",
-    "placeholder": true,
-    "confirmed": false,
+    "placeholder": false,
+    "confirmed": true,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   },
   {
@@ -78,7 +82,9 @@
     "name": "Iron",
     "enabled": true,
     "featured": true,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "supports": {
       "plugins": true,
       "mods": true
@@ -106,8 +112,8 @@
       "INR": 949
     },
     "billingCycle": "monthly",
-    "placeholder": true,
-    "confirmed": false,
+    "placeholder": false,
+    "confirmed": true,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   },
   {
@@ -115,7 +121,9 @@
     "name": "Diamond",
     "enabled": true,
     "featured": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "supports": {
       "plugins": true,
       "mods": true
@@ -143,8 +151,8 @@
       "INR": 1399
     },
     "billingCycle": "monthly",
-    "placeholder": true,
-    "confirmed": false,
+    "placeholder": false,
+    "confirmed": true,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   }
 ]
