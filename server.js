@@ -260,7 +260,12 @@ app.use("/api", (req, res) => {
 });
 
 // Serve static files ONLY from public/, admin/ (guarded), and (when enabled) account/
-const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+// Legacy /login and /login.html redirect directly to /admin/login.html
+app.get(["/login", "/login.html"], (req, res) => {
+  return res.redirect(302, "/admin/login.html");
+});
+
+const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
 app.use("/admin", async (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");

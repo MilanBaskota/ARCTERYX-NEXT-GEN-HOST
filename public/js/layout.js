@@ -413,10 +413,7 @@ function renderAuthControls(user, accountsEnabled, settings) {
       ? `<a href="/account/dashboard.html" class="nav-links">My account</a><button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>`
       : `<a href="/account/login.html" class="primary-btn">Log in</a>`;
   } else {
-    const panelUrl = String(settings?.panelUrl || "").trim();
-    if (settings?.showPanelLogin === true && !isPlaceholder(panelUrl) && /^https:\/\//i.test(panelUrl)) {
-      markup = `<a href="${escapeHtml(panelUrl)}" class="primary-btn" target="_blank" rel="noopener noreferrer">Panel login</a>`;
-    }
+    markup = `<a href="/admin/login.html" class="primary-btn">Log in</a>`;
   }
 
   [desktopSlot, mobileSlot].forEach((slot) => {

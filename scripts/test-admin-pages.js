@@ -9,7 +9,6 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
@@ -62,8 +61,15 @@ function createCdp(wsUrl) {
         },
         send(method, params = {}) {
           const id = nextId++;
+          const callerStack = new Error("CDP call").stack;
           return new Promise((res, rej) => {
-            pending.set(id, { res, rej });
+            pending.set(id, {
+              res,
+              rej: (err) => {
+                err.stack = `${err.message}\n${callerStack}`;
+                rej(err);
+              },
+            });
             ws.send(JSON.stringify({ id, method, params }));
           });
         },
@@ -136,6 +142,7 @@ async function run() {
     next();
   });
   app.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
+  app.get("/api/public/settings", (req, res) => res.json({ showPanelLogin: true, panelUrl: "https://panel.watermelonmc.fun" }));
   app.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
     isProd: false,
     requestsFile: path.join(tmpDir, "requests.jsonl"),
@@ -164,7 +171,7 @@ async function run() {
     res.status(404).json({ error: "API route not found" });
   });
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use(
     "/admin",
     async (req, res, next) => {
@@ -221,8 +228,12 @@ async function run() {
     const waitForUrl = async (substr, timeoutMs = 6000) => {
       const deadline = Date.now() + timeoutMs;
       while (Date.now() < deadline) {
-        const href = await evalJs("window.location.href");
-        if (href && href.includes(substr)) return href;
+        try {
+          const href = await evalJs("window.location.href");
+          if (href && href.includes(substr)) return href;
+        } catch {
+          // Ignore transient error while page is mid-navigation
+        }
         await new Promise((r) => setTimeout(r, 100));
       }
       throw new Error(`Timed out waiting for URL containing ${substr}; got ${await evalJs("window.location.href")}`);
@@ -252,7 +263,7 @@ async function run() {
       assert.strictEqual(overflow, false, `Horizontal overflow at ${width}px on ${label}`);
     };
 
-    // 1. Navigate to login.html, check 375px & 1280px, test keyboard-only login -> 2fa-setup.html
+    // 1. Navigate to login.html, check 375px & 1280px, test keyboard-only login -> index.html
     await cdp.send("Page.navigate", { url: `${baseUrl}/admin/login.html` });
     await new Promise((r) => setTimeout(r, 400));
     await checkNoOverflowAt(375, "login.html");
@@ -265,48 +276,6 @@ async function run() {
     await typeText(pass1);
     await pressKey("Enter", "Enter", 13, "\r");
 
-    await waitForUrl("/admin/2fa-setup.html");
-    await new Promise((r) => setTimeout(r, 400));
-    await checkNoOverflowAt(375, "2fa-setup.html");
-    await checkNoOverflowAt(1280, "2fa-setup.html");
-
-    const secretGroups = await evalJs("document.getElementById('setupSecretText').textContent");
-    const secret = secretGroups.replace(/\s+/g, "");
-    assert.ok(secret.length >= 16, "Expected 2FA setup secret");
-
-    // Enter TOTP code via keyboard and submit
-    const totp1 = totpAt(secret);
-    await evalJs("document.getElementById('setupCodeInput').focus()");
-    await typeText(totp1);
-    await pressKey("Enter", "Enter", 13, "\r");
-
-    await evalJs(`new Promise((res, rej) => {
-      const start = Date.now();
-      const iv = setInterval(() => {
-        if (!document.getElementById('recoveryWrap').hidden) { clearInterval(iv); res(true); }
-        if (Date.now() - start > 5000) { clearInterval(iv); rej(new Error('Recovery wrap not visible')); }
-      }, 50);
-    })`);
-
-    const recoveryCodes = await evalJs(
-      "Array.from(document.querySelectorAll('#recoveryGrid .recovery-code')).map(el => el.textContent)"
-    );
-    assert.strictEqual(recoveryCodes.length, 8);
-
-    // Check no secret/recovery code in localStorage, sessionStorage, URL, or console
-    const storageDump = await evalJs("JSON.stringify({ ls: localStorage, ss: sessionStorage, url: location.href })");
-    const combinedLogs = `${storageDump}\n${cdp.consoleLogs.join("\n")}`;
-    assert.ok(!combinedLogs.includes(secret), "Secret leaked into storage/URL/console");
-    for (const rc of recoveryCodes) {
-      assert.ok(!combinedLogs.includes(rc), "Recovery code leaked into storage/URL/console");
-    }
-
-    // Check the required checkbox and press Continue via keyboard
-    await evalJs("document.getElementById('savedCodesCheck').focus()");
-    await pressKey(" ", "Space", 32, " ");
-    await pressKey("Tab", "Tab", 9);
-    await pressKey("Enter", "Enter", 13, "\r");
-
     await waitForUrl("/admin/index.html");
     await new Promise((r) => setTimeout(r, 400));
     await checkNoOverflowAt(375, "index.html");
@@ -316,16 +285,25 @@ async function run() {
     assert.ok(welcomeText.includes(ownerEmail));
     const navLabels = await evalJs("Array.from(document.querySelectorAll('.sidebar-nav .nav-link')).map(a => a.childNodes[0].textContent.trim())");
     assert.ok(navLabels.includes("Dashboard") && navLabels.includes("Requests") && navLabels.includes("Plans & add-ons"));
-    results.push("PASS: keyboard-only login, 2FA enrolment, one-time recovery codes, and dashboard shell");
+    results.push("PASS: keyboard-only login and dashboard shell");
 
     // 2. Log out and confirm Back button does not show the dashboard (no-store)
     await evalJs("document.getElementById('userMenuBtn').click()");
     await evalJs("document.getElementById('adminLogoutBtn').click()");
     await waitForUrl("/admin/login.html");
 
-    await cdp.send("Runtime.evaluate", { expression: "window.history.back()" });
-    await new Promise((r) => setTimeout(r, 600));
-    const afterBackUrl = await evalJs("window.location.href");
+    await cdp.send("Runtime.evaluate", { expression: "window.history.back()" }).catch(() => {});
+    await new Promise((r) => setTimeout(r, 900));
+    let afterBackUrl = "";
+    for (let i = 0; i < 10; i += 1) {
+      try {
+        afterBackUrl = await evalJs("window.location.href");
+        if (afterBackUrl.includes("/admin/login.html")) break;
+      } catch {
+        // mid-navigation
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
     assert.ok(afterBackUrl.includes("/admin/login.html"), `Expected Back button to stay/redirect to login, got ${afterBackUrl}`);
     results.push("PASS: logout and Back button do not expose cached dashboard");
 
@@ -362,15 +340,12 @@ async function run() {
     assert.ok(/locked/i.test(lockText), `Expected lock message, got: ${lockText}`);
     results.push("PASS: wrong password shows generic message and lockout message appears after failures");
 
-    // 4. Unlock in staffFile for account page tests (change password + log-out-all + 2fa.html check)
+    // 4. Unlock in staffFile for account page tests (change password + log-out-all)
     const staff2 = await hashPassword(pass1);
     const rec2 = createStaffRecord({ email: ownerEmail, passwordHash: staff2, role: "owner" });
-    rec2.totpEnabled = true;
-    rec2.totpSecret = secret;
     await writeStaff([rec2], staffFile);
 
-    // Clear IP rate limiter by hitting a fresh server? We only did 9 attempts + 1 enrol = 10? Wait: loginIpLimiter allows 10 per 15m;
-    // let's create a fresh app2 for the second login -> 2fa -> account -> logout-all check so IP limiter doesn't block us!
+    // Create a fresh app2 for the second login -> account -> logout-all check so IP limiter doesn't block us!
     await cdp.close();
     await new Promise((res) => server.close(res));
 
@@ -379,6 +354,7 @@ async function run() {
     app2.use(cookieParser());
     app2.use("/css", express.static(path.join(ROOT_DIR, "public", "css")));
     app2.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
+    app2.get("/api/public/settings", (req, res) => res.json({ showPanelLogin: true, panelUrl: "https://panel.watermelonmc.fun" }));
     app2.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
       isProd: false,
       requestsFile: path.join(tmpDir, "requests.jsonl"),
@@ -437,8 +413,12 @@ async function run() {
       const wait2 = async (substr) => {
         const deadline = Date.now() + 6000;
         while (Date.now() < deadline) {
-          const href = await eval2("window.location.href");
-          if (href && href.includes(substr)) return href;
+          try {
+            const href = await eval2("window.location.href");
+            if (href && href.includes(substr)) return href;
+          } catch {
+            // Ignore transient error while page is mid-navigation
+          }
           await new Promise((r) => setTimeout(r, 100));
         }
         throw new Error(`Timed out waiting for ${substr}`);
@@ -451,18 +431,8 @@ async function run() {
         document.getElementById('loginPassword').value = ${JSON.stringify(pass1)};
         document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
       })()`);
-      await wait2("/admin/2fa.html");
-      await new Promise((r) => setTimeout(r, 300));
-
-      const overflow2fa = await eval2("document.documentElement.scrollWidth > document.documentElement.clientWidth");
-      assert.strictEqual(overflow2fa, false);
-
-      const code2 = totpAt(secret);
-      await eval2(`(() => {
-        document.getElementById('twoFaCode').value = ${JSON.stringify(code2)};
-        document.getElementById('twoFaForm').dispatchEvent(new Event('submit', { cancelable: true }));
-      })()`);
       await wait2("/admin/index.html");
+      await new Promise((r) => setTimeout(r, 300));
 
       // Navigate to account.html
       await cdp2.send("Page.navigate", { url: `${baseUrl2}/admin/account.html` });

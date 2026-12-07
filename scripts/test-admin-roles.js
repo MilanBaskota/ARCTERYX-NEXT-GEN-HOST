@@ -9,7 +9,6 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("../lib/adminCatalogRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
@@ -73,22 +72,14 @@ async function apiReq(url, { method = "GET", body, origin, cookie } = {}) {
   return { status: res.status, setCookies: getSetCookies(res), json, text };
 }
 
-async function loginWithTotp(baseUrl, email, password, secret) {
+async function loginWithPassword(baseUrl, email, password) {
   const l = await apiReq(`${baseUrl}/api/admin/auth/login`, {
     method: "POST",
     body: { email, password },
     origin: baseUrl,
   });
   assert.strictEqual(l.status, 200, `Login failed for ${email}: ${l.text}`);
-  const pending = `arcteryx_admin_pending=${extractCookieValue(l.setCookies, "arcteryx_admin_pending")}`;
-  const v = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-    method: "POST",
-    body: { code: totpAt(secret) },
-    origin: baseUrl,
-    cookie: pending,
-  });
-  assert.strictEqual(v.status, 200, `2FA failed for ${email}: ${v.text}`);
-  return `arcteryx_admin=${extractCookieValue(v.setCookies, "arcteryx_admin")}`;
+  return `arcteryx_admin=${extractCookieValue(l.setCookies, "arcteryx_admin")}`;
 }
 
 async function getWsUrl(cdpPort) {
@@ -182,12 +173,9 @@ async function run() {
   for (const r of roles) {
     const email = `${r}@arcteryx.test`;
     const pass = `Pass-${r}-123456!`;
-    const secret = generateSecret();
     const rec = createStaffRecord({ email, passwordHash: await hashPassword(pass), role: r });
-    rec.totpEnabled = true;
-    rec.totpSecret = secret;
     staffRecords.push(rec);
-    creds[r] = { id: rec.id, email, pass, secret };
+    creds[r] = { id: rec.id, email, pass };
   }
   await writeStaff(staffRecords, staffFile);
 
@@ -223,7 +211,7 @@ async function run() {
   app.use("/api/admin/audit", requireAdminSession({ staffFile }), createAdminAuditRouter({ isProd: false, auditFile, staffFile }));
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use("/admin", (req, res, next) => {
     if (req.path.endsWith(".css") || req.path.endsWith(".js") || req.path.endsWith(".svg") || PUBLIC_ADMIN_PATHS.has(req.path)) {
       return next();
@@ -243,7 +231,7 @@ async function run() {
   try {
     const cookies = {};
     for (const r of roles) {
-      cookies[r] = await loginWithTotp(baseUrl, creds[r].email, creds[r].pass, creds[r].secret);
+      cookies[r] = await loginWithPassword(baseUrl, creds[r].email, creds[r].pass);
     }
 
     // 1. Table-driven permission matrix check across all 5 roles
@@ -302,7 +290,7 @@ async function run() {
 
     results.push("PASS: table-driven role permission matrix enforced across all admin routes");
 
-    // 2. Staff lifecycle: create temp password (16+ chars), forced password change + 2FA, self-demotion & last-owner protection, immediate disable
+    // 2. Staff lifecycle: create temp password (16+ chars), forced password change, self-demotion & last-owner protection, immediate disable
     {
       // Cannot create owner via API
       const badOwner = await apiReq(`${baseUrl}/api/admin/staff`, {
@@ -323,30 +311,15 @@ async function run() {
       assert.strictEqual(created.status, 201);
       assert.ok(created.json.temporaryPassword.length >= 16);
 
-      // Login with temp password -> setup-2fa -> enrol -> blocked by PASSWORD_CHANGE_REQUIRED until password changed
+      // Login with temp password -> full cookie issued, but blocked by PASSWORD_CHANGE_REQUIRED until password changed
       const lNew = await apiReq(`${baseUrl}/api/admin/auth/login`, {
         method: "POST",
         body: { email: "newbie@arcteryx.test", password: created.json.temporaryPassword },
         origin: baseUrl,
       });
-      assert.strictEqual(lNew.json.step, "enrol");
-      const pNew = `arcteryx_admin_pending=${extractCookieValue(lNew.setCookies, "arcteryx_admin_pending")}`;
-      const enrolStart = await apiReq(`${baseUrl}/api/admin/auth/2fa/enrol/start`, {
-        method: "POST",
-        body: {},
-        origin: baseUrl,
-        cookie: pNew,
-      });
-      assert.strictEqual(enrolStart.status, 200);
-      const rawSecret = enrolStart.json.secret.replace(/\s+/g, "");
-      const enrolConfirm = await apiReq(`${baseUrl}/api/admin/auth/2fa/enrol/confirm`, {
-        method: "POST",
-        body: { code: totpAt(rawSecret) },
-        origin: baseUrl,
-        cookie: pNew,
-      });
-      assert.strictEqual(enrolConfirm.status, 200);
-      const newCookie = `arcteryx_admin=${extractCookieValue(enrolConfirm.setCookies, "arcteryx_admin")}`;
+      assert.strictEqual(lNew.status, 200);
+      assert.strictEqual(lNew.json.mustChangePassword, true);
+      const newCookie = `arcteryx_admin=${extractCookieValue(lNew.setCookies, "arcteryx_admin")}`;
 
       const meBefore = await apiReq(`${baseUrl}/api/admin/auth/me`, { cookie: newCookie });
       assert.strictEqual(meBefore.json.mustChangePassword, true);
@@ -389,15 +362,13 @@ async function run() {
       // Also test via another owner if needed, or verify self-demotion + audit entries + no secrets.
       const staffList = await apiReq(`${baseUrl}/api/admin/staff`, { cookie: cookies.owner });
       assert.ok(!staffList.text.includes("passwordHash"));
-      assert.ok(!staffList.text.includes("totpSecret"));
-      assert.ok(!staffList.text.includes("recoveryCodeHashes"));
 
       const auditList = await apiReq(`${baseUrl}/api/admin/audit`, { cookie: cookies.owner });
       assert.strictEqual(auditList.status, 200);
       assert.ok(!auditList.text.includes("ipHash"));
       assert.ok(auditList.json.items.some((e) => e.action === "staff.create"));
 
-      results.push("PASS: temp password forced change + 2FA, immediate disable, self-demotion guard, audit without ipHash/secrets");
+      results.push("PASS: temp password forced change, immediate disable, self-demotion guard, audit without ipHash/secrets");
     }
 
     // 3. Browser test: owner sees staff.html & audit.html at 375px; viewer nav hides restricted links

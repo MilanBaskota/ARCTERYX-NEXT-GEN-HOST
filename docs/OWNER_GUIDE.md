@@ -29,10 +29,9 @@ Welcome to the ARCTERYX admin panel. Keep this guide handy for day-to-day operat
 - **Full VPS backup:** SSH into the server and run `npm run backup` (add `--include-staff` if you also want `staff.json`). Copy the `backups/YYYY-MM-DD-HHMMSS/` folder off-server via `scp` or `rsync`.
 - **Restore:** Run `npm run restore -- backups/<folder>` and type `RESTORE` when prompted. SHA-256 hashes are verified before any file is overwritten.
 
-## 6. Owner Account, Staff & 2FA Resets
+## 6. Owner Account & Staff
 - **Create owner (CLI only):** `npm run admin:create-owner`
-- **Reset owner 2FA (CLI):** `npm run admin:reset-2fa`
-- **Staff members:** Use **Staff** (`/admin/staff.html`) to add `admin`, `billing`, `support`, or `viewer` accounts, reset their 2FA, disable accounts immediately, or force logout everywhere.
+- **Staff members:** Use **Staff** (`/admin/staff.html`) to add `admin`, `billing`, `support`, or `viewer` accounts, disable accounts immediately, or force logout everywhere.
 
 ## 7. What to Do If the VPS Dies
 1. Provision a fresh Ubuntu 22.04 VPS following `docs/DEPLOY.md`.
@@ -40,11 +39,10 @@ Welcome to the ARCTERYX admin panel. Keep this guide handy for day-to-day operat
 3. Recreate `/etc/arcteryx.env` with rotated secrets, run `npm run admin:create-owner` if `staff.json` was not backed up, and start `systemctl enable --now arcteryx`.
 
 ## 8. Admin Login Troubleshooting
+- **Authentication policy:** 2FA was intentionally removed by the owner; admin login is password-only, protected by a 12+ character password, lockout and rate limiting.
 - **Exact email & password length:** Log in with the exact email shown by `npm run admin:list-staff`. Passwords must be at least 12 characters.
 - **8-failure lockout:** After 8 failed login attempts, the account locks temporarily (`locked: true`). Clear the lock with `npm run admin:unlock -- <email>`.
-- **First-login 2FA setup:** New accounts prompt for TOTP authenticator enrolment on first login and show one-time recovery codes.
 - **Useful CLI commands:**
-  - `npm run admin:list-staff` — list staff emails, roles, disabled state, 2FA state, failed logins, and lock status.
+  - `npm run admin:list-staff` — list staff emails, roles, disabled state, failed logins, and lock status.
   - `npm run admin:unlock -- <email>` — clear `failedLogins` and `lockedUntil`.
   - `npm run admin:create-owner -- --force` — replace/recreate the owner account if you forgot the password or want a different email.
-  - `npm run admin:reset-2fa` — disable 2FA on an account so it can re-enrol on next login.

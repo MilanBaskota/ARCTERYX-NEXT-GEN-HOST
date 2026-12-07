@@ -1,11 +1,39 @@
 import { adminFetch } from "./adminFetch.js";
 
+function isPlaceholderUrl(value) {
+  if (typeof value !== "string") return true;
+  const trimmed = value.trim();
+  return trimmed.length === 0 || trimmed.startsWith("[TODO");
+}
+
 const form = document.getElementById("loginForm");
 const emailEl = document.getElementById("loginEmail");
 const passwordEl = document.getElementById("loginPassword");
 const toggleBtn = document.getElementById("togglePasswordBtn");
 const submitBtn = document.getElementById("loginSubmitBtn");
 const errorBox = document.getElementById("loginError");
+const clientPanelPrompt = document.getElementById("clientPanelPrompt");
+const clientPanelLink = document.getElementById("clientPanelLink");
+
+async function loadClientPanelLink() {
+  if (!clientPanelPrompt || !clientPanelLink) return;
+  try {
+    const res = await fetch("/api/public/settings", { headers: { Accept: "application/json" } });
+    if (!res.ok) return;
+    const settings = await res.json();
+    const panelUrl = String(settings?.panelUrl || "").trim();
+    if (settings?.showPanelLogin === true && !isPlaceholderUrl(panelUrl) && /^https:\/\//i.test(panelUrl)) {
+      clientPanelLink.setAttribute("href", panelUrl);
+      clientPanelLink.setAttribute("target", "_blank");
+      clientPanelLink.setAttribute("rel", "noopener noreferrer");
+      clientPanelPrompt.hidden = false;
+    }
+  } catch {
+    // Ignore if settings unavailable
+  }
+}
+
+loadClientPanelLink();
 
 toggleBtn?.addEventListener("click", () => {
   const isHidden = passwordEl.type === "password";
@@ -40,12 +68,8 @@ form?.addEventListener("submit", async (e) => {
       { redirectOn401: false }
     );
 
-    if (res.step === "enrol") {
-      window.location.assign("/admin/2fa-setup.html");
-      return;
-    }
-    if (res.step === "2fa") {
-      window.location.assign("/admin/2fa.html");
+    if (res.ok) {
+      window.location.assign(res.redirectTo || "/admin/index.html");
       return;
     }
 

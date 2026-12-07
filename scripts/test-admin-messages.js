@@ -9,7 +9,6 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
@@ -129,7 +128,6 @@ async function run() {
 
   const ownerEmail = "owner@arcteryx.test";
   const ownerPass = "Owner-Msg-Inbox-1234!";
-  const secret = generateSecret();
   const owner = createStaffRecord({
     id: "stf_owner1",
     email: ownerEmail,
@@ -137,12 +135,9 @@ async function run() {
     role: "owner",
     passwordHash: await hashPassword(ownerPass),
   });
-  owner.totpEnabled = true;
-  owner.totpSecret = secret;
 
   const noPermEmail = "viewer@arcteryx.test";
   const noPermPass = "Viewer-Msg-Inbox-1234!";
-  const noPermSecret = generateSecret();
   const noPermUser = createStaffRecord({
     id: "stf_noperm1",
     email: noPermEmail,
@@ -150,8 +145,6 @@ async function run() {
     role: "guest",
     passwordHash: await hashPassword(noPermPass),
   });
-  noPermUser.totpEnabled = true;
-  noPermUser.totpSecret = noPermSecret;
 
   await writeStaff([owner, noPermUser], staffFile);
 
@@ -267,7 +260,7 @@ async function run() {
   );
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use("/admin", (req, res, next) => {
     if (
       req.path.endsWith(".css") ||
@@ -303,36 +296,14 @@ async function run() {
     }
 
     // Login as owner
-    const login1 = await apiReq(`${baseUrl}/api/admin/auth/login`, {
-      method: "POST",
-      body: { email: ownerEmail, password: ownerPass },
-      origin: baseUrl,
-    });
+    const login1 = await apiReq(`${baseUrl}/api/admin/auth/login`, { method: "POST", body: { email: ownerEmail, password: ownerPass }, origin: baseUrl });
     assert.strictEqual(login1.status, 200);
-    const pendingCookie = `arcteryx_admin_pending=${extractCookieValue(login1.setCookies, "arcteryx_admin_pending")}`;
-    const step2 = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(secret) },
-      origin: baseUrl,
-      cookie: pendingCookie,
-    });
-    assert.strictEqual(step2.status, 200);
-    const adminCookie = `arcteryx_admin=${extractCookieValue(step2.setCookies, "arcteryx_admin")}`;
+    const adminCookie = `arcteryx_admin=${extractCookieValue(login1.setCookies, "arcteryx_admin")}`;
 
     // Login as guest role (lacking messages.read / messages.write)
-    const gLogin = await apiReq(`${baseUrl}/api/admin/auth/login`, {
-      method: "POST",
-      body: { email: noPermEmail, password: noPermPass },
-      origin: baseUrl,
-    });
-    const gPending = `arcteryx_admin_pending=${extractCookieValue(gLogin.setCookies, "arcteryx_admin_pending")}`;
-    const gStep2 = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(noPermSecret) },
-      origin: baseUrl,
-      cookie: gPending,
-    });
-    const guestCookie = `arcteryx_admin=${extractCookieValue(gStep2.setCookies, "arcteryx_admin")}`;
+    const gLogin = await apiReq(`${baseUrl}/api/admin/auth/login`, { method: "POST", body: { email: noPermEmail, password: noPermPass }, origin: baseUrl });
+    assert.strictEqual(gLogin.status, 200);
+    const guestCookie = `arcteryx_admin=${extractCookieValue(gLogin.setCookies, "arcteryx_admin")}`;
 
     // 2. Role lacking permission refused (403) + wrong Origin refused (403)
     {

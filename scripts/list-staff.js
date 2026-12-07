@@ -12,7 +12,6 @@ function main() {
     email: s.email,
     role: s.role,
     disabled: s.disabled === true,
-    totpEnabled: s.totpEnabled === true,
     failedLogins: Number(s.failedLogins || 0),
     locked: Boolean(s.lockedUntil && now < s.lockedUntil),
   }));

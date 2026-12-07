@@ -10,7 +10,6 @@ const cookieParser = require("cookie-parser");
 
 const { parseAmount, tryParseAmount, formatAmount } = require("../lib/money");
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
@@ -152,25 +151,19 @@ async function run() {
 
   const ownerEmail = "owner@arcteryx.test";
   const ownerPass = "Owner-Pay-1234!";
-  const secret = generateSecret();
   const owner = createStaffRecord({
     email: ownerEmail,
     passwordHash: await hashPassword(ownerPass),
     role: "owner",
   });
-  owner.totpEnabled = true;
-  owner.totpSecret = secret;
 
   const guestEmail = "guest@arcteryx.test";
   const guestPass = "Guest-Pay-1234!";
-  const guestSecret = generateSecret();
   const guest = createStaffRecord({
     email: guestEmail,
     passwordHash: await hashPassword(guestPass),
     role: "guest",
   });
-  guest.totpEnabled = true;
-  guest.totpSecret = guestSecret;
 
   await writeStaff([owner, guest], staffFile);
 
@@ -271,7 +264,7 @@ async function run() {
   );
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use("/admin", (req, res, next) => {
     if (req.path.endsWith(".css") || req.path.endsWith(".js") || req.path.endsWith(".svg") || PUBLIC_ADMIN_PATHS.has(req.path)) {
       return next();
@@ -294,31 +287,13 @@ async function run() {
     // 2. 401 without session, 403 without permission, 403 wrong Origin
     assert.strictEqual((await apiReq(`${baseUrl}/api/admin/payments`)).status, 401);
 
-    const l1 = await apiReq(`${baseUrl}/api/admin/auth/login`, {
-      method: "POST",
-      body: { email: ownerEmail, password: ownerPass },
-      origin: baseUrl,
-    });
-    const s1 = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(secret) },
-      origin: baseUrl,
-      cookie: `arcteryx_admin_pending=${extractCookieValue(l1.setCookies, "arcteryx_admin_pending")}`,
-    });
-    const ownerCookie = `arcteryx_admin=${extractCookieValue(s1.setCookies, "arcteryx_admin")}`;
+    const l1 = await apiReq(`${baseUrl}/api/admin/auth/login`, { method: "POST", body: { email: ownerEmail, password: ownerPass }, origin: baseUrl });
+    assert.strictEqual(l1.status, 200);
+    const ownerCookie = `arcteryx_admin=${extractCookieValue(l1.setCookies, "arcteryx_admin")}`;
 
-    const l2 = await apiReq(`${baseUrl}/api/admin/auth/login`, {
-      method: "POST",
-      body: { email: guestEmail, password: guestPass },
-      origin: baseUrl,
-    });
-    const s2 = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(guestSecret) },
-      origin: baseUrl,
-      cookie: `arcteryx_admin_pending=${extractCookieValue(l2.setCookies, "arcteryx_admin_pending")}`,
-    });
-    const guestCookie = `arcteryx_admin=${extractCookieValue(s2.setCookies, "arcteryx_admin")}`;
+    const l2 = await apiReq(`${baseUrl}/api/admin/auth/login`, { method: "POST", body: { email: guestEmail, password: guestPass }, origin: baseUrl });
+    assert.strictEqual(l2.status, 200);
+    const guestCookie = `arcteryx_admin=${extractCookieValue(l2.setCookies, "arcteryx_admin")}`;
 
     assert.strictEqual((await apiReq(`${baseUrl}/api/admin/payments`, { cookie: guestCookie })).status, 403);
     assert.strictEqual(

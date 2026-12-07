@@ -9,7 +9,6 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("../lib/adminCatalogRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
@@ -159,14 +158,11 @@ async function run() {
 
   const ownerEmail = "owner@arcteryx.test";
   const ownerPass = "Owner-Catalog-Pass-1234!";
-  const totpSecret = generateSecret();
   const ownerRec = createStaffRecord({
     email: ownerEmail,
     passwordHash: await hashPassword(ownerPass),
     role: "owner",
   });
-  ownerRec.totpEnabled = true;
-  ownerRec.totpSecret = totpSecret;
   await writeStaff([ownerRec], staffFile);
 
   const app = express();
@@ -231,7 +227,7 @@ async function run() {
   }));
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use(
     "/admin",
     async (req, res, next) => {
@@ -271,15 +267,7 @@ async function run() {
       origin: baseUrl,
     });
     assert.strictEqual(loginRes.status, 200);
-    const pendingCookie = `arcteryx_admin_pending=${extractCookieValue(loginRes.setCookies, "arcteryx_admin_pending")}`;
-    const twoFaRes = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(totpSecret) },
-      origin: baseUrl,
-      cookie: pendingCookie,
-    });
-    assert.strictEqual(twoFaRes.status, 200);
-    const adminCookie = `arcteryx_admin=${extractCookieValue(twoFaRes.setCookies, "arcteryx_admin")}`;
+    const adminCookie = `arcteryx_admin=${extractCookieValue(loginRes.setCookies, "arcteryx_admin")}`;
 
     // 2. Reject wrong Origin
     {
@@ -530,19 +518,6 @@ async function run() {
         document.getElementById('loginPassword').value = ${JSON.stringify(ownerPass)};
         document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
       })()`);
-      await waitForUrl("/admin/2fa.html");
-      await new Promise((r) => setTimeout(r, 300));
-
-      // Wait briefly if same 30s step was just used above? Generate fresh code for next step or shift clock?
-      // Better: reset lastTotpStep on ownerRec for the browser login or wait? No, we can just reset lastTotpStep in staffFile!
-      ownerRec.lastTotpStep = null;
-      await writeStaff([ownerRec], staffFile);
-
-      const code = totpAt(totpSecret);
-      await evalJs(`(() => {
-        document.getElementById('twoFaCode').value = ${JSON.stringify(code)};
-        document.getElementById('twoFaForm').dispatchEvent(new Event('submit', { cancelable: true }));
-      })()`);
       await waitForUrl("/admin/index.html");
 
       await cdp.send("Page.navigate", { url: `${baseUrl}/admin/catalog.html` });
@@ -587,10 +562,9 @@ async function run() {
           hasAdminLink: allHrefs.some(h => h && h.includes('/admin')),
         };
       })()`);
-      assert.strictEqual(headerInfo.loginText, "Panel login");
-      assert.strictEqual(headerInfo.loginHref, "https://panel.watermelonmc.fun");
-      assert.strictEqual(headerInfo.loginRel, "noopener");
-      assert.strictEqual(headerInfo.hasAdminLink, false);
+      assert.strictEqual(headerInfo.loginText, "Log in");
+      assert.strictEqual(headerInfo.loginHref, "/admin/login.html");
+      assert.strictEqual(headerInfo.hasAdminLink, true);
 
       await evalJs("document.querySelector('[data-currency-btn=\"INR\"]').click()");
       await new Promise((r) => setTimeout(r, 200));

@@ -9,7 +9,6 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
 const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
-const { totpAt, generateSecret } = require("../lib/totp");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
@@ -129,14 +128,11 @@ async function run() {
 
   const ownerEmail = "owner@arcteryx.test";
   const ownerPass = "Owner-Req-Tracker-1234!";
-  const totpSecret = generateSecret();
   const ownerRec = createStaffRecord({
     email: ownerEmail,
     passwordHash: await hashPassword(ownerPass),
     role: "owner",
   });
-  ownerRec.totpEnabled = true;
-  ownerRec.totpSecret = totpSecret;
   await writeStaff([ownerRec], staffFile);
 
   const now = Date.now();
@@ -245,6 +241,7 @@ async function run() {
     next();
   });
   app.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
+  app.get("/api/public/settings", (req, res) => res.json({ showPanelLogin: true, panelUrl: "https://panel.watermelonmc.fun" }));
   app.use(
     "/api/admin/requests",
     requireAdminSession({ staffFile }),
@@ -278,7 +275,7 @@ async function run() {
   );
   app.use("/api/admin", requireAdminSession({ staffFile }), (req, res) => res.status(404).json({ error: "Not found" }));
 
-  const PUBLIC_ADMIN_PATHS = new Set(["/login.html", "/2fa.html", "/2fa-setup.html"]);
+  const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
   app.use(
     "/admin",
     async (req, res, next) => {
@@ -312,14 +309,7 @@ async function run() {
       body: { email: ownerEmail, password: ownerPass },
       origin: baseUrl,
     });
-    const pendingCookie = `arcteryx_admin_pending=${extractCookieValue(loginRes.setCookies, "arcteryx_admin_pending")}`;
-    const twoFaRes = await apiReq(`${baseUrl}/api/admin/auth/2fa/verify`, {
-      method: "POST",
-      body: { code: totpAt(totpSecret) },
-      origin: baseUrl,
-      cookie: pendingCookie,
-    });
-    const adminCookie = `arcteryx_admin=${extractCookieValue(twoFaRes.setCookies, "arcteryx_admin")}`;
+    const adminCookie = `arcteryx_admin=${extractCookieValue(loginRes.setCookies, "arcteryx_admin")}`;
 
     // 2. Filters, search, pagination, corruptCount, overdue flags, and no ipHash
     {
@@ -502,15 +492,6 @@ async function run() {
         document.getElementById('loginEmail').value = ${JSON.stringify(ownerEmail)};
         document.getElementById('loginPassword').value = ${JSON.stringify(ownerPass)};
         document.getElementById('loginForm').dispatchEvent(new Event('submit', { cancelable: true }));
-      })()`);
-      await new Promise((r) => setTimeout(r, 450));
-
-      ownerRec.lastTotpStep = null;
-      await writeStaff([ownerRec], staffFile);
-      const code = totpAt(totpSecret);
-      await evalJs(`(() => {
-        document.getElementById('twoFaCode').value = ${JSON.stringify(code)};
-        document.getElementById('twoFaForm').dispatchEvent(new Event('submit', { cancelable: true }));
       })()`);
       await new Promise((r) => setTimeout(r, 450));
 

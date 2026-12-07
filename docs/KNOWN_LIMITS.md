@@ -6,3 +6,4 @@
 4. **No outbound email sending:** Reply templates are copied to your clipboard and sent manually via your email or Discord client.
 5. **JSON / JSONL file storage:** Data is stored in flat files under `data/` and `data/private/`. This is simple and portable for early access, but not suited for high-concurrency multi-server scaling.
 6. **Manual / cron-driven backups:** Backups are created via `npm run backup` (or downloaded via **Backups**) and must be copied off-server (e.g., `rsync`/`scp`) to protect against VPS disk loss.
+7. **Password-only admin login:** 2FA was intentionally removed by the owner; admin login is password-only, protected by a 12+ character password, lockout and rate limiting.

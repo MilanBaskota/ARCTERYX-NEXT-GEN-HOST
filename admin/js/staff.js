@@ -42,10 +42,6 @@ async function loadStaff() {
     statusTd.textContent = s.disabled ? "⊘ Disabled" : "✓ Active";
     tr.appendChild(statusTd);
 
-    const twoFaTd = document.createElement("td");
-    twoFaTd.textContent = s.totpEnabled ? "✓ Enabled" : "Pending setup";
-    tr.appendChild(twoFaTd);
-
     const actTd = document.createElement("td");
     const row = document.createElement("div");
     row.className = "action-row";
@@ -58,13 +54,6 @@ async function loadStaff() {
       toggleBtn.addEventListener("click", () => updateMember(s.id, { disabled: !s.disabled }));
       row.appendChild(toggleBtn);
     }
-
-    const reset2faBtn = document.createElement("button");
-    reset2faBtn.type = "button";
-    reset2faBtn.className = "btn btn-secondary btn-sm";
-    reset2faBtn.textContent = "Reset 2FA";
-    reset2faBtn.addEventListener("click", () => postAction(s.id, "reset-2fa", "2FA reset."));
-    row.appendChild(reset2faBtn);
 
     const logoutAllBtn = document.createElement("button");
     logoutAllBtn.type = "button";
