@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in — ARCTERYX | NEXT-GEN HOST</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/pages/auth.css">
+</head>
+<body>
+  <header id="siteHeader" class="primary-header"></header>
+
+  <main>
+    <section class="section" data-reveal>
+      <div class="site-container auth-wrap">
+        <article class="card auth-card">
+          <div>
+            <p class="eyebrow">ARCTERYX | NEXT-GEN HOST</p>
+            <h1 id="authCardTitle">Sign in</h1>
+            <p class="muted-note" id="authCardSubtitle">Sign in to your customer account or staff workspace.</p>
+          </div>
+
+          <div class="status-banner status-banner--success" id="authSuccessBox" role="status" hidden></div>
+          <div class="status-banner status-banner--error" id="authErrorBox" role="alert" hidden></div>
+
+          <!-- Sign In Form -->
+          <form id="signInForm" class="auth-form" novalidate>
+            <div class="form-field">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" name="email" required autocomplete="email" aria-describedby="loginEmailError">
+              <span class="field-error" id="loginEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="loginPassword">Password</label>
+              <div class="password-row">
+                <input type="password" id="loginPassword" name="password" required autocomplete="current-password" aria-describedby="loginPasswordError">
+                <button type="button" class="btn btn-secondary btn-sm" id="loginPwToggle" aria-pressed="false">Show</button>
+              </div>
+              <span class="field-error" id="loginPasswordError" role="alert"></span>
+            </div>
+
+            <label class="checkbox-field">
+              <input type="checkbox" id="rememberMeCheck" name="rememberMe">
+              <span>Remember me on this device</span>
+            </label>
+
+            <div id="loginTurnstileContainer" class="turnstile-box" hidden></div>
+
+            <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Sign in</button>
+
+            <div class="auth-secondary-links">
+              <button type="button" class="btn btn-secondary btn-sm" id="showResetFormBtn">Reset with code</button>
+            </div>
+          </form>
+
+          <!-- Create Account Form (revealed by clicking "Create account") -->
+          <form id="registerForm" class="auth-form" hidden novalidate>
+            <div class="form-field">
+              <label for="regName">Display name</label>
+              <input type="text" id="regName" name="name" required maxlength="80" autocomplete="name" aria-describedby="regNameError">
+              <span class="field-error" id="regNameError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="regEmail">Email</label>
+              <input type="email" id="regEmail" name="email" required maxlength="120" autocomplete="email" aria-describedby="regEmailError">
+              <span class="field-error" id="regEmailError" role="alert"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="regPassword">Password</label>
+              <div class="password-row">
+                <input type="password" id="regPassword" name="password" required maxlength="128" autocomplete="new-password" aria-describedby="regPwStrength regPasswordError">
+                <button type="button" class="btn btn-secondary btn-sm" id="regPwToggle" aria-pressed="false">Show</button>
+              </div>
+              <span class="strength-hint" id="regPwStrength">At least 10 characters required.</span>
+              <span class="field-error" id="regPasswordError" role="alert"></span>
+            </div>
+
+            <div id="regTurnstileContainer" class="turnstile-box" hidden></div>
+
+            <button type="submit" class="btn btn-primary" id="regSubmitBtn">Create account</button>
+          </form>
+
+          <!-- Reset with staff-issued code Form -->
+          <form id="resetCodeForm" class="auth-form" hidden novalidate>
+            <div class="form-field">
+              <label for="resetEmail">Email</label>
+              <input type="email" id="resetEmail" name="email" required autocomplete="email">
+            </div>
+
+            <div class="form-field">
+              <label for="resetCode">Reset code</label>
+              <input type="text" id="resetCode" name="code" required maxlength="24" autocomplete="one-time-code">
+            </div>
+
+            <div class="form-field">
+              <label for="resetNewPassword">New password</label>
+              <div class="password-row">
+                <input type="password" id="resetNewPassword" name="newPassword" required maxlength="128" autocomplete="new-password" aria-describedby="resetPwStrength">
+                <button type="button" class="btn btn-secondary btn-sm" id="resetPwToggle" aria-pressed="false">Show</button>
+              </div>
+              <span class="strength-hint" id="resetPwStrength">At least 10 characters required.</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="resetSubmitBtn">Reset password</button>
+          </form>
+
+          <div class="auth-mode-switch">
+            <button type="button" class="btn btn-secondary btn-sm" id="showRegisterBtn">Create account</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="showSignInBtn" hidden>Back to Sign in</button>
+            <a href="/index.html" class="inline-link">&larr; Back to website</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="siteFooter" class="site-footer"></footer>
+
+  <script type="module" src="/js/layout.js"></script>
+  <script type="module" src="/js/pages/login.js"></script>
+</body>
+</html>

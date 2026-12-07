@@ -253,15 +253,20 @@ async function run() {
       }
     }
 
-    // 8. Admin pages without session redirect to login; /login & /login.html redirect to /admin/login.html; private files return 404
+    // 8. Admin pages without session redirect to /login.html; legacy login routes redirect to /login.html; private files return 404
     {
       const guarded = await fetch(`${realBaseUrl}/admin/index.html`, { redirect: "manual" });
       assert.strictEqual(guarded.status, 302);
-      assert.ok(guarded.headers.get("location").endsWith("/admin/login.html"));
+      assert.ok(guarded.headers.get("location").endsWith("/login.html"));
 
       const legLogin = await fetch(`${realBaseUrl}/login.html`, { redirect: "manual" });
-      assert.strictEqual(legLogin.status, 302);
-      assert.ok(legLogin.headers.get("location").endsWith("/admin/login.html"));
+      assert.strictEqual(legLogin.status, 200);
+
+      for (const legacyPath of ["/login", "/admin/login.html", "/account/login.html"]) {
+        const leg = await fetch(`${realBaseUrl}${legacyPath}`, { redirect: "manual" });
+        assert.strictEqual(leg.status, 302, `${legacyPath} should redirect 302`);
+        assert.ok(leg.headers.get("location").endsWith("/login.html"));
+      }
 
       const cssRes = await fetch(`${realBaseUrl}/admin/admin.css`);
       assert.strictEqual(cssRes.status, 200);
@@ -270,7 +275,7 @@ async function run() {
 
       assert.strictEqual((await fetch(`${realBaseUrl}/data/private/staff.json`)).status, 404);
       assert.strictEqual((await fetch(`${realBaseUrl}/data/private/audit.jsonl`)).status, 404);
-      results.push("PASS: admin pages & /login.html redirect properly and private files return 404");
+      results.push("PASS: admin pages & legacy login routes redirect properly and private files return 404");
     }
 
     // 9. Audit log contains entries for the events above without secrets

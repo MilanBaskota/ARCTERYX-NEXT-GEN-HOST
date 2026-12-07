@@ -7,6 +7,7 @@
 import { createRequest, getPlans, getSettings, getSoftware } from "../api.js";
 import { formatPrice, getCurrency, setCurrency } from "../currency.js";
 import { escapeHtml } from "../ui/escape.js";
+import { consumePendingPlanSelection } from "../ui/orderLink.js";
 import { isPlaceholder } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
@@ -386,9 +387,13 @@ function bindEvents() {
 async function init() {
   initScrollReveals();
 
-  const params = new URLSearchParams(window.location.search);
-  const queryPlan = params.get("plan") || "";
-  const queryCurrency = (params.get("currency") || "").toUpperCase();
+  const pending = consumePendingPlanSelection();
+  const queryPlan = pending?.planId || "";
+  const queryCurrency = (pending?.currency || "").toUpperCase();
+
+  if (window.location.search) {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
 
   if (queryCurrency === "NPR" || queryCurrency === "INR") {
     setCurrency(queryCurrency);

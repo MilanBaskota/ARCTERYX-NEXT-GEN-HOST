@@ -6,9 +6,10 @@ const path = require("path");
 const express = require("express");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
-const { createMockApi } = require("./lib/mockApi");
 const { createRequestsRouter } = require("./lib/requestsRoute");
 const { createContactRouter } = require("./lib/contactRoute");
+const { createAuthRouter } = require("./lib/authRoute");
+const { verifyCustomerSession } = require("./lib/customerSession");
 const { createAdminAuthRouter } = require("./lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("./lib/adminCatalogRoute");
 const { createAdminRequestsRouter } = require("./lib/adminRequestsRoute");
@@ -24,14 +25,17 @@ const { createAdminStaffRouter } = require("./lib/adminStaffRoute");
 const { createAdminAuditRouter } = require("./lib/adminAuditRoute");
 const { PUBLIC_SETTINGS_KEYS } = require("./lib/publicSettings");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
+const {
+  createJsonRateLimiter,
+  rejectUnexpectedMethods,
+  jsonBodyErrorHandler,
+} = require("./lib/security");
+const {
+  PUBLIC_COLLECTION_SERIALIZERS,
+  serializeActivePopups,
+} = require("./lib/publicData");
 
 const IS_PROD = process.env.NODE_ENV !== "development";
-
-// Production safety guard: never allow the in-memory mock API in production
-if (IS_PROD && process.env.MOCK_API === "true") {
-  console.error("FATAL: MOCK_API=true is not allowed in production. Exiting.");
-  process.exit(1);
-}
 
 // Production startup validation
 if (IS_PROD) {
@@ -50,6 +54,11 @@ if (IS_PROD) {
     console.error("FATAL: ADMIN_JWT_SECRET is missing or shorter than 32 characters in production. Exiting.");
     process.exit(1);
   }
+  const customerJwtSecret = typeof process.env.JWT_SECRET === "string" ? process.env.JWT_SECRET.trim() : "";
+  if (!customerJwtSecret || customerJwtSecret.length < 32) {
+    console.error("FATAL: JWT_SECRET is missing or shorter than 32 characters in production. Exiting.");
+    process.exit(1);
+  }
   if (!process.env.TRUST_PROXY || !process.env.TRUST_PROXY.trim()) {
     console.warn("WARNING: TRUST_PROXY is empty. Rate limiting will use the direct socket IP.");
   }
@@ -57,8 +66,6 @@ if (IS_PROD) {
     console.warn("WARNING: DISCORD_WEBHOOK_URL is empty. New server requests will not send Discord notifications.");
   }
 }
-
-const IS_MOCK = !IS_PROD && process.env.MOCK_API === "true";
 
 // Create the Express app and pick the port from .env or default to 3000
 const app = express();
@@ -82,7 +89,6 @@ const ALLOWED_PUBLIC_DATA = new Set([
   "articles",
   "posts",
   "status",
-  "popups",
   "software",
   "locations",
 ]);
@@ -124,6 +130,13 @@ app.use((req, res, next) => {
   next();
 });
 
+const globalIpLimiter = createJsonRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  message: "Too many requests from this IP. Please try again later.",
+});
+app.use(globalIpLimiter);
+
 // Mount /api/requests and /api/contact before global express.json() so their 20kb limits apply
 const requestsRouter = createRequestsRouter({ readSeedJson, isProd: IS_PROD });
 app.use("/api/requests", (req, res, next) => {
@@ -151,7 +164,7 @@ app.use("/api/contact", (req, res, next) => {
   return contactRouter(req, res, next);
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 
 // Admin API headers + auth routes (protected endpoints require valid full session)
@@ -177,11 +190,15 @@ app.use("/api/admin", requireAdminSession(), (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
 
-function readSeedJson(name) {
-  if (!ALLOWED_PUBLIC_DATA.has(name)) return null;
+function readDataJson(name) {
   const filePath = path.join(DATA_DIR, `${name}.json`);
   if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, "utf8"));
+}
+
+function readSeedJson(name) {
+  if (!ALLOWED_PUBLIC_DATA.has(name)) return null;
+  return readDataJson(name);
 }
 
 function isAccountsEnabled() {
@@ -194,12 +211,20 @@ function isAccountsEnabled() {
   }
 }
 
+// Public API: GET-only, short CDN cache so Cloudflare absorbs repeat traffic
+app.use("/api/public", rejectUnexpectedMethods(["GET"]), (req, res, next) => {
+  if (req.path !== "/mock-status") {
+    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300");
+  }
+  next();
+});
+
 // Public feature flags and settings
 app.get("/api/public/features", (req, res, next) => {
   try {
     const data = readSeedJson("features");
     if (data === null) return res.status(404).json({ error: "Features seed not found" });
-    return res.json(data);
+    return res.json(PUBLIC_COLLECTION_SERIALIZERS.features(data));
   } catch (err) {
     return next(err);
   }
@@ -228,31 +253,41 @@ app.get("/api/public/settings", (req, res, next) => {
   }
 });
 
-// Demo status endpoint: ONLY mounted when MOCK_API=true and not in production
-if (IS_MOCK) {
-  app.get("/api/public/mock-status", (req, res) => {
-    res.json({ demoMode: true });
-  });
-}
-
-app.get("/api/public/:collection", (req, res, next) => {
+app.get("/api/public/site-popups", (req, res, next) => {
   try {
-    const data = readSeedJson(req.params.collection);
-    if (data === null) return res.status(404).json({ error: "Public collection not found" });
-    return res.json(data);
+    const raw = readDataJson("popups");
+    return res.json(serializeActivePopups(raw || [], Date.now(), "Asia/Kathmandu"));
   } catch (err) {
     return next(err);
   }
 });
 
-// In production, block account/order/server/mock API paths with JSON 404
-if (IS_PROD) {
-  app.use(["/api/auth", "/api/orders", "/api/servers", "/api/mock"], (req, res) => {
-    res.status(404).json({ error: "API route not found" });
-  });
-} else if (IS_MOCK) {
-  app.use("/api", createMockApi({ readSeedJson }));
-}
+app.get("/api/public/:collection", (req, res, next) => {
+  try {
+    const collection = req.params.collection;
+    const serializer = PUBLIC_COLLECTION_SERIALIZERS[collection];
+    if (!serializer) return res.status(404).json({ error: "Public collection not found" });
+    const data = readSeedJson(collection);
+    if (data === null) return res.status(404).json({ error: "Public collection not found" });
+    return res.json(serializer(data));
+  } catch (err) {
+    return next(err);
+  }
+});
+
+const authRouter = createAuthRouter({ isProd: IS_PROD });
+app.use("/api/auth", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isAccountsEnabled()) {
+    return res.status(404).json({ error: "API route not found" });
+  }
+  return authRouter(req, res, next);
+});
+
+// Block legacy mock order/server/mock paths with JSON 404
+app.use(["/api/orders", "/api/servers", "/api/mock"], (req, res) => {
+  res.status(404).json({ error: "API route not found" });
+});
 
 // Catch-all 404 for any unknown /api/* path — always return JSON
 app.use("/api", (req, res) => {
@@ -260,40 +295,62 @@ app.use("/api", (req, res) => {
 });
 
 // Serve static files ONLY from public/, admin/ (guarded), and (when enabled) account/
-// Legacy /login and /login.html redirect directly to /admin/login.html
-app.get(["/login", "/login.html"], (req, res) => {
-  return res.redirect(302, "/admin/login.html");
+// Legacy login routes redirect to unified /login.html
+app.get(["/login", "/admin/login.html", "/account/login.html"], (req, res) => {
+  return res.redirect(302, "/login.html");
 });
 
-const PUBLIC_ADMIN_PATHS = new Set(["/login.html"]);
 app.use("/admin", async (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
 
   const relPath = req.path || "/";
   const isPublicAsset = /\.(css|js)$/i.test(relPath);
-  if (PUBLIC_ADMIN_PATHS.has(relPath) || isPublicAsset) {
+  if (isPublicAsset) {
     return next();
   }
 
   const session = await verifyAdminSession(req);
   if (!session) {
-    return res.redirect(302, "/admin/login.html");
+    return res.redirect(302, "/login.html");
   }
   return next();
 }, express.static(ADMIN_DIR));
-app.use("/account", (req, res, next) => {
+
+app.use("/account", async (req, res, next) => {
   if (!isAccountsEnabled()) {
     return res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
   }
-  return express.static(ACCOUNT_DIR)(req, res, next);
-});
-app.use(express.static(PUBLIC_DIR));
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+
+  const relPath = req.path || "/";
+  if (/\.(css|js)$/i.test(relPath)) {
+    return next();
+  }
+
+  const session = await verifyCustomerSession(req);
+  if (!session) {
+    return res.redirect(302, "/login.html");
+  }
+  return next();
+}, express.static(ACCOUNT_DIR));
+app.use(
+  express.static(PUBLIC_DIR, {
+    setHeaders(res, filePath) {
+      if (/\.(css|js|png|jpe?g|webp|svg|woff2?)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      }
+    },
+  })
+);
 
 // Friendly 404 page for any unknown non-API route (including blocked /.env, /.git, /data, etc.)
 app.use((req, res) => {
   res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));
 });
+
+app.use(jsonBodyErrorHandler);
 
 app.use((err, req, res, next) => {
   console.error("Server error:", err.message);
@@ -326,9 +383,13 @@ warnPlaceholderPricesInProduction();
 app.locals.pickPublicSettings = pickPublicSettings;
 
 if (require.main === module) {
-  app.listen(PORT, () => {
+  const srv = app.listen(PORT, () => {
     console.log(`ARCTERYX dev server listening on http://localhost:${PORT}`);
   });
+  srv.requestTimeout = 15000;
+  srv.headersTimeout = 16000;
+  srv.keepAliveTimeout = 5000;
+  srv.maxHeadersCount = 64;
 }
 
 module.exports = app;

@@ -1,7 +1,7 @@
 {
   "trial": false,
   "reviews": false,
-  "accounts": false,
+  "accounts": true,
   "requests": true,
   "contact": true
 }

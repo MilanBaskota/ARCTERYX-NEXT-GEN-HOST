@@ -40,7 +40,7 @@ export async function initAdminShell(pageTitle = "Dashboard") {
 
   if (sidebar) {
     const enabledItems = ADMIN_NAV.filter(
-      (item) => item.enabled === true && (!item.permission || permSet.size === 0 || permSet.has(item.permission))
+      (item) => item.enabled === true && (!item.permission || permSet.has(item.permission))
     );
     const navLinks = enabledItems
       .map((item) => {
@@ -70,7 +70,7 @@ export async function initAdminShell(pageTitle = "Dashboard") {
       <div class="user-menu-wrap">
         <button type="button" class="user-menu-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="menu">
           <span class="user-email">${escapeHtml(user.email)}</span>
-          <span class="role-badge">${escapeHtml(user.role)}</span>
+          <span class="role-badge">${escapeHtml(Array.isArray(user.roles) && user.roles.length ? user.roles.join(", ") : user.role)}</span>
         </button>
         <div class="user-dropdown" id="userDropdown" role="menu" hidden>
           <a href="/admin/account.html" class="dropdown-item" role="menuitem">Account</a>
@@ -119,6 +119,26 @@ export async function initAdminShell(pageTitle = "Dashboard") {
   });
 
   startIdleLogoutTimer();
+
+  const matchedNav = ADMIN_NAV.find(
+    (item) => item.enabled === true && (currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html")))
+  );
+  if (matchedNav && matchedNav.permission && !permSet.has(matchedNav.permission)) {
+    const mainEl = document.querySelector("main.content");
+    if (mainEl) {
+      mainEl.innerHTML = `
+        <section class="card forbidden-card" role="alert">
+          <h1>403 &mdash; Access denied</h1>
+          <p class="page-lead">Your account does not have permission to view <strong>${escapeHtml(pageTitle)}</strong>.</p>
+          <div class="action-row">
+            <a href="/admin/index.html" class="btn btn-primary btn-sm">Back to Dashboard</a>
+            <a href="/admin/account.html" class="btn btn-secondary btn-sm">My Account</a>
+          </div>
+        </section>
+      `;
+    }
+    return { ...user, forbidden: true };
+  }
 
   // Populate new-requests count badge on the Requests nav link
   if (permSet.size === 0 || permSet.has("requests.read")) {

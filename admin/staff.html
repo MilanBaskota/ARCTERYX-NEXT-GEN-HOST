@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Staff — ARCTERYX Admin</title>
+  <title>Staff &amp; Roles — ARCTERYX Admin</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
@@ -17,56 +17,142 @@
       <header class="topbar" id="adminTopbar"></header>
 
       <main class="content">
-        <h1 class="page-title">Staff management</h1>
-        <p class="page-lead">Owner-only staff accounts, roles, and session revocation. Owner accounts are created only via CLI.</p>
+        <h1 class="page-title">Staff &amp; roles</h1>
+        <p class="page-lead">Assign multiple roles and per-staff permission overrides. Owner accounts are created only via CLI.</p>
 
-        <section class="card">
-          <h2>Create staff member</h2>
-          <div class="alert alert-danger" id="staffCreateError" role="alert" hidden></div>
-          <div class="alert alert-warning" id="tempPassBox" role="status" hidden>
-            <p id="tempPassText"></p>
-          </div>
-          <form id="createStaffForm" novalidate>
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="staffEmailInput">Email</label>
-                <input type="email" id="staffEmailInput" maxlength="120" required>
-              </div>
-              <div class="form-field">
-                <label for="staffRoleSelect">Role</label>
-                <select id="staffRoleSelect" class="filter-select">
-                  <option value="admin">Admin</option>
-                  <option value="billing">Billing</option>
-                  <option value="support">Support</option>
-                  <option value="viewer">Viewer</option>
-                </select>
-              </div>
+        <div class="admin-tabs" role="tablist" aria-label="Staff and roles sections">
+          <button type="button" class="admin-tab is-active" id="tabStaffBtn" role="tab" aria-selected="true" aria-controls="staffTabPanel">Staff</button>
+          <button type="button" class="admin-tab" id="tabRolesBtn" role="tab" aria-selected="false" aria-controls="rolesTabPanel">Roles</button>
+        </div>
+
+        <section id="staffTabPanel" role="tabpanel" aria-labelledby="tabStaffBtn">
+          <section class="card">
+            <h2>Create staff member</h2>
+            <div class="alert alert-danger" id="staffCreateError" role="alert" hidden></div>
+            <div class="alert alert-warning" id="tempPassBox" role="status" hidden>
+              <p id="tempPassText"></p>
             </div>
-            <div class="action-row">
-              <button type="submit" class="btn btn-primary btn-sm">Create staff account</button>
+            <form id="createStaffForm" novalidate>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="staffEmailInput">Email</label>
+                  <input type="email" id="staffEmailInput" maxlength="120" required>
+                </div>
+                <div class="form-field">
+                  <label>Roles</label>
+                  <div class="role-chip-row" id="createStaffRolesRow"></div>
+                </div>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn btn-primary btn-sm">Create staff account</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="editor-panel">
+            <div class="alert alert-danger" id="staffActionError" role="alert" hidden></div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Roles</th>
+                    <th>Status</th>
+                    <th>Last login</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="staffTableBody"></tbody>
+              </table>
             </div>
-          </form>
+          </section>
         </section>
 
-        <section class="editor-panel">
-          <div class="alert alert-danger" id="staffActionError" role="alert" hidden></div>
+        <section id="rolesTabPanel" role="tabpanel" aria-labelledby="tabRolesBtn" hidden>
+          <div class="toolbar-row">
+            <p class="muted-text">Built-in Owner is locked. Custom roles can be created, cloned, edited, or deleted when unused.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="createRoleBtn">Create role</button>
+          </div>
+          <div class="alert alert-danger" id="rolesError" role="alert" hidden></div>
           <div class="table-wrap">
             <table class="admin-table">
               <thead>
                 <tr>
-                  <th>Email</th>
                   <th>Role</th>
-                  <th>Status</th>
+                  <th>Type</th>
+                  <th>Members</th>
+                  <th>Permissions</th>
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="staffTableBody"></tbody>
+              <tbody id="rolesTableBody"></tbody>
             </table>
           </div>
         </section>
       </main>
     </div>
   </div>
+
+  <!-- Edit Staff Access Modal -->
+  <div class="admin-modal-backdrop" id="editAccessBackdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="editAccessTitle">
+      <div class="admin-modal-head">
+        <h2 id="editAccessTitle">Edit access</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="editAccessCloseBtn" aria-label="Close modal">Close</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="alert alert-danger" id="editAccessError" role="alert" hidden></div>
+        <div class="form-field">
+          <label>Assigned roles</label>
+          <div class="role-chip-row" id="editAccessRolesRow"></div>
+        </div>
+        <div class="form-field">
+          <label>Permission overrides (Read / Write &amp; Grant / Deny)</label>
+          <div class="perm-matrix" id="editAccessMatrix"></div>
+        </div>
+        <div class="effective-preview">
+          <p class="effective-preview-title">Effective access (<span id="effectiveCount">0</span>)</p>
+          <div class="role-chip-row" id="effectivePreviewChips"></div>
+        </div>
+      </div>
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="editAccessCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="editAccessSaveBtn">Save access</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Edit / Clone Role Modal -->
+  <div class="admin-modal-backdrop" id="roleModalBackdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+      <div class="admin-modal-head">
+        <h2 id="roleModalTitle">Create role</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="roleModalCloseBtn" aria-label="Close modal">Close</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="alert alert-danger" id="roleModalError" role="alert" hidden></div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="roleNameInput">Role name</label>
+            <input type="text" id="roleNameInput" maxlength="40" required>
+          </div>
+          <div class="form-field">
+            <label for="roleDescInput">Description</label>
+            <input type="text" id="roleDescInput" maxlength="200">
+          </div>
+        </div>
+        <div class="form-field">
+          <label>Permissions</label>
+          <div class="perm-matrix" id="roleModalMatrix"></div>
+        </div>
+      </div>
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="roleModalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="roleModalSaveBtn">Save role</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script type="module" src="/admin/js/staff.js"></script>
 </body>

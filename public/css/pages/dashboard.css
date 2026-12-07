@@ -12,3 +12,17 @@
 .dash-card .btn {
   margin-top: auto;
 }
+
+.dash-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  flex-wrap: wrap;
+}
+
+.dash-request-row:first-child {
+  border-top: 0;
+}

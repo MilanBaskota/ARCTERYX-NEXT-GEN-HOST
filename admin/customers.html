@@ -98,8 +98,12 @@
               <option value="archived">Archived</option>
             </select>
           </div>
+          <div class="alert alert-warning" id="custResetBox" role="status" hidden>
+            <p id="custResetText"></p>
+          </div>
           <div class="action-row">
             <button type="button" class="btn btn-primary btn-sm" id="saveCustBtn">Save changes</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetCustPwBtn">Reset password</button>
           </div>
           <h3>Servers</h3>
           <div class="timeline-list" id="custServersList"></div>

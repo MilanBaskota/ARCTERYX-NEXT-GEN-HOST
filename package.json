@@ -8,11 +8,12 @@
   },
   "scripts": {
     "start": "node server.js",
-    "dev": "node -e \"process.env.NODE_ENV = 'development'; process.env.MOCK_API = process.env.MOCK_API || 'true'; const app = require('./server.js'); const p = Number(process.env.PORT) || 3000; app.listen(p, () => console.log('ARCTERYX dev server listening on http://localhost:' + p));\"",
+    "dev": "node -e \"process.env.NODE_ENV = 'development'; const app = require('./server.js'); const p = Number(process.env.PORT) || 3000; app.listen(p, () => console.log('ARCTERYX dev server listening on http://localhost:' + p));\"",
     "sitemap": "node scripts/build-sitemap.js",
     "test:requests": "node scripts/test-requests.js",
     "test:contact": "node scripts/test-contact.js",
     "test:admin": "node scripts/test-admin-auth.js",
+    "test:customer-auth": "node scripts/test-customer-auth.js",
     "test:admin-pages": "node scripts/test-admin-pages.js",
     "test:admin-catalog": "node scripts/test-admin-catalog.js",
     "test:admin-requests": "node scripts/test-admin-requests.js",

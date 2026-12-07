@@ -408,12 +408,10 @@ function renderAuthControls(user, accountsEnabled, settings) {
   const mobileSlot = document.getElementById("mobileAuthSlot");
 
   let markup = "";
-  if (accountsEnabled) {
-    markup = user
-      ? `<a href="/account/dashboard.html" class="nav-links">My account</a><button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>`
-      : `<a href="/account/login.html" class="primary-btn">Log in</a>`;
+  if (accountsEnabled && user) {
+    markup = `<a href="/account/dashboard.html" class="nav-links">My account</a><button type="button" class="primary-btn header-logout-btn" data-logout-btn>Log out</button>`;
   } else {
-    markup = `<a href="/admin/login.html" class="primary-btn">Log in</a>`;
+    markup = `<a href="/login.html" class="primary-btn">Log in</a>`;
   }
 
   [desktopSlot, mobileSlot].forEach((slot) => {

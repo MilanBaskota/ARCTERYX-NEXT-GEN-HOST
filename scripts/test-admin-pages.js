@@ -425,6 +425,13 @@ async function run() {
       };
 
       await cdp2.send("Page.navigate", { url: `${baseUrl2}/admin/login.html` });
+      await eval2(`new Promise((resolve) => {
+        const check = () => {
+          if (document.readyState === 'complete' && document.getElementById('loginForm')) return resolve(true);
+          setTimeout(check, 50);
+        };
+        check();
+      })`);
       await new Promise((r) => setTimeout(r, 300));
       await eval2(`(() => {
         document.getElementById('loginEmail').value = ${JSON.stringify(ownerEmail)};

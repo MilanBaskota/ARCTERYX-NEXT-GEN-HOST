@@ -40,8 +40,7 @@ export async function requireLogin() {
     if (mainEl) mainEl.hidden = false;
     return data.user;
   } catch {
-    const nextPath = window.location.pathname + window.location.search;
-    window.location.replace(`/account/login.html?next=${encodeURIComponent(nextPath)}`);
+    window.location.replace("/login.html");
     return null;
   }
 }

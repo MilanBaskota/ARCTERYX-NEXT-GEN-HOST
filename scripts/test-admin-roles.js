@@ -368,7 +368,91 @@ async function run() {
       assert.ok(!auditList.text.includes("ipHash"));
       assert.ok(auditList.json.items.some((e) => e.action === "staff.create"));
 
-      results.push("PASS: temp password forced change, immediate disable, self-demotion guard, audit without ipHash/secrets");
+      // Multi-role union + grants/denies + instant revocation + migration from old single role
+      const { migrateStaffRecord } = require("../lib/staff");
+      const migrated = migrateStaffRecord({ id: "m1", email: "m@x.test", role: "billing" });
+      assert.deepStrictEqual(migrated.roles, ["billing"]);
+      assert.deepStrictEqual(migrated.grants, []);
+      assert.deepStrictEqual(migrated.denies, []);
+
+      // Create custom role, clone/edit, refuse delete while in use, delete when unused
+      const roleCreate = await apiReq(`${baseUrl}/api/admin/staff/roles`, {
+        method: "POST",
+        body: { name: "Content Editor", description: "Edits content and popups", permissions: ["content.read", "content.write", "popups.read", "popups.write"] },
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(roleCreate.status, 201);
+      const customRoleId = roleCreate.json.role.id;
+
+      // Cannot edit built-in owner role
+      const editOwnerRole = await apiReq(`${baseUrl}/api/admin/staff/roles/owner`, {
+        method: "PATCH",
+        body: { name: "Hacked" },
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(editOwnerRole.status, 400);
+
+      // Assign multi-role (billing + support) + grant (catalog.write) + deny (payments.export) to viewer
+      const viewerId = creds.viewer.id;
+      const patchMulti = await apiReq(`${baseUrl}/api/admin/staff/${viewerId}`, {
+        method: "PATCH",
+        body: {
+          roles: ["billing", "support", customRoleId],
+          grants: ["catalog.write"],
+          denies: ["payments.export"],
+        },
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(patchMulti.status, 200);
+      const eff = patchMulti.json.staff.effectivePermissions;
+      assert.ok(eff.includes("payments.read") && eff.includes("messages.write") && eff.includes("catalog.write") && eff.includes("popups.write"));
+      assert.strictEqual(eff.includes("payments.export"), false);
+
+      // Cannot delete role while in use
+      const delInUse = await apiReq(`${baseUrl}/api/admin/staff/roles/${customRoleId}`, {
+        method: "DELETE",
+        body: {},
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(delInUse.status, 400);
+
+      // Viewer re-logs in, verifies gained access, then owner reduces access -> viewer's session is immediately revoked
+      const viewerCookie2 = await loginWithPassword(baseUrl, creds.viewer.email, creds.viewer.pass);
+      const checkCatalog = await apiReq(`${baseUrl}/api/admin/catalog/plans`, {
+        method: "POST",
+        body: {},
+        origin: baseUrl,
+        cookie: viewerCookie2,
+      });
+      assert.notStrictEqual(checkCatalog.status, 403);
+
+      const reduceAccess = await apiReq(`${baseUrl}/api/admin/staff/${viewerId}`, {
+        method: "PATCH",
+        body: { roles: ["viewer"], grants: [], denies: [] },
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(reduceAccess.status, 200);
+      const afterRevoke = await apiReq(`${baseUrl}/api/admin/requests`, { cookie: viewerCookie2 });
+      assert.strictEqual(afterRevoke.status, 401, "Reducing access must auto-revoke active sessions");
+
+      // Now custom role is unused and can be deleted
+      const delUnused = await apiReq(`${baseUrl}/api/admin/staff/roles/${customRoleId}`, {
+        method: "DELETE",
+        body: {},
+        origin: baseUrl,
+        cookie: cookies.owner,
+      });
+      assert.strictEqual(delUnused.status, 200);
+
+      // Re-login viewer for browser test below
+      cookies.viewer = await loginWithPassword(baseUrl, creds.viewer.email, creds.viewer.pass);
+
+      results.push("PASS: temp password forced change, immediate disable, self-demotion guard, multi-role, grants/denies, custom roles, and instant revocation");
     }
 
     // 3. Browser test: owner sees staff.html & audit.html at 375px; viewer nav hides restricted links
@@ -430,8 +514,17 @@ async function run() {
     assert.strictEqual(viewerNav.result.value.includes("/admin/payments.html"), false);
     assert.strictEqual(viewerNav.result.value.includes("/admin/requests.html"), true);
 
+    // Deep-linking to a forbidden page shows a friendly 403 screen
+    await cdp.send("Page.navigate", { url: `${baseUrl}/admin/staff.html` });
+    await new Promise((r) => setTimeout(r, 500));
+    const forbiddenText = await cdp.send("Runtime.evaluate", {
+      expression: `document.querySelector('main.content')?.textContent || ''`,
+      returnByValue: true,
+    });
+    assert.ok(forbiddenText.result.value.includes("403"), `Expected 403 screen, got: ${forbiddenText.result.value}`);
+
     assert.strictEqual(cdp.consoleErrors.length, 0, `Console errors: ${cdp.consoleErrors.join("; ")}`);
-    results.push("PASS: browser staff & audit pages at 375px, role-based nav hiding, and zero console errors");
+    results.push("PASS: browser staff & audit pages at 375px, role-based nav hiding, 403 screen, and zero console errors");
 
     for (const line of results) console.log(line);
     console.log(`\nAll ${results.length} admin roles tests passed.`);

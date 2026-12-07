@@ -174,14 +174,7 @@ async function requestJson(path, options = {}) {
   return res.json();
 }
 
-export async function getDemoStatus() {
-  try {
-    const data = await requestJson("/api/public/mock-status");
-    return Boolean(data && data.demoMode);
-  } catch {
-    return false;
-  }
-}
+// Auth API below
 
 export async function getFeatures() {
   const data = await requestJson("/api/public/features");
@@ -255,7 +248,7 @@ export async function createSupportRequest(payload) {
 }
 
 export async function getPopups() {
-  const data = await requestJson("/api/public/popups");
+  const data = await requestJson("/api/public/site-popups");
   return Array.isArray(data) ? data : [];
 }
 
@@ -279,22 +272,6 @@ export async function register(payload) {
   });
 }
 
-export async function verifyEmail(token) {
-  return requestJson("/api/auth/verify-email", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-  });
-}
-
-export async function resendVerification(email) {
-  return requestJson("/api/auth/resend-verification", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
-}
-
 export async function login(payload) {
   return requestJson("/api/auth/login", {
     method: "POST",
@@ -313,16 +290,8 @@ export async function getMe() {
   return requestJson("/api/auth/me");
 }
 
-export async function forgotPassword(email) {
-  return requestJson("/api/auth/forgot", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
-}
-
-export async function resetPassword(payload) {
-  return requestJson("/api/auth/reset", {
+export async function resetWithCode(payload) {
+  return requestJson("/api/auth/reset-with-code", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
@@ -337,50 +306,8 @@ export async function changePassword(payload) {
   });
 }
 
-// --- Catalog, Orders & Provisioning API ---
-
-export async function getCatalog() {
-  return requestJson("/api/catalog");
-}
-
-export async function createOrder(payload, idempotencyKey) {
-  const headers = { "Content-Type": "application/json" };
-  if (idempotencyKey) {
-    headers["Idempotency-Key"] = idempotencyKey;
-  }
-  return requestJson("/api/orders", {
-    method: "POST",
-    headers,
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function getOrder(id) {
-  return requestJson(`/api/orders/${encodeURIComponent(id)}`);
-}
-
-export async function getServerStatus(id) {
-  return requestJson(`/api/servers/${encodeURIComponent(id)}/status`);
-}
-
-export async function markDemoServerPaid(serverId) {
-  return requestJson(`/api/mock/servers/${encodeURIComponent(serverId)}/mark-paid`, {
-    method: "POST",
-  });
-}
-
-export async function listInvoices() {
-  const data = await requestJson("/api/invoices");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function submitPaymentProof(invoiceId, payload) {
-  const isFormData = typeof FormData !== "undefined" && payload instanceof FormData;
-  return requestJson(`/api/invoices/${encodeURIComponent(invoiceId)}/payment-proof`, {
-    method: "POST",
-    headers: isFormData ? undefined : { "Content-Type": "application/json" },
-    body: isFormData ? payload : JSON.stringify(payload),
-  });
+export async function getMyRequests() {
+  return requestJson("/api/auth/requests");
 }
 
 // --- Early-Access Server Requests ---

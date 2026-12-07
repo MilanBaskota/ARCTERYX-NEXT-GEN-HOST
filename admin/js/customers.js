@@ -152,7 +152,31 @@ function bindEvents() {
 
   document.getElementById("closeCustDetailBtn").addEventListener("click", () => {
     detailPanel.hidden = true;
+    const resetBox = document.getElementById("custResetBox");
+    if (resetBox) resetBox.hidden = true;
     currentCust = null;
+  });
+
+  document.getElementById("resetCustPwBtn")?.addEventListener("click", async () => {
+    if (!currentCust) return;
+    detailError.hidden = true;
+    const resetBox = document.getElementById("custResetBox");
+    const resetText = document.getElementById("custResetText");
+    if (resetBox) resetBox.hidden = true;
+    try {
+      const res = await adminFetch(`/api/admin/customers/${encodeURIComponent(currentCust.id)}/reset-password`, {
+        method: "POST",
+        body: "{}",
+      });
+      if (resetText) {
+        resetText.textContent = `One-time reset code for ${res.email} (expires in 30 minutes, shown once): ${res.resetCode}`;
+      }
+      if (resetBox) resetBox.hidden = false;
+      showToast("Reset code generated.");
+    } catch (err) {
+      detailError.textContent = err.message || "Could not generate reset code.";
+      detailError.hidden = false;
+    }
   });
 
   document.getElementById("saveCustBtn").addEventListener("click", async () => {

@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Customer Dashboard — ARCTERYX | NEXT-GEN HOST</title>
-  <meta name="description" content="Manage your ARCTERYX | NEXT-GEN HOST account, servers, and orders.">
+  <meta name="description" content="Manage your ARCTERYX | NEXT-GEN HOST account, server requests, and panel access.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages/dashboard.css">
@@ -17,22 +18,23 @@
       <div class="site-container">
         <p class="eyebrow">Customer Dashboard</p>
         <h1 id="dashboardWelcome">Welcome</h1>
-        <p class="lead">Manage your Minecraft servers and orders from here.</p>
+        <p class="lead">Track your server requests, open the game control panel, or manage your profile.</p>
       </div>
     </section>
 
     <section class="section" data-reveal>
       <div class="site-container grid grid-3">
         <article class="card dash-card">
-          <h2>Order a server</h2>
-          <p>Choose a Minecraft plan, add-ons, and software edition.</p>
-          <a href="/account/order.html" class="btn btn-primary btn-sm">Order a server</a>
+          <h2>Game control panel</h2>
+          <p>Access your Pterodactyl server console, files, backups, and startup settings.</p>
+          <a href="#" id="openGamePanelBtn" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden>Open game panel</a>
+          <p class="muted-note" id="gamePanelUnavailable" hidden>Panel link is not configured yet.</p>
         </article>
 
         <article class="card dash-card">
-          <h2>My servers</h2>
-          <p>Full server list and panel shortcuts are coming in the next build.</p>
-          <button type="button" class="btn btn-secondary btn-sm" disabled>Coming in Part 5</button>
+          <h2>Request a server</h2>
+          <p>Submit a new server request with your preferred plan, software, and currency.</p>
+          <a href="/plans.html" class="btn btn-secondary btn-sm">View plans</a>
         </article>
 
         <article class="card dash-card">
@@ -42,11 +44,20 @@
         </article>
       </div>
     </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <article class="card dash-card">
+          <h2>My requests</h2>
+          <p class="muted-note">Requests submitted using your account email address appear here.</p>
+          <div id="myRequestsList"></div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer id="siteFooter" class="site-footer"></footer>
 
-  <script type="module" src="/account/js/demoBanner.js"></script>
   <script type="module" src="/js/layout.js"></script>
   <script type="module" src="/js/pages/dashboard.js"></script>
 </body>
