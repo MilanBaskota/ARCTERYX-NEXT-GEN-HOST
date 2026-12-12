@@ -286,21 +286,37 @@ async function run() {
     assert.strictEqual(expiredReset.status, 400);
     results.push("PASS: staff-issued reset code is single-use and expires after 30 minutes");
 
-    // 7. Customer account lockout after 8 failed logins
-    for (let i = 0; i < 8; i += 1) {
-      const fail = await postJson(`${baseUrl}/api/auth/login`, {
+    // 7. Customer account lockout after 8 failed logins (isolated router so IP limiter doesn't trip first)
+    const lockApp = express();
+    lockApp.use(cookieParser());
+    lockApp.use("/api/auth", createAuthRouter({
+      isProd: false,
+      staffFile,
+      accountsFile,
+      auditFile,
+      requestsFile,
+      reqStateFile,
+      nowFn,
+    }));
+    const { server: lockSrv, baseUrl: lockBaseUrl } = await startServer(lockApp);
+    try {
+      for (let i = 0; i < 8; i += 1) {
+        const fail = await postJson(`${lockBaseUrl}/api/auth/login`, {
+          email: "alice@example.com",
+          password: "BadPassword-123!",
+        }, lockBaseUrl);
+        assert.strictEqual(fail.status, 401);
+      }
+      const locked = await postJson(`${lockBaseUrl}/api/auth/login`, {
         email: "alice@example.com",
-        password: "BadPassword-123!",
-      }, baseUrl);
-      assert.strictEqual(fail.status, 401);
+        password: "AliceResetPass789!",
+      }, lockBaseUrl);
+      assert.strictEqual(locked.status, 429);
+      assert.strictEqual(locked.json.error.code, "ACCOUNT_LOCKED");
+      results.push("PASS: customer account locks after 8 failed logins");
+    } finally {
+      await new Promise((res) => lockSrv.close(res));
     }
-    const locked = await postJson(`${baseUrl}/api/auth/login`, {
-      email: "alice@example.com",
-      password: "AliceResetPass789!",
-    }, baseUrl);
-    assert.strictEqual(locked.status, 429);
-    assert.strictEqual(locked.json.error.code, "ACCOUNT_LOCKED");
-    results.push("PASS: customer account locks after 8 failed logins");
 
     console.log(results.join("\n"));
     console.log(`\nAll ${results.length} customer auth tests passed.`);
