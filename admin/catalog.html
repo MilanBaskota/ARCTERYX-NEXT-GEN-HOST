@@ -24,6 +24,11 @@
           <button type="button" class="tab-btn is-active" id="tabPlans" role="tab" aria-selected="true">Plans</button>
           <button type="button" class="tab-btn" id="tabAddons" role="tab" aria-selected="false">Add-ons</button>
         </div>
+        <div class="action-row">
+          <label for="inrToNprRateInput">INR → NPR rate:</label>
+          <input type="number" id="inrToNprRateInput" min="0.1" max="10" step="0.05">
+          <button type="button" class="btn btn-secondary btn-sm" id="saveRateBtn">Update rate</button>
+        </div>
 
         <div class="confirm-box" id="unsavedConfirmBox" hidden>
           <p><strong>You have unsaved changes.</strong> Discard them and continue?</p>
@@ -78,6 +83,11 @@
               <div class="form-field">
                 <label for="editPriceNpr">Selling price (NPR)</label>
                 <input type="number" id="editPriceNpr" min="0" max="1000000" step="1">
+                <span class="muted-text" id="nprCalculatedNote">NPR price is calculated (INR × rate, rounded to nearest 5).</span>
+                <label class="checkbox-row" for="editNprOverride">
+                  <input type="checkbox" id="editNprOverride">
+                  <span>Override calculated NPR price</span>
+                </label>
                 <span class="field-error" id="errPriceNpr"></span>
               </div>
 
@@ -126,9 +136,22 @@
               </div>
               <div class="form-grid-2">
                 <div class="form-field">
+                  <label for="editIcon">Icon (emoji)</label>
+                  <input type="text" id="editIcon" maxlength="16">
+                </div>
+                <div class="form-field">
+                  <label for="editLocation">Location</label>
+                  <input type="text" id="editLocation" maxlength="60">
+                </div>
+                <div class="form-field">
                   <label for="editRamGb">RAM (GB)</label>
                   <input type="number" id="editRamGb" min="1" max="256" step="1">
                   <span class="field-error" id="errRamGb"></span>
+                </div>
+                <div class="form-field">
+                  <label for="editCpuPercent">CPU (%)</label>
+                  <input type="number" id="editCpuPercent" min="50" max="3200" step="50">
+                  <span class="field-error" id="errCpuPercent"></span>
                 </div>
                 <div class="form-field">
                   <label for="editVCores">Shared vCores</label>
@@ -141,9 +164,19 @@
                   <span class="field-error" id="errStorageGb"></span>
                 </div>
                 <div class="form-field">
+                  <label for="editPorts">Ports</label>
+                  <input type="number" id="editPorts" min="1" max="100" step="1">
+                  <span class="field-error" id="errPorts"></span>
+                </div>
+                <div class="form-field">
                   <label for="editBackups">Backup slots</label>
                   <input type="number" id="editBackups" min="0" max="50" step="1">
                   <span class="field-error" id="errBackups"></span>
+                </div>
+                <div class="form-field">
+                  <label for="editMysqlDatabases">MySQL databases</label>
+                  <input type="number" id="editMysqlDatabases" min="0" max="50" step="1">
+                  <span class="field-error" id="errMysqlDatabases"></span>
                 </div>
               </div>
 

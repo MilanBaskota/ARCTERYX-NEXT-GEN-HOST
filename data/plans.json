@@ -1,37 +1,37 @@
 [
   {
-    "id": "wood",
-    "name": "Wood",
+    "id": "starter",
+    "name": "Starter",
+    "icon": "🌊",
     "enabled": true,
-    "featured": true,
-    "billingPeriods": [
-      "monthly"
-    ],
-    "supports": {
-      "plugins": true,
-      "mods": false
-    },
-    "ramGb": 2,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 4,
+    "cpuPercent": 100,
     "vCores": 1,
     "vCoreType": "shared",
-    "vCoreLabel": "1 efficient vCore",
-    "storageGb": 10,
+    "vCoreLabel": "100% CPU",
+    "storageGb": 15,
     "storageType": "NVMe",
+    "location": "India (INSG)",
+    "ports": 2,
     "backups": 2,
-    "supportsPlugins": true,
-    "supportsMods": false,
-    "supportsJava": true,
-    "supportsBedrock": true,
-    "highlights": [
-      "2 GB RAM",
-      "Efficient vCore allocation tuned for small and medium communities",
-      "10 GB NVMe storage",
-      "2 backup slots",
-      "Java & Bedrock support"
-    ],
+    "mysqlDatabases": 1,
     "prices": {
-      "NPR": 1,
-      "INR": 1
+      "NPR": 320,
+      "INR": 199
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
     },
     "billingCycle": "monthly",
     "placeholder": false,
@@ -39,77 +39,233 @@
     "notes": ""
   },
   {
-    "id": "stone",
-    "name": "Stone",
-    "enabled": true,
-    "featured": false,
-    "billingPeriods": [
-      "monthly"
-    ],
-    "supports": {
-      "plugins": true,
-      "mods": false
-    },
-    "ramGb": 4,
-    "vCores": 2,
-    "vCoreType": "shared",
-    "vCoreLabel": "2 efficient vCores",
-    "storageGb": 20,
-    "storageType": "NVMe",
-    "backups": 3,
-    "supportsPlugins": true,
-    "supportsMods": false,
-    "supportsJava": true,
-    "supportsBedrock": true,
-    "highlights": [
-      "4 GB RAM",
-      "Efficient vCore allocation tuned for small and medium communities",
-      "20 GB NVMe storage",
-      "3 backup slots",
-      "Java & Bedrock support"
-    ],
-    "prices": {
-      "NPR": 1,
-      "INR": 1
-    },
-    "billingCycle": "monthly",
-    "placeholder": true,
-    "confirmed": false,
-    "notes": ""
-  },
-  {
     "id": "iron",
     "name": "Iron",
+    "icon": "🍒",
     "enabled": true,
     "featured": false,
-    "billingPeriods": [
-      "monthly"
-    ],
-    "supports": {
-      "plugins": true,
-      "mods": true
-    },
+    "popular": false,
+    "billingPeriods": ["monthly"],
     "ramGb": 6,
+    "cpuPercent": 150,
+    "vCores": 2,
+    "vCoreType": "shared",
+    "vCoreLabel": "150% CPU",
+    "storageGb": 20,
+    "storageType": "NVMe",
+    "location": "India (INSG)",
+    "ports": 3,
+    "backups": 2,
+    "mysqlDatabases": 1,
+    "prices": {
+      "NPR": 560,
+      "INR": 349
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
+    },
+    "billingCycle": "monthly",
+    "placeholder": false,
+    "confirmed": true,
+    "notes": ""
+  },
+  {
+    "id": "giant",
+    "name": "Giant",
+    "icon": "✨",
+    "enabled": true,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 8,
+    "cpuPercent": 200,
+    "vCores": 2,
+    "vCoreType": "shared",
+    "vCoreLabel": "200% CPU",
+    "storageGb": 30,
+    "storageType": "NVMe",
+    "location": "India (INSG)",
+    "ports": 4,
+    "backups": 3,
+    "mysqlDatabases": 2,
+    "prices": {
+      "NPR": 800,
+      "INR": 499
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
+    },
+    "billingCycle": "monthly",
+    "placeholder": false,
+    "confirmed": true,
+    "notes": ""
+  },
+  {
+    "id": "titan",
+    "name": "Titan",
+    "icon": "🎋",
+    "enabled": true,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 12,
+    "cpuPercent": 300,
     "vCores": 3,
     "vCoreType": "shared",
-    "vCoreLabel": "3 efficient vCores",
-    "storageGb": 35,
+    "vCoreLabel": "300% CPU",
+    "storageGb": 40,
     "storageType": "NVMe",
-    "backups": 5,
-    "supportsPlugins": true,
-    "supportsMods": true,
-    "supportsJava": true,
-    "supportsBedrock": true,
-    "highlights": [
-      "6 GB RAM",
-      "Efficient vCore allocation tuned for small and medium communities",
-      "35 GB NVMe storage",
-      "5 backup slots",
-      "Java & Bedrock support"
-    ],
+    "location": "India (INSG)",
+    "ports": 5,
+    "backups": 4,
+    "mysqlDatabases": 2,
     "prices": {
-      "NPR": 1,
-      "INR": 1
+      "NPR": 1120,
+      "INR": 699
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
+    },
+    "billingCycle": "monthly",
+    "placeholder": false,
+    "confirmed": true,
+    "notes": ""
+  },
+  {
+    "id": "omega",
+    "name": "Omega",
+    "icon": "🔥",
+    "enabled": true,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 16,
+    "cpuPercent": 400,
+    "vCores": 4,
+    "vCoreType": "shared",
+    "vCoreLabel": "400% CPU",
+    "storageGb": 50,
+    "storageType": "NVMe",
+    "location": "India (INSG)",
+    "ports": 6,
+    "backups": 5,
+    "mysqlDatabases": 3,
+    "prices": {
+      "NPR": 1440,
+      "INR": 899
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
+    },
+    "billingCycle": "monthly",
+    "placeholder": false,
+    "confirmed": true,
+    "notes": ""
+  },
+  {
+    "id": "arcteryx",
+    "name": "ARCTERYX",
+    "icon": "🌀",
+    "enabled": true,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 24,
+    "cpuPercent": 600,
+    "vCores": 6,
+    "vCoreType": "shared",
+    "vCoreLabel": "600% CPU",
+    "storageGb": 70,
+    "storageType": "NVMe",
+    "location": "India (INSG)",
+    "ports": 20,
+    "backups": 6,
+    "mysqlDatabases": 4,
+    "prices": {
+      "NPR": 1920,
+      "INR": 1199
+    },
+    "nprOverride": false,
+    "nprCalculated": true,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
+    },
+    "billingCycle": "monthly",
+    "placeholder": false,
+    "confirmed": true,
+    "notes": ""
+  },
+  {
+    "id": "spark",
+    "name": "Spark",
+    "icon": "",
+    "enabled": false,
+    "featured": false,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 2,
+    "cpuPercent": 100,
+    "vCores": 1,
+    "vCoreType": "shared",
+    "vCoreLabel": "100% CPU",
+    "storageGb": null,
+    "storageType": "NVMe",
+    "location": "",
+    "ports": null,
+    "backups": null,
+    "mysqlDatabases": null,
+    "prices": {
+      "NPR": null,
+      "INR": null
+    },
+    "nprOverride": false,
+    "nprCalculated": false,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
     },
     "billingCycle": "monthly",
     "placeholder": true,
@@ -117,38 +273,38 @@
     "notes": ""
   },
   {
-    "id": "diamond",
-    "name": "Diamond",
-    "enabled": true,
+    "id": "nova",
+    "name": "Nova",
+    "icon": "",
+    "enabled": false,
     "featured": false,
-    "billingPeriods": [
-      "monthly"
-    ],
-    "supports": {
-      "plugins": true,
-      "mods": true
-    },
-    "ramGb": 8,
-    "vCores": 4,
+    "popular": false,
+    "billingPeriods": ["monthly"],
+    "ramGb": 32,
+    "cpuPercent": null,
+    "vCores": null,
     "vCoreType": "shared",
-    "vCoreLabel": "4 efficient vCores",
-    "storageGb": 50,
+    "vCoreLabel": "",
+    "storageGb": null,
     "storageType": "NVMe",
-    "backups": 7,
-    "supportsPlugins": true,
-    "supportsMods": true,
-    "supportsJava": true,
-    "supportsBedrock": true,
-    "highlights": [
-      "8 GB RAM",
-      "Efficient vCore allocation tuned for small and medium communities",
-      "50 GB NVMe storage",
-      "7 backup slots",
-      "Java & Bedrock support"
-    ],
+    "location": "",
+    "ports": null,
+    "backups": null,
+    "mysqlDatabases": null,
     "prices": {
-      "NPR": 1,
-      "INR": 1
+      "NPR": null,
+      "INR": null
+    },
+    "nprOverride": false,
+    "nprCalculated": false,
+    "regularPrices": {
+      "NPR": null,
+      "INR": null
+    },
+    "offer": {
+      "enabled": false,
+      "label": "",
+      "endsAt": null
     },
     "billingCycle": "monthly",
     "placeholder": true,

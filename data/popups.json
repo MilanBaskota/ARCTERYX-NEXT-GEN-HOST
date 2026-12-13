@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "id": "popup-ce6d6383",
+    "priority": 0,
+    "internalName": "Offer",
+    "enabled": true,
+    "source": "custom",
+    "announcementId": "",
+    "planId": "arcteryx",
+    "tag": "Limited Time Offer",
+    "title": "Iron Plan",
+    "message": "10% discount",
+    "image": "/uploads/popups/e7d0816d3bd0d64072b5afa77261675e.jpg",
+    "ctaLabel": "Learn more",
+    "ctaLink": "/plans.html",
+    "frequency": "everyLoad",
+    "startDate": "2000-01-01",
+    "endDate": "3000-01-01",
+    "weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "startTime": "",
+    "endTime": "",
+    "updatedAt": "2026-12-13T18:09:04.783Z"
+  }
+]

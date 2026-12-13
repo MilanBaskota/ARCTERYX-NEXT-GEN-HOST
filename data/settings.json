@@ -25,6 +25,9 @@
   "footerCtaLink": "plans.html",
   "footerCopyright": "ARCTERYX | NEXT-GEN HOST. Business registration in progress.",
   "footerNote": "Jhapa, Nepal",
+  "inrToNprRate": 1.6,
+  "paymentMethods": [],
+  "setupTime": "",
   "rateLimits": {
     "globalPerMinute": 300,
     "publicApiPerMinute": 120,

@@ -6,6 +6,7 @@ import { showToast } from "./toast.js";
 let activeTab = "plans";
 let plans = [];
 let addons = [];
+let inrToNprRate = 1.6;
 let editingItem = null;
 let isDirty = false;
 let pendingAction = null;
@@ -25,7 +26,7 @@ const saveItemBtn = document.getElementById("saveItemBtn");
 const unsavedConfirmBox = document.getElementById("unsavedConfirmBox");
 
 function clearFieldErrors() {
-  ["errName", "errEnabled", "errFeatured", "errPriceNpr", "errPriceInr", "errPrices", "errRamGb", "errVCores", "errStorageGb", "errBackups", "errHighlights", "errNotes"].forEach((id) => {
+  ["errName", "errEnabled", "errFeatured", "errPriceNpr", "errPriceInr", "errPrices", "errRamGb", "errCpuPercent", "errVCores", "errStorageGb", "errPorts", "errBackups", "errMysqlDatabases", "errHighlights", "errNotes"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.textContent = "";
   });
@@ -57,8 +58,8 @@ function renderTable() {
             <strong>${escapeHtml(p.name)}</strong>
             ${p.featured ? '<span class="badge-pill badge-popular">Popular</span>' : ""}
           </td>
-          <td>${escapeHtml(`${p.ramGb} GB RAM · ${p.vCores} vCore · ${p.storageGb} GB`)}</td>
-          <td>${escapeHtml(formatPriceCell(p.prices?.NPR, "NPR"))}</td>
+          <td>${escapeHtml(`${p.ramGb ?? "—"} GB RAM · ${p.cpuPercent ? `${p.cpuPercent}% CPU` : "—"} · ${p.storageGb ?? "—"} GB NVMe`)}</td>
+          <td>${escapeHtml(formatPriceCell(p.prices?.NPR, "NPR"))}${p.nprCalculated && !p.nprOverride ? ' <span class="muted-text">(calc)</span>' : ""}</td>
           <td>${escapeHtml(formatPriceCell(p.prices?.INR, "INR"))}</td>
           <td>
             ${p.enabled ? "Enabled" : '<span class="badge-pill badge-off">Disabled</span>'}
@@ -136,6 +137,9 @@ function openEditor(id) {
 
   if (isPlan) {
     document.getElementById("editFeatured").checked = Boolean(item.featured);
+    document.getElementById("editNprOverride").checked = Boolean(item.nprOverride);
+    document.getElementById("editIcon").value = item.icon || "";
+    document.getElementById("editLocation").value = item.location || "";
     document.getElementById("editRegPriceNpr").value = typeof item.regularPrices?.NPR === "number" ? String(item.regularPrices.NPR) : "";
     document.getElementById("editRegPriceInr").value = typeof item.regularPrices?.INR === "number" ? String(item.regularPrices.INR) : "";
     document.getElementById("editOfferEnabled").checked = Boolean(item.offer?.enabled);
@@ -143,9 +147,12 @@ function openEditor(id) {
     document.getElementById("editOfferEndsAt").value = item.offer?.endsAt ? String(item.offer.endsAt).slice(0, 10) : "";
     updateDiscountReadout();
     document.getElementById("editRamGb").value = String(item.ramGb ?? "");
+    document.getElementById("editCpuPercent").value = String(item.cpuPercent ?? "");
     document.getElementById("editVCores").value = String(item.vCores ?? "");
     document.getElementById("editStorageGb").value = String(item.storageGb ?? "");
+    document.getElementById("editPorts").value = String(item.ports ?? "");
     document.getElementById("editBackups").value = String(item.backups ?? "");
+    document.getElementById("editMysqlDatabases").value = String(item.mysqlDatabases ?? "");
     document.getElementById("editHighlights").value = Array.isArray(item.highlights) ? item.highlights.join("\n") : "";
     document.getElementById("editNotes").value = item.notes || "";
   }
@@ -214,12 +221,18 @@ function applyFieldErrors(fields) {
 }
 
 async function loadCatalog() {
-  const [plansRes, addonsRes] = await Promise.all([
+  const [plansRes, addonsRes, rateRes] = await Promise.all([
     adminFetch("/api/admin/catalog/plans", { method: "GET" }),
     adminFetch("/api/admin/catalog/addons", { method: "GET" }),
+    adminFetch("/api/admin/catalog/rate", { method: "GET" }).catch(() => ({ inrToNprRate: 1.6 })),
   ]);
   plans = Array.isArray(plansRes) ? plansRes : [];
   addons = Array.isArray(addonsRes) ? addonsRes : [];
+  if (rateRes && typeof rateRes.inrToNprRate === "number") {
+    inrToNprRate = rateRes.inrToNprRate;
+    const rateInput = document.getElementById("inrToNprRateInput");
+    if (rateInput) rateInput.value = String(inrToNprRate);
+  }
   renderTable();
 }
 
@@ -245,6 +258,34 @@ function bindEvents() {
     if (!btn) return;
     const id = btn.getAttribute("data-id");
     guardUnsaved(() => openEditor(id));
+  });
+
+  document.getElementById("saveRateBtn")?.addEventListener("click", async () => {
+    const rateInput = document.getElementById("inrToNprRateInput");
+    const nextRate = Number(rateInput?.value);
+    if (!Number.isFinite(nextRate) || nextRate < 0.1 || nextRate > 10) {
+      showToast("Conversion rate must be between 0.1 and 10.", "error");
+      return;
+    }
+    try {
+      await adminFetch("/api/admin/catalog/rate", {
+        method: "PUT",
+        body: JSON.stringify({ inrToNprRate: nextRate }),
+      });
+      await loadCatalog();
+      showToast("INR → NPR rate updated and non-overridden plans recalculated.");
+    } catch (err) {
+      showToast(err.message || "Could not update conversion rate.", "error");
+    }
+  });
+
+  document.getElementById("editPriceInr")?.addEventListener("input", () => {
+    if (activeTab !== "plans") return;
+    if (document.getElementById("editNprOverride")?.checked) return;
+    const inrVal = parseOptionalInt(document.getElementById("editPriceInr").value);
+    if (typeof inrVal === "number" && inrVal >= 0) {
+      document.getElementById("editPriceNpr").value = String(Math.round((inrVal * inrToNprRate) / 5) * 5);
+    }
   });
 
   editorForm.addEventListener("input", () => {
@@ -288,6 +329,9 @@ function bindEvents() {
 
     if (activeTab === "plans") {
       payload.featured = document.getElementById("editFeatured").checked;
+      payload.nprOverride = document.getElementById("editNprOverride").checked;
+      payload.icon = document.getElementById("editIcon").value.trim();
+      payload.location = document.getElementById("editLocation").value.trim();
       payload.regularPrices = {
         NPR: parseOptionalInt(document.getElementById("editRegPriceNpr").value),
         INR: parseOptionalInt(document.getElementById("editRegPriceInr").value),
@@ -298,14 +342,12 @@ function bindEvents() {
         endsAt: document.getElementById("editOfferEndsAt").value.trim() || null,
       };
       payload.ramGb = parseOptionalInt(document.getElementById("editRamGb").value);
+      payload.cpuPercent = parseOptionalInt(document.getElementById("editCpuPercent").value);
       payload.vCores = parseOptionalInt(document.getElementById("editVCores").value);
       payload.storageGb = parseOptionalInt(document.getElementById("editStorageGb").value);
+      payload.ports = parseOptionalInt(document.getElementById("editPorts").value);
       payload.backups = parseOptionalInt(document.getElementById("editBackups").value);
-      payload.highlights = document
-        .getElementById("editHighlights")
-        .value.split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean);
+      payload.mysqlDatabases = parseOptionalInt(document.getElementById("editMysqlDatabases").value);
       payload.notes = document.getElementById("editNotes").value.trim();
     }
 

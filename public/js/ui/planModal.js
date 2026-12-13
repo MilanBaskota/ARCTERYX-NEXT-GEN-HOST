@@ -5,6 +5,7 @@
 import { createRequest, getAddons, getSettings, getSoftware } from "../api.js";
 import { formatPrice, getCurrency } from "../currency.js";
 import { escapeHtml } from "./escape.js";
+import { buildPlanSpecRowsHtml, getPlanSpecEntries } from "./planCard.js";
 
 let cachedAddons = null;
 let cachedSoftware = null;
@@ -135,12 +136,7 @@ export async function openPlanPopup(plan) {
       <div class="plan-modal-body">
         ${buildPlanPriceHtml(plan, currency)}
         <dl class="plan-specs">
-          <div><dt>RAM</dt><dd>${escapeHtml(plan.ramGb)} GB</dd></div>
-          <div><dt>CPU</dt><dd>${escapeHtml(plan.vCoreLabel || `${plan.vCores} efficient vCore`)}</dd></div>
-          <div><dt>Disk</dt><dd>${escapeHtml(plan.storageGb)} GB ${escapeHtml(plan.storageType || "NVMe")}</dd></div>
-          <div><dt>Backups</dt><dd>${escapeHtml(plan.backups)} slots</dd></div>
-          <div><dt>Editions</dt><dd>${plan.supportsJava !== false ? "Java" : ""}${plan.supportsJava !== false && plan.supportsBedrock !== false ? " &amp; " : ""}${plan.supportsBedrock !== false ? "Bedrock" : ""}</dd></div>
-          <div><dt>Plugins / Mods</dt><dd>${plan.supportsPlugins ? "Plugins" : "No plugins"} / ${plan.supportsMods ? "Mods" : "No mods"}</dd></div>
+          ${buildPlanSpecRowsHtml(getPlanSpecEntries(plan))}
         </dl>
         ${addonsHtml}
 

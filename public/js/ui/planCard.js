@@ -5,47 +5,66 @@
 
 import { getCurrency } from "../currency.js";
 import { escapeHtml } from "./escape.js";
+import { ICONS } from "./icons.js";
 import { orderUrl, savePendingPlanSelection } from "./orderLink.js";
 import { buildPlanPriceHtml, openPlanPopup } from "./planModal.js";
 
+export function getPlanSpecEntries(plan) {
+  const cpuText = plan.cpuPercent ? `${plan.cpuPercent}%` : plan.vCoreLabel || `${plan.vCores ?? "—"} vCore`;
+  const nvmeText = plan.storageGb !== null && plan.storageGb !== undefined
+    ? `${plan.storageGb} GB ${plan.storageType || "NVMe"}`
+    : "—";
+  return [
+    { key: "ram", label: "RAM", value: plan.ramGb !== null && plan.ramGb !== undefined ? `${plan.ramGb} GB` : "—", icon: ICONS.panel },
+    { key: "cpu", label: "CPU", value: cpuText, icon: ICONS.editions },
+    { key: "nvme", label: "NVMe storage", value: nvmeText, icon: ICONS.storage },
+    { key: "location", label: "Location", value: plan.location || "—", icon: ICONS.globe },
+    { key: "ports", label: "Ports", value: plan.ports !== null && plan.ports !== undefined ? String(plan.ports) : "—", icon: ICONS.plugins },
+    { key: "backups", label: "Backups", value: plan.backups !== null && plan.backups !== undefined ? String(plan.backups) : "—", icon: ICONS.backups },
+    { key: "mysql", label: "MySQL databases", value: plan.mysqlDatabases !== null && plan.mysqlDatabases !== undefined ? String(plan.mysqlDatabases) : "—", icon: ICONS.storage },
+  ];
+}
+
+export function buildPlanSpecRowsHtml(entries) {
+  return entries
+    .map(
+      (row) => `
+      <div class="plan-spec-row">
+        <dt><span class="plan-spec-icon">${row.icon}</span>${escapeHtml(row.label)}</dt>
+        <dd>${escapeHtml(row.value)}</dd>
+      </div>`
+    )
+    .join("");
+}
+
 export function createPlanCard(plan) {
   const currency = getCurrency();
+  const isPopular = Boolean(plan.popular || plan.featured);
   const card = document.createElement("article");
-  card.className = plan.featured ? "card plan-card plan-card--featured" : "card plan-card";
+  card.className = isPopular ? "card plan-card plan-card--featured" : "card plan-card";
   card.tabIndex = 0;
 
-  const highlights = Array.isArray(plan.highlights) ? plan.highlights : [];
-  const highlightsMarkup = highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-
-  const badgeMarkup = plan.featured ? `<span class="badge badge-brand">Popular</span>` : "";
-
-  const editionText = [
-    plan.supportsJava !== false ? "Java" : "",
-    plan.supportsBedrock !== false ? "Bedrock" : "",
-  ].filter(Boolean).join(" & ");
-
-  const modsText = [
-    plan.supportsPlugins ? "Plugins" : "",
-    plan.supportsMods ? "Mods" : "",
-  ].filter(Boolean).join(" & ") || "Vanilla / standard";
+  const badgeMarkup = isPopular ? `<span class="badge badge-brand">Most popular</span>` : "";
+  const iconMarkup = plan.icon ? `<span class="plan-emoji" aria-hidden="true">${escapeHtml(plan.icon)}</span> ` : "";
+  const entries = getPlanSpecEntries(plan);
+  const primarySpecs = entries.slice(0, 4);
+  const extraSpecs = entries.slice(4);
 
   card.innerHTML = `
     <div class="plan-card-head">
       <div>
-        <h3 class="plan-name">${escapeHtml(plan.name)}</h3>
+        <h3 class="plan-name">${iconMarkup}${escapeHtml(plan.name)}</h3>
       </div>
       ${badgeMarkup}
     </div>
     ${buildPlanPriceHtml(plan, currency)}
     <dl class="plan-specs">
-      <div><dt>RAM</dt><dd>${escapeHtml(plan.ramGb)} GB</dd></div>
-      <div><dt>CPU</dt><dd>${escapeHtml(plan.vCoreLabel || `${plan.vCores} efficient vCore`)}</dd></div>
-      <div><dt>Disk</dt><dd>${escapeHtml(plan.storageGb)} GB ${escapeHtml(plan.storageType || "NVMe")}</dd></div>
-      <div><dt>Backups</dt><dd>${escapeHtml(plan.backups)} slots</dd></div>
+      ${buildPlanSpecRowsHtml(primarySpecs)}
     </dl>
     <div class="plan-card-extra">
-      <p class="muted-note">Supports ${escapeHtml(editionText)} &middot; ${escapeHtml(modsText)}</p>
-      ${highlightsMarkup ? `<ul class="plan-highlights">${highlightsMarkup}</ul>` : ""}
+      <dl class="plan-specs plan-specs--extra">
+        ${buildPlanSpecRowsHtml(extraSpecs)}
+      </dl>
     </div>
     <div class="plan-card-actions">
       <a href="${orderUrl()}" class="btn btn-primary btn-block" data-request-plan>Request this plan</a>
@@ -62,7 +81,6 @@ export function createPlanCard(plan) {
     });
   }
 
-  // Touch first-tap expand; desktop/second-tap opens popup
   let touchExpanded = false;
   card.addEventListener("touchend", (e) => {
     if (e.target.closest("a, button")) return;
