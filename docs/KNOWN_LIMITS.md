@@ -1,9 +1,8 @@
-# ARCTERYX Known Limits
+# ARCTERYX | NEXT-GEN HOST — Known Limits
 
-1. **Single Node.js process only:** Concurrency control uses in-process write locks (`withFileLock`). Running multiple workers (e.g., PM2 cluster mode) will corrupt JSON/JSONL files.
-2. **No automatic payment gateway:** All payments and refunds are verified manually in your own bank/wallet statements and entered by hand.
-3. **No Pterodactyl API integration:** The admin panel does not contact Pterodactyl. Server creation, suspension, unsuspension, and deletion must be done manually in Pterodactyl and mirrored here.
-4. **No outbound email sending:** Reply templates are copied to your clipboard and sent manually via your email or Discord client.
-5. **JSON / JSONL file storage:** Data is stored in flat files under `data/` and `data/private/`. This is simple and portable for early access, but not suited for high-concurrency multi-server scaling.
-6. **Manual / cron-driven backups:** Backups are created via `npm run backup` (or downloaded via **Backups**) and must be copied off-server (e.g., `rsync`/`scp`) to protect against VPS disk loss.
-7. **Password-only admin login:** 2FA was intentionally removed by the owner; admin login is password-only, protected by a 12+ character password, lockout and rate limiting.
+1. **Single-process flat-file storage:** `data/` and `data/private/` use JSON/JSONL files with `withFileLock` and atomic writes. Run only **one** Node.js process (no PM2 cluster mode or multi-instance horizontal scaling).
+2. **Manual payment & provisioning flow:** Customers submit plan requests (`POST /api/requests`), pay manually via the instructions provided, and staff verify payments and provision servers in Pterodactyl by hand.
+3. **No automated outbound email (SMTP):** Contact replies, payment instructions, and customer password reset codes are handled manually via Discord/email/admin-issued one-time codes. There is no self-service email verification or emailed reset link at launch.
+4. **Application-layer DDoS limits:** Node.js rate limits, timeouts, and nginx `limit_req`/`limit_conn`/fail2ban mitigate HTTP floods and slowloris attacks, but volumetric L3/L4 protection depends on Cloudflare (website) and MoradoSolution (VPS & Minecraft game ports).
+5. **Uptime percentage threshold:** `/status.html` displays `"Collecting data"` until at least 7 days of real self-check records exist in `data/private/uptime.jsonl`.
+6. **Direct-origin exposure:** If DNS is not proxied through Cloudflare and firewall rules do not restrict ports 80/443 to Cloudflare IPs, attackers can bypass Cloudflare WAF/rate limits.

@@ -26,6 +26,13 @@
         <div class="card">
           <h2>Open a support request</h2>
 
+          <div class="topic-chips" id="contactTopicChips" role="group" aria-label="Quick topic selection">
+            <button type="button" class="topic-chip" data-category="Sales question">Sales</button>
+            <button type="button" class="topic-chip" data-category="Technical">Support</button>
+            <button type="button" class="topic-chip" data-category="Billing">Billing</button>
+            <button type="button" class="topic-chip" data-category="Other">Other</button>
+          </div>
+
           <div class="status-banner status-banner--success" id="contactSuccessBox" role="status" hidden>
             <p class="banner-title">Support request received</p>
             <p>Reference number: <strong class="mono" id="contactRefCode"></strong></p>
@@ -88,6 +95,11 @@
 
         <aside class="contact-sidebar">
           <article class="card side-card">
+            <h2>Response time</h2>
+            <p class="side-promise" id="contactSidebarPromise">We reply within 8 hours at any time, and faster during business hours.</p>
+          </article>
+
+          <article class="card side-card">
             <h2>Support channels</h2>
             <dl class="side-meta">
               <div id="contactDiscordRow" hidden>
@@ -104,6 +116,12 @@
               </div>
             </dl>
             <a href="/status.html" class="btn btn-secondary btn-sm" id="contactStatusLink">Check status page</a>
+          </article>
+
+          <article class="card side-card" id="contactFaqCard" hidden>
+            <h2>Suggested FAQ</h2>
+            <ul class="side-faq-list" id="contactFaqList"></ul>
+            <a href="/faq.html" class="btn btn-secondary btn-sm">Browse all FAQ</a>
           </article>
 
           <article class="callout">

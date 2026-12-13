@@ -1,18 +1,36 @@
-# ARCTERYX Launch Checklist
+# ARCTERYX | NEXT-GEN HOST — Launch Checklist
 
-Complete every item before switching `indexing` to `true` and announcing public launch.
+## 1. Automated Verification
 
-- [ ] **Pterodactyl test server:** Provision a test server on Pterodactyl and verify joining it from Minecraft (Java & Bedrock if advertised).
-- [ ] **Real prices confirmed:** Confirm all plan and add-on prices in `/admin/catalog.html` with `pricesFinal` checked (no placeholder badges remaining).
-- [ ] **Nepal registration & PAN + legal review:** Complete Nepal business registration and PAN, and have a lawyer or accountant review all `public/legal/*.html` pages; mark `legalReviewed` true in Settings.
-- [ ] **Trademark check:** Verify there are no trademark conflicts for **ARCTERYX** in your operating jurisdictions.
-- [ ] **Mojang / Minecraft EULA compliance:** Review Mojang's Minecraft Commercial Usage Guidelines and EULA rules for selling hosting.
-- [ ] **MoradoSolution answers & renewal price:** Obtain MoradoSolution's written answers on node specs, SLA/support, and confirmed renewal pricing.
-- [ ] **Close/restrict database port 3306:** Ensure port `3306` on the VPS is closed publicly or restricted to localhost/private network via `ufw`.
-- [ ] **Discord invite:** Set the public Discord invite link to **never expire** and update `discordUrl` in Settings.
-- [ ] **Final domain & indexing:** Point final domain DNS, verify HTTPS/TLS, update `siteUrl` in Settings, and toggle `indexing` ON (confirm with `ENABLE`).
-- [ ] **Remove all TODO text:** Resolve every remaining `[TODO]` marker in `public/` and `data/` (`npm run check:launch` reports 0 TODO markers).
-- [ ] **Secrets rotated & owner created on server:** Generate fresh `REQUEST_SALT` and `ADMIN_JWT_SECRET` in `/etc/arcteryx.env` (mode `600`) and run `npm run admin:create-owner` on the production VPS.
-- [ ] **Off-server backups tested:** Run `npm run backup`, copy the snapshot off-server, and test `npm run restore` in a staging/temp directory.
-- [ ] **One Node process only:** Confirm `deploy/arcteryx.service` runs a single `node server.js` process (no cluster mode).
-- [ ] **Written payment-verification procedure:** Write and share the broker SOP: *always confirm money has arrived in your own bank/eSewa/UPI account before recording a payment.*
+- Run all test suites and confirm zero failures:
+  - `npm run test:admin`, `test:customer-auth`, `test:admin-roles`, `test:admin-pages`, `test:admin-dashboard`, `test:admin-messages`, `test:admin-requests`, `test:admin-popups`, `test:admin-payments`, `test:admin-servers`, `test:admin-content`, `test:admin-catalog`, `test:requests`, `test:contact`, `test:public-6a`, `test:stage-6b`, `test:backup`, `test:deploy-config`
+- Run `npm run sitemap` and `npm run check:launch` on the production server (must report **0 issues**).
+
+## 2. Secrets & Environment Variables
+
+- Copy `deploy/arcteryx.env.example` to `/etc/arcteryx.env` (never commit `.env`).
+- Generate fresh, unique 32+ character random values for:
+  - `ADMIN_JWT_SECRET`
+  - `JWT_SECRET`
+  - `REQUEST_SALT`
+- Set `NODE_ENV=production`, `SITE_ORIGIN`, `SITE_URL`, `TRUST_PROXY`, `SESSION_COOKIE_NAME`, `TURNSTILE_SECRET_KEY`, and `DISCORD_WEBHOOK_URL`.
+- **Rotate any secrets** that existed in local `.env` files before going live.
+
+## 3. Infrastructure, SSL & DDoS Protection
+
+- Follow [docs/DEPLOY.md](DEPLOY.md) for systemd, nginx (`deploy/nginx-arcteryx.conf`), Certbot/Origin SSL, and fail2ban (`deploy/fail2ban-arcteryx.conf`).
+- Follow [docs/DDOS_AND_CLOUDFLARE_CHECKLIST.md](DDOS_AND_CLOUDFLARE_CHECKLIST.md) for Orange-Cloud proxy, SSL Full (strict), WAF rate-limit rules, Bot Fight Mode, Turnstile, and blocking direct origin access.
+- Confirm game-port DDoS protection scope in writing with MoradoSolution.
+
+## 4. Content & Owner Confirmations
+
+- Set final plan & add-on prices in **Admin -> Plans & Add-ons** (clearing `placeholder: true` on `stone`, `iron`, `diamond` and updating `wood`).
+- Confirm all items under **OWNER MUST CONFIRM** in [docs/PROGRESS.md](PROGRESS.md): location city, setup time, registration status, legal review date, Mojang EULA wording, Geyser support.
+- Create your production owner account via `npm run admin:create-owner`.
+
+## 5. Launch-Day Smoke Test
+
+1. Visit `/`, `/plans.html`, `/features.html`, `/locations.html` (run ping test), `/faq.html`, `/status.html`, `/contact.html`.
+2. Verify `/data/private/staff.json` and `/data/private/accounts.json` return `404`.
+3. Register a test customer at `/login.html`, submit a plan request, verify it appears in `/admin/requests.html`, record a test payment or clean up test data, and sign out.
+4. Configure daily cron for `npm run backup`.

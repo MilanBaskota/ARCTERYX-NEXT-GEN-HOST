@@ -98,6 +98,68 @@
   margin: var(--space-2) 0;
 }
 
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.topic-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.topic-chip:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+
+.topic-chip.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+.contact-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.side-promise {
+  font-size: 0.94rem;
+  color: var(--color-text-muted);
+  margin: var(--space-2) 0 0;
+}
+
+.side-faq-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.side-faq-list a {
+  font-size: 0.9rem;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.side-faq-list a:hover {
+  text-decoration: underline;
+}
+
 .contact-sidebar {
   display: flex;
   flex-direction: column;

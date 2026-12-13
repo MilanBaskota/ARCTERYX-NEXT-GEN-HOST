@@ -4,7 +4,7 @@
  * validates form fields with accessible errors, enforces honeypot check, and calls createSupportRequest().
  */
 
-import { createSupportRequest, getSettings } from "../api.js";
+import { createSupportRequest, getFaq, getSettings } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
 import { isPlaceholder } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
@@ -42,9 +42,11 @@ function applyContactSidebar(settings) {
   }
 
   const promiseEl = document.getElementById("contactSuccessPromise");
+  const sidePromiseEl = document.getElementById("contactSidebarPromise");
   const replyPromise = settings.supportReplyPromise || settings.supportPromise;
-  if (promiseEl && replyPromise) {
-    promiseEl.textContent = replyPromise;
+  if (replyPromise) {
+    if (promiseEl) promiseEl.textContent = replyPromise;
+    if (sidePromiseEl) sidePromiseEl.textContent = replyPromise;
   }
 
   const discordRow = document.getElementById("contactDiscordRow");
@@ -133,7 +135,48 @@ function bindSupportForm() {
 
   msgInput.addEventListener("input", () => {
     counterEl.textContent = `${msgInput.value.length} / ${MAX_MESSAGE_LEN}`;
+    const v = msgInput.value.trim();
+    if (v.length >= 10 && v.length <= MAX_MESSAGE_LEN) setFieldError("contactMessage", "contactMessageError", "");
   });
+
+  // Live validation on blur/input
+  const liveRules = [
+    ["contactName", "contactNameError", (v) => (v.length < 2 || v.length > 80) && "Name must be between 2 and 80 characters."],
+    ["contactEmail", "contactEmailError", (v) => (!v || v.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) && "Please enter a valid email address."],
+    ["contactCategory", "contactCategoryError", (v) => !v && "Please choose a category."],
+    ["contactMessage", "contactMessageError", (v) => (v.length < 10 && "Message must be at least 10 characters.") || (v.length > MAX_MESSAGE_LEN && `Message must be ${MAX_MESSAGE_LEN} characters or fewer.`)],
+  ];
+  liveRules.forEach(([inputId, errorId, check]) => {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    const ev = el.tagName === "SELECT" ? "change" : "blur";
+    el.addEventListener(ev, () => {
+      const msg = check(el.value.trim()) || "";
+      setFieldError(inputId, errorId, msg);
+    });
+  });
+
+  // Topic chips prefill category
+  const chipsWrap = document.getElementById("contactTopicChips");
+  const categorySelect = document.getElementById("contactCategory");
+  if (chipsWrap && categorySelect) {
+    const syncChips = () => {
+      chipsWrap.querySelectorAll(".topic-chip").forEach((btn) => {
+        const active = btn.dataset.category === categorySelect.value;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    };
+    chipsWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".topic-chip");
+      if (!btn) return;
+      categorySelect.value = btn.dataset.category || "";
+      setFieldError("contactCategory", "contactCategoryError", "");
+      syncChips();
+      document.getElementById("contactMessage")?.focus();
+    });
+    categorySelect.addEventListener("change", syncChips);
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -197,9 +240,30 @@ function bindSupportForm() {
   });
 }
 
+async function loadSuggestedFaq() {
+  const card = document.getElementById("contactFaqCard");
+  const list = document.getElementById("contactFaqList");
+  if (!card || !list) return;
+  try {
+    const items = await getFaq();
+    if (!Array.isArray(items) || items.length === 0) return;
+    const top = items.slice(0, 3);
+    list.innerHTML = top
+      .map(
+        (item) =>
+          `<li><a href="/faq.html">${escapeHtml(item.question || "")}</a></li>`,
+      )
+      .join("");
+    card.hidden = false;
+  } catch {
+    // Non-critical sidebar enhancement
+  }
+}
+
 async function initContactPage() {
   initScrollReveals();
   bindSupportForm();
+  loadSuggestedFaq();
 
   try {
     const settings = await getSettings();

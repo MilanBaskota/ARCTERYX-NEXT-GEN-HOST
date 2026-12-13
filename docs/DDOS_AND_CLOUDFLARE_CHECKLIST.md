@@ -52,3 +52,22 @@ Before advertising any game-server DDoS protection claim on the website, confirm
 4. Do we need to configure anything on our end (e.g. GRE tunnel, TCPShield, or firewall rules)?
 
 > **Website copy rule:** Until MoradoSolution confirms those details, keep website claims accurate to what is verified (e.g. *"Website protected by Cloudflare"*).
+
+---
+
+## 4. Application Rate Limits (`server.js` + `data/settings.json` `rateLimits`)
+
+- **Static assets** (`/css/*`, `/js/*`, `/img/*`, `/uploads/*`, `/fonts/*`, `/favicon.ico`, `/sitemap.xml`, `/robots.txt`, `/admin/*.css|js`, `/account/*.css|js`): **not rate-limited** (served before all limiters).
+- **Global pages & general routes** (skipped in `NODE_ENV=development`): **300 req / min / IP** (`rateLimits.globalPerMinute`).
+- **Public GET APIs** (`/api/public/*`, skipped in `NODE_ENV=development`): **120 req / min / IP** (`rateLimits.publicApiPerMinute`).
+- **Admin APIs** (`/api/admin/*`, excluding `/auth/login`): **600 req / min / staff session** (`rateLimits.adminApiPerMinute`), or **120 req / min / IP** if unauthenticated.
+- **Other state-changing writes** (`POST/PUT/PATCH/DELETE`): **30 req / min / IP** (`rateLimits.postPerMinute`).
+- **Strict endpoint limiters** (active in all environments):
+  - `/api/admin/auth/login` & `/api/auth/login`: **10 req / 15 min / IP**
+  - `/api/auth/register`: **5 req / hour / IP**
+  - `/api/auth/reset-with-code`: **10 req / 15 min / IP**
+  - `/api/contact` & `/api/requests`: **5 req / hour / IP** and **20 req / day / IP**
+  - `/api/admin/popups/upload`: **30 req / 15 min / IP**
+  - `/api/public/ping`: **60 req / min / IP**
+  - `/api/public/articles/helpful`: **30 req / hour / IP**
+- All rate-limited responses include `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` headers on 429 (`RATE_LIMITED`).

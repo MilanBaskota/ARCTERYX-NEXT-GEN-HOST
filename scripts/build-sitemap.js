@@ -21,6 +21,7 @@ const PUBLIC_PAGES = [
   "/java-vs-bedrock.html",
   "/mods-plugins.html",
   "/knowledge-base.html",
+  "/faq.html",
   "/blog.html",
   "/about.html",
   "/contact.html",
@@ -45,7 +46,7 @@ function escapeXml(value) {
 
 function buildSitemap() {
   const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
-  const baseUrl = String(settings.siteUrl || "[TODO]")
+  const baseUrl = String(settings.siteUrl || "")
     .trim()
     .replace(/\/+$/, "");
 

@@ -1,48 +1,41 @@
-# ARCTERYX Owner Guide (Daily Routine)
+# ARCTERYX | NEXT-GEN HOST — Owner Guide
 
-Welcome to the ARCTERYX admin panel. Keep this guide handy for day-to-day operations.
+## 1. Unified Login & Staff Accounts
 
-## 1. Processing a Server Request End-to-End
-1. Open **Requests** (`/admin/requests.html`). Look for **New** requests (flagged if >8 hours old).
-2. Click the reference (e.g. `ARC-XXXXXX`), review the customer's plan, software, and contact details.
-3. Use **Copy reply** to pick a template (such as *First reply* or *Payment instructions*), send it to the customer privately, and click **Mark contacted** or **Mark awaiting payment**.
-4. Once the customer pays, record the payment (see Section 2), then click **Mark paid** on the request.
-5. After provisioning the server in Pterodactyl, fill in the **Create server record** box (optional Panel Server ID, server address, and renewal date) and click **Create server record**. This creates/links the customer record and checks RAM capacity.
+- Staff and customers both sign in at **`/login.html`** (`/admin/login.html` and `/account/login.html` redirect there).
+- Credentials determine the destination: staff go to `/admin/index.html`, customers go to `/account/dashboard.html`.
+- Manage staff and custom roles in **Admin -> Staff & Roles** (`staff.html`):
+  - Assign multiple roles per staff member and fine-tune per-permission **Grant** or **Deny** overrides.
+  - Reducing a staff member's access automatically revokes their active sessions.
+  - The last active Owner cannot be demoted, disabled, or deleted.
 
-## 2. Recording a Payment
-1. Open **Payments** (`/admin/payments.html`) or click **Record payment** from the request detail.
-2. **Always confirm the money has actually arrived in your own bank/eSewa/UPI statement** before ticking the verification checkbox.
-3. Enter the exact amount, date received, method, and transaction reference (must be unique across all records, including voided ones).
-4. Never delete payments. If a mistake was made, use **Void** with a clear reason (owner only).
+## 2. Customer Accounts & Password Resets
 
-## 3. Renewals & Overdue Servers
-1. Open **Renewals** (`/admin/renewals.html`) to view servers **Due within 7 days**, **Overdue**, **Suspend due** (>3 days past renewal), and **Delete due** (>=7 days after termination).
-2. **Important:** This panel never contacts Pterodactyl and never suspends or deletes anything automatically—you must perform panel actions yourself and update the server status in **Servers**.
-3. When a renewal payment arrives, click **Record renewal payment** on the server in **Renewals**. This advances `renewsOn` by one month. If the server was suspended, tick **Re-activate this suspended server now** only after confirming you also unsuspended it on Pterodactyl.
+- Customers register on `/login.html` (stored in `data/private/accounts.json`, protected by Turnstile + rate limits).
+- Because outbound email is not enabled at launch, password resets are staff-issued: open **Admin -> Customers**, click **Reset password** to generate a single-use 30-minute reset code, and share it with the customer privately.
 
-## 4. Handling Contact Messages & Abuse Reports
-1. Open **Messages** (`/admin/messages.html`). **Abuse reports** are automatically sorted to the top and marked with a warning badge.
-2. Copy the sender's email using **Copy email**, reply from your email client, and update the status (`in_progress` -> `answered` -> `closed`, or `spam`).
+## 3. Plans, Pricing & Discounts
 
-## 5. Backups & Restore
-- **Quick JSON export:** Open **Backups** (`/admin/backup.html`) and click **Download JSON export** (excludes `staff.json`).
-- **Full VPS backup:** SSH into the server and run `npm run backup` (add `--include-staff` if you also want `staff.json`). Copy the `backups/YYYY-MM-DD-HHMMSS/` folder off-server via `scp` or `rsync`.
-- **Restore:** Run `npm run restore -- backups/<folder>` and type `RESTORE` when prompted. SHA-256 hashes are verified before any file is overwritten.
+- Edit plans and add-ons in **Admin -> Plans & Add-ons** (`catalog.html`).
+- Saving real prices clears `placeholder: true`.
+- To run a discount, set **Regular price** (higher post-offer price) and **Selling price** (NPR/INR), enable the offer, and optionally set an end date. The discount percentage is computed automatically.
 
-## 6. Owner Account & Staff
-- **Create owner (CLI only):** `npm run admin:create-owner`
-- **Staff members:** Use **Staff** (`/admin/staff.html`) to add `admin`, `billing`, `support`, or `viewer` accounts, disable accounts immediately, or force logout everywhere.
+## 4. Popups & FAQ Manager
 
-## 7. What to Do If the VPS Dies
-1. Provision a fresh Ubuntu 22.04 VPS following `docs/DEPLOY.md`.
-2. Restore your latest off-server backup (`data/` and `data/private/`) using `npm run restore -- <folder>`.
-3. Recreate `/etc/arcteryx.env` with rotated secrets, run `npm run admin:create-owner` if `staff.json` was not backed up, and start `systemctl enable --now arcteryx`.
+- **Site Popups (`popups.html`):** Create Custom, Announcement, or Plan offer popups, reorder display priority with ▲▼, set frequency, and schedule start/end dates & times (evaluated in `Asia/Kathmandu`). Uploaded images are limited to 300 KB (JPG, PNG, WebP).
+- **FAQ Manager (`content.html` -> FAQ):** Organize questions by category, reorder with ▲▼, and toggle Published/Draft (drafts never appear on `/faq.html`).
 
-## 8. Admin Login Troubleshooting
-- **Authentication policy:** 2FA was intentionally removed by the owner; admin login is password-only, protected by a 12+ character password, lockout and rate limiting.
-- **Exact email & password length:** Log in with the exact email shown by `npm run admin:list-staff`. Passwords must be at least 12 characters.
-- **8-failure lockout:** After 8 failed login attempts, the account locks temporarily (`locked: true`). Clear the lock with `npm run admin:unlock -- <email>`.
-- **Useful CLI commands:**
-  - `npm run admin:list-staff` — list staff emails, roles, disabled state, failed logins, and lock status.
-  - `npm run admin:unlock -- <email>` — clear `failedLogins` and `lockedUntil`.
-  - `npm run admin:create-owner -- --force` — replace/recreate the owner account if you forgot the password or want a different email.
+## 5. Requests, Payments & Servers
+
+- **Requests (`requests.html`):** Customers submit requests via POST (plan modal or `/request.html`). Use **Clean up** to purge old rejected/cancelled requests not linked to customer/payment/server records.
+- **Payments (`payments.html`):** Append-only ledger (`data/private/payments.jsonl`). Record payments in 3 steps or click **Mark as paid** from a request. Voiding requires a reason (Owner/Billing only).
+
+## 6. Status & Real Uptime Monitoring
+
+- **Admin -> Content -> Status:** Updating components or incidents automatically sets the `updated` timestamp.
+- A built-in once-a-minute self-check writes to `data/private/uptime.jsonl` (90-day retention). `/status.html` shows `"Collecting data"` until 7 days of data exist, then displays real calculated uptime percentages.
+
+## 7. Backups
+
+- Run `npm run backup` (or use **Admin -> Backups**) regularly to archive `data/` and `data/private/`.
+- Test restores periodically with `npm run restore`.

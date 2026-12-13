@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Service Status — ARCTERYX | NEXT-GEN HOST</title>
-  <meta name="description" content="Current operational status, active incidents, and planned maintenance for ARCTERYX | NEXT-GEN HOST services.">
+  <meta name="description" content="Current operational status, recorded uptime, active incidents, and scheduled maintenance for ARCTERYX | NEXT-GEN HOST.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages/status.css">
@@ -15,55 +15,48 @@
   <main>
     <section class="page-intro" data-reveal>
       <div class="site-container">
-        <p class="eyebrow">Operations</p>
-        <h1>Service Status</h1>
-        <p class="lead">This page is updated manually by our team until automated monitoring is added.</p>
-        <p class="muted-note">Last updated: <span class="mono" id="statusLastUpdated">[TODO: set by owner]</span></p>
+        <p class="eyebrow">Service Status</p>
+        <h1>System Status</h1>
+        <p class="lead">Operational state for our website, customer panel, game servers, and billing.</p>
+        <p class="muted-note">Last updated: <span class="mono" id="statusLastUpdated">&mdash;</span></p>
       </div>
     </section>
 
     <section class="section" data-reveal>
       <div class="site-container status-stack">
-        <div class="overall-banner overall-banner--operational" id="overallStatusBanner" role="status">
-          <strong id="overallStatusTitle">Status: All listed components operational</strong>
-          <span class="badge badge-success" id="overallStatusBadge">Operational</span>
+        <div class="card status-overall-banner" id="statusOverallBanner" role="status">
+          <strong id="statusOverallTitle">Checking service status...</strong>
+          <a href="#" id="statusDiscordBtn" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer" hidden>Get updates on Discord</a>
         </div>
 
-        <section aria-labelledby="componentsHeading">
-          <h2 id="componentsHeading">Components</h2>
-          <div class="card components-list" id="componentsList"></div>
-          <div class="empty-state" id="componentsEmpty" hidden>
-            <p class="empty-state-title">No components listed</p>
-            <p class="empty-state-message">Component status entries are not available.</p>
-          </div>
-        </section>
+        <article class="card">
+          <h2>Components</h2>
+          <div class="status-components-list" id="statusComponents"></div>
+        </article>
 
-        <section aria-labelledby="activeIncidentsHeading">
-          <h2 id="activeIncidentsHeading">Active incidents</h2>
-          <div class="incidents-stack" id="activeIncidentsList"></div>
-          <div class="empty-state" id="activeIncidentsEmpty" hidden>
-            <p class="empty-state-title">No active incidents</p>
-            <p class="empty-state-message">There are no active incidents reported right now.</p>
+        <article class="card">
+          <div class="status-uptime-head">
+            <h2>90-day uptime</h2>
+            <span class="badge" id="uptimeOverallBadge">Collecting data</span>
           </div>
-        </section>
+          <p class="muted-note" id="uptimeSummaryNote">Uptime percentages appear once at least 7 days of self-check data are recorded.</p>
+          <div class="uptime-bars" id="uptimeBarsGrid" hidden></div>
+        </article>
 
-        <section aria-labelledby="maintenanceHeading">
-          <h2 id="maintenanceHeading">Upcoming maintenance</h2>
-          <div class="incidents-stack" id="maintenanceList"></div>
-          <div class="empty-state" id="maintenanceEmpty" hidden>
-            <p class="empty-state-title">No scheduled maintenance</p>
-            <p class="empty-state-message">No upcoming maintenance windows are currently scheduled.</p>
-          </div>
-        </section>
+        <article class="card">
+          <h2>Active incidents</h2>
+          <div id="activeIncidentsList"></div>
+        </article>
 
-        <section aria-labelledby="pastIncidentsHeading">
-          <h2 id="pastIncidentsHeading">Past incidents</h2>
-          <div class="incidents-stack" id="pastIncidentsList"></div>
-          <div class="empty-state" id="pastIncidentsEmpty" hidden>
-            <p class="empty-state-title">No past incidents recorded</p>
-            <p class="empty-state-message">Resolved incidents will be listed here.</p>
-          </div>
-        </section>
+        <article class="card">
+          <h2>Upcoming maintenance</h2>
+          <div id="maintenanceList"></div>
+        </article>
+
+        <article class="card">
+          <h2>Past incidents (last 30 days)</h2>
+          <div id="pastIncidentsList"></div>
+        </article>
       </div>
     </section>
   </main>

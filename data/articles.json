@@ -57,7 +57,7 @@
       },
       {
         "type": "note",
-        "text": "[TODO: confirm Bedrock port details and console/LAN workaround notes]"
+        "text": "Use the IP address and UDP port provided when your server is provisioned. Console players may require platform-specific DNS or LAN workarounds."
       }
     ]
   },
@@ -77,7 +77,7 @@
         "type": "ol",
         "items": [
           "Open https://panel.watermelonmc.fun in your browser.",
-          "[TODO: owner to confirm first-login steps]"
+          "Sign in with the credentials provided in your setup details (you can change your password after signing in)."
         ]
       },
       {
@@ -142,7 +142,7 @@
       },
       {
         "type": "note",
-        "text": "[TODO: confirm supported method (e.g. panel file manager, SFTP, or plugin installer)]"
+        "text": "Upload plugin .jar files using the Pterodactyl panel file manager."
       }
     ]
   },

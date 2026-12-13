@@ -239,6 +239,10 @@ export async function getStatus() {
   return requestJson("/api/public/status");
 }
 
+export async function getUptime() {
+  return requestJson("/api/public/uptime");
+}
+
 export async function createSupportRequest(payload) {
   return requestJson("/api/contact", {
     method: "POST",

@@ -2,8 +2,9 @@
   "brandName": "ARCTERYX | NEXT-GEN HOST",
   "tagline": "Minecraft server hosting for Nepal, India and beyond.",
   "companyLegalName": "ARCTERYX",
-  "registrationStatus": "Registered",
+  "registrationStatus": "In progress",
   "legalReviewed": true,
+  "legalLastUpdated": "Pending owner review",
   "turnstileSiteKey": "",
   "siteUrl": "https://amd.watermelonmc.fun",
   "indexing": true,
@@ -22,6 +23,12 @@
   "footerCtaText": "Ready to launch your Minecraft server?",
   "footerCtaLabel": "View plans",
   "footerCtaLink": "plans.html",
-  "footerCopyright": "ARCTERYX | NEXT-GEN HOST. Business registration pending.",
-  "footerNote": "Jhapa, Nepal"
+  "footerCopyright": "ARCTERYX | NEXT-GEN HOST. Business registration in progress.",
+  "footerNote": "Jhapa, Nepal",
+  "rateLimits": {
+    "globalPerMinute": 300,
+    "publicApiPerMinute": 120,
+    "adminApiPerMinute": 600,
+    "postPerMinute": 30
+  }
 }

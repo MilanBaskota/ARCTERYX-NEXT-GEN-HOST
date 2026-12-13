@@ -27,6 +27,7 @@ const { createAdminAuditRouter } = require("./lib/adminAuditRoute");
 const { PUBLIC_SETTINGS_KEYS } = require("./lib/publicSettings");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 const {
+  getClientIp,
   createJsonRateLimiter,
   rejectUnexpectedMethods,
   requireJsonContentType,
@@ -35,6 +36,7 @@ const {
 const { isAllowedOrigin } = require("./lib/requestsRoute");
 const { withFileLock } = require("./lib/stateStore");
 const { writeStaffAtomic } = require("./lib/staff");
+const { aggregateUptime, startUptimeSelfCheck } = require("./lib/uptime");
 const {
   PUBLIC_COLLECTION_SERIALIZERS,
   serializeActivePopups,
@@ -135,12 +137,102 @@ app.use((req, res, next) => {
   next();
 });
 
+function isPublicStaticAssetPath(reqPath) {
+  if (!reqPath || reqPath === "/" || reqPath.endsWith(".html")) return false;
+  if (
+    reqPath.startsWith("/css/") ||
+    reqPath.startsWith("/js/") ||
+    reqPath.startsWith("/img/") ||
+    reqPath.startsWith("/uploads/") ||
+    reqPath.startsWith("/fonts/") ||
+    reqPath === "/favicon.ico" ||
+    reqPath === "/sitemap.xml" ||
+    reqPath === "/robots.txt"
+  ) {
+    return true;
+  }
+  return /\.(css|js|png|jpe?g|webp|gif|svg|ico|woff2?|ttf|eot|map|xml|txt)$/i.test(reqPath);
+}
+
+function isStaticAssetPath(reqPath) {
+  if (isPublicStaticAssetPath(reqPath)) return true;
+  if ((reqPath.startsWith("/admin/") || reqPath.startsWith("/account/")) && /\.(css|js)$/i.test(reqPath)) {
+    return true;
+  }
+  return false;
+}
+
+function getRateLimitSetting(key, fallback) {
+  try {
+    const settings = readDataJson("settings");
+    const val = Number(settings && settings.rateLimits && settings.rateLimits[key]);
+    if (Number.isFinite(val) && val >= 1) return Math.floor(val);
+  } catch {
+    // Fallback to safe default
+  }
+  return fallback;
+}
+
+// Serve static assets BEFORE rate limiters so CSS/JS/img/uploads/fonts/favicon/sitemap/robots never consume API quota
+const adminStaticAssets = express.static(ADMIN_DIR, { index: false });
+app.use("/admin", (req, res, next) => {
+  if (!/\.(css|js)$/i.test(req.path || "")) return next();
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  return adminStaticAssets(req, res, next);
+});
+
+const accountStaticAssets = express.static(ACCOUNT_DIR, { index: false });
+app.use("/account", (req, res, next) => {
+  if (!isAccountsEnabled() || !/\.(css|js)$/i.test(req.path || "")) return next();
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Robots-Tag", "noindex");
+  return accountStaticAssets(req, res, next);
+});
+
+app.use(
+  (req, res, next) => {
+    if ((req.method !== "GET" && req.method !== "HEAD") || !isPublicStaticAssetPath(req.path)) {
+      return next();
+    }
+    return express.static(PUBLIC_DIR, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (/\.(css|js|png|jpe?g|webp|svg|woff2?|ico)$/i.test(filePath)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        } else if (/\.(xml|txt)$/i.test(filePath)) {
+          res.setHeader("Cache-Control", "public, max-age=300");
+        }
+      },
+    })(req, res, next);
+  }
+);
+
 const globalIpLimiter = createJsonRateLimiter({
-  windowMs: 15 * 60 * 1000,
-  max: 300,
+  windowMs: 60 * 1000,
+  max: () => getRateLimitSetting("globalPerMinute", 300),
   message: "Too many requests from this IP. Please try again later.",
+  skip: (req) => !IS_PROD || isStaticAssetPath(req.path) || req.path.startsWith("/api/admin"),
 });
 app.use(globalIpLimiter);
+
+const otherPostLimiter = createJsonRateLimiter({
+  windowMs: 60 * 1000,
+  max: () => getRateLimitSetting("postPerMinute", 30),
+  message: "Too many write requests from this IP. Please try again later.",
+  skip: (req) =>
+    req.method === "GET" ||
+    req.method === "HEAD" ||
+    req.method === "OPTIONS" ||
+    req.path.startsWith("/api/admin") ||
+    req.path === "/api/auth/login" ||
+    req.path === "/api/auth/register" ||
+    req.path === "/api/auth/reset-with-code" ||
+    req.path === "/api/contact" ||
+    req.path === "/api/requests" ||
+    req.path === "/api/public/articles/helpful",
+});
+app.use(otherPostLimiter);
 
 // Mount /api/requests and /api/contact before global express.json() so their 20kb limits apply
 const requestsRouter = createRequestsRouter({ readSeedJson, isProd: IS_PROD });
@@ -172,11 +264,32 @@ app.use("/api/contact", (req, res, next) => {
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 
-// Admin API headers + auth routes (protected endpoints require valid full session)
-app.use("/api/admin", (req, res, next) => {
+// Admin API headers + tiered staff limiter (auth/login keeps its own strict 10/15m limiter)
+const adminApiLimiter = createJsonRateLimiter({
+  windowMs: 60 * 1000,
+  max: (req) =>
+    req._adminStaffId
+      ? getRateLimitSetting("adminApiPerMinute", 600)
+      : getRateLimitSetting("publicApiPerMinute", 120),
+  keyGenerator: (req) => (req._adminStaffId ? `staff:${req._adminStaffId}` : getClientIp(req)),
+  message: "Too many admin API requests. Please wait a moment.",
+  skip: (req) => req.path.startsWith("/auth/login"),
+});
+
+app.use("/api/admin", async (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Robots-Tag", "noindex");
-  next();
+  if (!req.path.startsWith("/auth/login")) {
+    try {
+      const session = await verifyAdminSession(req);
+      if (session && session.staffId) {
+        req._adminStaffId = session.staffId;
+      }
+    } catch {
+      // Unauthenticated / invalid cookie falls back to IP key
+    }
+  }
+  return adminApiLimiter(req, res, next);
 });
 app.use("/api/admin/auth", createAdminAuthRouter({ isProd: IS_PROD }));
 app.use("/api/admin/catalog", requireAdminSession(), createAdminCatalogRouter({ isProd: IS_PROD }));
@@ -217,6 +330,15 @@ function isAccountsEnabled() {
   }
 }
 
+const publicApiLimiter = createJsonRateLimiter({
+  windowMs: 60 * 1000,
+  max: () => getRateLimitSetting("publicApiPerMinute", 120),
+  message: "Too many public API requests. Please try again later.",
+  skip: (req) => !IS_PROD || req.method !== "GET" || req.path === "/ping",
+});
+
+app.use("/api/public", publicApiLimiter);
+
 const pingIpLimiter = createJsonRateLimiter({
   windowMs: 60 * 1000,
   max: 60,
@@ -232,6 +354,10 @@ const helpfulIpLimiter = createJsonRateLimiter({
 app.get("/api/public/ping", pingIpLimiter, (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   return res.status(204).end();
+});
+
+app.get("/api/public/uptime", (req, res) => {
+  return res.json(aggregateUptime());
 });
 
 app.post("/api/public/articles/helpful", helpfulIpLimiter, requireJsonContentType, async (req, res, next) => {
@@ -442,6 +568,7 @@ warnPlaceholderPricesInProduction();
 app.locals.pickPublicSettings = pickPublicSettings;
 
 if (require.main === module) {
+  startUptimeSelfCheck();
   const srv = app.listen(PORT, () => {
     console.log(`ARCTERYX dev server listening on http://localhost:${PORT}`);
   });

@@ -1,67 +1,38 @@
-# Deploying ARCTERYX on Ubuntu 22.04
+# ARCTERYX | NEXT-GEN HOST — Deployment Guide
 
-This guide walks through deploying ARCTERYX on a fresh Ubuntu 22.04 VPS.
-ARCTERYX uses in-process file locks and JSON stores, so it **must run as exactly ONE Node.js process** (never use PM2 cluster mode or multiple workers).
+## 1. Server Setup
 
-## 1. Install Node.js 22 and Nginx
-```bash
-sudo apt update && sudo apt upgrade -y
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs nginx ufw
-```
+1. Install Node.js 18+, nginx, certbot, and fail2ban on your Ubuntu/Debian VPS.
+2. Clone the repository to `/opt/arcteryx` and run `npm ci --omit=dev`.
+3. Create `/etc/arcteryx.env` from `deploy/arcteryx.env.example` with `chmod 600` and unique production secrets (`ADMIN_JWT_SECRET`, `JWT_SECRET`, `REQUEST_SALT`, `TURNSTILE_SECRET_KEY`, `SITE_ORIGIN`, `SITE_URL`, `TRUST_PROXY`).
+4. Run `npm run admin:create-owner` to create the initial owner account.
+5. Run `npm run sitemap` and `npm run check:launch` (must report 0 issues in production).
 
-## 2. Create a Dedicated Non-Root User
-```bash
-sudo useradd --system --create-home --shell /usr/sbin/nologin arcteryx
-sudo mkdir -p /opt/arcteryx
-sudo chown -R arcteryx:arcteryx /opt/arcteryx
-```
+## 2. Systemd Service
 
-## 3. Copy the Application & Install Dependencies
-Copy the repository to `/opt/arcteryx` (excluding `.env`, `node_modules/`, and local `data/private/`), then install production dependencies as `arcteryx`:
-```bash
-cd /opt/arcteryx
-sudo -u arcteryx npm ci --omit=dev
-```
+- Install `deploy/arcteryx.service` to `/etc/systemd/system/arcteryx.service`.
+- Enable and start:
+  ```bash
+  sudo systemctl daemon-reload
+  sudo systemctl enable --now arcteryx
+  ```
+- Keep `ExecStart` running a **single** Node process (`server.js`), which also runs the once-a-minute uptime self-check (`lib/uptime.js`).
 
-## 4. Create `/etc/arcteryx.env` (Mode 600)
-Copy `deploy/arcteryx.env.example` to `/etc/arcteryx.env`, fill in strong random secrets (at least 32 characters for `REQUEST_SALT` and `ADMIN_JWT_SECRET`), and lock down permissions:
-```bash
-sudo cp /opt/arcteryx/deploy/arcteryx.env.example /etc/arcteryx.env
-sudo chmod 600 /etc/arcteryx.env
-sudo chown root:arcteryx /etc/arcteryx.env
-```
-Key variables:
-- `NODE_ENV=production`
-- `PORT=3000`
-- `SITE_ORIGIN=https://your-domain.example`
-- `TRUST_PROXY=1` (see Section 6 below)
+## 3. Nginx & Upload Hardening
 
-## 5. Create the Owner Account
-```bash
-cd /opt/arcteryx
-sudo -u arcteryx npm run admin:create-owner
-```
+- Copy `deploy/nginx-arcteryx.conf` to `/etc/nginx/sites-available/arcteryx` and symlink into `sites-enabled`.
+- The nginx config includes:
+  - `limit_conn` and `limit_req` zones for `/api/admin/auth/`, `/api/auth/`, `/api/contact`, `/api/requests`
+  - Slowloris timeouts (`client_body_timeout`, `client_header_timeout`, `send_timeout`)
+  - Non-executable static handling for `/uploads/popups/`
+  - Real-IP restoration headers (`CF-Connecting-IP`)
+- Reload nginx: `sudo nginx -t && sudo systemctl reload nginx`.
 
-## 6. Proxy & `TRUST_PROXY` Setup
-- **Behind Nginx alone:** set `TRUST_PROXY=1` in `/etc/arcteryx.env`. Nginx sets `X-Forwarded-For` and `X-Forwarded-Proto`.
-- **Behind Cloudflare + Nginx:** keep `TRUST_PROXY=1`, and configure Nginx's `ngx_http_realip_module` using Cloudflare's published IP ranges (fetch from Cloudflare's official IP list; do not hard-code stale ranges) with `real_ip_header CF-Connecting-IP;` so rate limiting sees the real visitor IP.
+## 4. Fail2ban
 
-Install `deploy/nginx-arcteryx.conf` into `/etc/nginx/sites-available/arcteryx`, replace `example.com` and TLS certificate paths, symlink to `/etc/nginx/sites-enabled/`, and reload:
-```bash
-sudo nginx -t && sudo systemctl reload nginx
-```
+- Install `deploy/fail2ban-arcteryx.conf` (filter + jail) so repeated 401/429 responses on login endpoints are banned at the firewall level.
 
-## 7. Enable Systemd Service & Firewall
-```bash
-sudo cp /opt/arcteryx/deploy/arcteryx.service /etc/systemd/system/arcteryx.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now arcteryx
-sudo ufw allow OpenSSH
-sudo ufw allow 'Nginx Full'
-sudo ufw enable
-```
+## 5. Cloudflare & Backups
 
-## 8. Backups & Log Rotation
-- Schedule `npm run backup` and off-server `rsync`/`scp` using `deploy/arcteryx.cron`.
-- Install `deploy/arcteryx.logrotate` to `/etc/logrotate.d/arcteryx`.
+- Complete every step in [docs/DDOS_AND_CLOUDFLARE_CHECKLIST.md](DDOS_AND_CLOUDFLARE_CHECKLIST.md).
+- Schedule daily backups via cron calling `node /opt/arcteryx/scripts/backup.js`.
