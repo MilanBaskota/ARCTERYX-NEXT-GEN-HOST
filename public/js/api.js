@@ -262,6 +262,21 @@ export async function getLocations() {
   return Array.isArray(data) ? data : [];
 }
 
+export async function pingEdge() {
+  const start = performance.now();
+  const res = await fetch(`${API_BASE}/api/public/ping`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Ping failed (${res.status})`);
+  return performance.now() - start;
+}
+
+export async function submitArticleHelpful(slug, helpful) {
+  return requestJson("/api/public/articles/helpful", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug, helpful: Boolean(helpful) }),
+  });
+}
+
 // --- Auth API ---
 
 export async function register(payload) {

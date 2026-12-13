@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Site Popups — ARCTERYX Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="adminSidebar"></aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <div class="main-col">
+      <header class="topbar" id="adminTopbar"></header>
+
+      <main class="content">
+        <div class="dashboard-toolbar">
+          <div>
+            <h1 class="page-title">Site Popups</h1>
+            <p class="page-lead" id="popupsSummaryText">0 popups &middot; 0 active now</p>
+            <p class="muted-text">Order here is the order popups are shown when more than one is active &mdash; use the arrows to reorder.</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" id="addPopupBtn">+ Add popup</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="status-tabs" id="popupFilterTabs" role="tablist" aria-label="Filter popups"></div>
+          <input type="search" class="search-input" id="popupSearchInput" placeholder="Search popup name or title" aria-label="Search popups">
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Popup</th>
+                <th>Source</th>
+                <th>Schedule</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="popupsTableBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Popup Modal -->
+  <div class="admin-modal-backdrop" id="popupModalBackdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="popupModalTitle">
+      <div class="admin-modal-head">
+        <h2 id="popupModalTitle">Add popup</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="popupModalCloseBtn">Close</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="alert alert-danger" id="popupModalError" role="alert" hidden></div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="popupInternalName">Internal name</label>
+            <input type="text" id="popupInternalName" maxlength="80" required>
+          </div>
+          <div class="form-field">
+            <label for="popupEnabledCheck">Visibility</label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="popupEnabledCheck" checked>
+              <span>Enabled</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Source</label>
+          <div class="source-cards-row" id="popupSourceCards">
+            <button type="button" class="source-card is-active" data-source="custom">Custom</button>
+            <button type="button" class="source-card" data-source="announcement">Announcement</button>
+            <button type="button" class="source-card" data-source="plan">Plan offer</button>
+          </div>
+        </div>
+
+        <div class="form-field" id="popupAnnRow" hidden>
+          <label for="popupAnnSelect">Select announcement</label>
+          <select id="popupAnnSelect" class="filter-select"></select>
+        </div>
+
+        <div class="form-field" id="popupPlanRow" hidden>
+          <label for="popupPlanSelect">Select plan</label>
+          <select id="popupPlanSelect" class="filter-select"></select>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="popupTagInput">Tag / badge (optional)</label>
+            <input type="text" id="popupTagInput" maxlength="40">
+          </div>
+          <div class="form-field">
+            <label for="popupFreqSelect">Frequency</label>
+            <select id="popupFreqSelect" class="filter-select">
+              <option value="oncePerDay">Once per day</option>
+              <option value="oncePerSession">Once per session</option>
+              <option value="everyLoad">Every page load</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="popupTitleInput">Title</label>
+          <input type="text" id="popupTitleInput" maxlength="120">
+        </div>
+
+        <div class="form-field">
+          <label for="popupMessageInput">Message</label>
+          <textarea id="popupMessageInput" rows="3" maxlength="2000"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="popupImageFile">Image (optional, JPG/PNG/WebP max 300 KB)</label>
+          <div class="action-row">
+            <input type="file" id="popupImageFile" accept="image/jpeg,image/png,image/webp">
+            <button type="button" class="btn btn-secondary btn-sm" id="popupUploadBtn">Upload</button>
+            <button type="button" class="btn btn-danger btn-sm" id="popupRemoveImageBtn" hidden>Remove image</button>
+          </div>
+          <input type="text" id="popupImageUrl" maxlength="300" placeholder="Or paste https:// image URL">
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="popupCtaLabel">Button label (optional)</label>
+            <input type="text" id="popupCtaLabel" maxlength="40">
+          </div>
+          <div class="form-field">
+            <label for="popupCtaLink">Button link (https://, / or #)</label>
+            <input type="text" id="popupCtaLink" maxlength="300">
+          </div>
+        </div>
+
+        <details class="schedule-details">
+          <summary>Scheduling (Asia/Kathmandu)</summary>
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="popupStartDate">Start date</label>
+              <input type="date" id="popupStartDate">
+            </div>
+            <div class="form-field">
+              <label for="popupEndDate">End date</label>
+              <input type="date" id="popupEndDate">
+            </div>
+            <div class="form-field">
+              <label for="popupStartTime">Start time</label>
+              <input type="time" id="popupStartTime">
+            </div>
+            <div class="form-field">
+              <label for="popupEndTime">End time</label>
+              <input type="time" id="popupEndTime">
+            </div>
+          </div>
+          <div class="form-field">
+            <label>Weekdays (leave unchecked for all days)</label>
+            <div class="role-chip-row" id="popupWeekdaysRow">
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="0"><span>Sun</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="1"><span>Mon</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="2"><span>Tue</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="3"><span>Wed</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="4"><span>Thu</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="5"><span>Fri</span></label>
+              <label class="role-chip role-chip--selectable"><input type="checkbox" value="6"><span>Sat</span></label>
+            </div>
+          </div>
+        </details>
+
+        <div class="effective-preview">
+          <p class="effective-preview-title">Live preview</p>
+          <div class="popup-preview-card" id="popupLivePreview"></div>
+        </div>
+      </div>
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="popupModalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="popupModalSaveBtn">Save popup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script type="module" src="/admin/js/popups.js"></script>
+</body>
+</html>

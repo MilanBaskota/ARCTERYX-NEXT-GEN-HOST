@@ -1,60 +1,92 @@
-/**
- * Locations Page Script (locations.html)
- * Loads our single location entry from getLocations() and shows node region from settings.
- */
-
-import { getLocations, getSettings } from "../api.js";
+import { getLocations, pingEdge } from "../api.js";
 import { escapeHtml } from "../ui/escape.js";
-import { getIconSvg } from "../ui/icons.js";
-import { isPlaceholder, missingDataTagHtml } from "../ui/placeholder.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
-// Render location cards from data/locations.json
-function renderLocations(locations, settings) {
-  const container = document.getElementById("locationsList");
-  const empty = document.getElementById("locationsEmpty");
-  if (!container || !empty) return;
+function rateLatency(avgMs) {
+  if (avgMs <= 50) return { label: "Excellent", cls: "badge-brand" };
+  if (avgMs <= 100) return { label: "Good", cls: "badge-brand" };
+  if (avgMs <= 180) return { label: "Moderate", cls: "" };
+  return { label: "High", cls: "" };
+}
 
-  if (!Array.isArray(locations) || locations.length === 0) {
-    container.innerHTML = "";
-    empty.hidden = false;
-    return;
-  }
+function renderLocations(items) {
+  const listEl = document.getElementById("locationsList");
+  const emptyEl = document.getElementById("locationsEmpty");
+  if (!listEl || !emptyEl) return;
 
-  empty.hidden = true;
-  const regionName = settings && settings.nodeLocation ? settings.nodeLocation : "India";
-
-  container.innerHTML = locations
+  const arr = Array.isArray(items) ? items : [];
+  emptyEl.hidden = arr.length > 0;
+  listEl.innerHTML = arr
     .map(
       (loc) => `
-        <article class="card location-card">
-          <div class="location-card-head">
-            <div>
-              <p class="eyebrow">${escapeHtml(regionName)}</p>
-              <h2>${isPlaceholder(loc.cityCountry) ? `Not available yet${missingDataTagHtml("locations.cityCountry")}` : escapeHtml(loc.cityCountry)}</h2>
-            </div>
-            <span class="location-icon">${getIconSvg("globe")}</span>
-          </div>
-          <p>${escapeHtml(loc.note || "")}</p>
-          <p class="muted-note mono">ID: ${escapeHtml(loc.id)}</p>
-        </article>
-      `
+      <article class="card location-card">
+        <div class="location-card-head">
+          <h2>${escapeHtml(loc.cityCountry || "Node")}</h2>
+          <span class="badge badge-brand">Active</span>
+        </div>
+        <p>${escapeHtml(loc.note || "")}</p>
+        <p class="muted-note">Hosts: Minecraft Java &amp; Bedrock servers</p>
+      </article>
+    `
     )
     .join("");
 }
 
-async function initLocationsPage() {
-  initScrollReveals();
+async function runPingTest() {
+  const btn = document.getElementById("pingTestBtn");
+  const box = document.getElementById("pingResultsBox");
+  const badge = document.getElementById("pingRatingBadge");
+  const note = document.getElementById("pingStatusNote");
+  const bestEl = document.getElementById("pingBest");
+  const avgEl = document.getElementById("pingAvg");
+  const jitterEl = document.getElementById("pingJitter");
 
-  const [locationsRes, settingsRes] = await Promise.allSettled([
-    getLocations(),
-    getSettings(),
-  ]);
+  btn.disabled = true;
+  btn.textContent = "Testing (0/10)...";
+  badge.hidden = true;
 
-  const locations = locationsRes.status === "fulfilled" ? locationsRes.value : [];
-  const settings = settingsRes.status === "fulfilled" ? settingsRes.value : null;
+  const samples = [];
+  try {
+    for (let i = 0; i < 10; i += 1) {
+      btn.textContent = `Testing (${i + 1}/10)...`;
+      const ms = await pingEdge();
+      if (i > 0) samples.push(ms); // discard first sample (connection setup)
+    }
 
-  renderLocations(locations, settings);
+    const best = Math.min(...samples);
+    const avg = samples.reduce((a, b) => a + b, 0) / samples.length;
+    let diffSum = 0;
+    for (let i = 1; i < samples.length; i += 1) {
+      diffSum += Math.abs(samples[i] - samples[i - 1]);
+    }
+    const jitter = samples.length > 1 ? diffSum / (samples.length - 1) : 0;
+
+    bestEl.textContent = `${best.toFixed(1)} ms`;
+    avgEl.textContent = `${avg.toFixed(1)} ms`;
+    jitterEl.textContent = `${jitter.toFixed(1)} ms`;
+    box.hidden = false;
+
+    const rating = rateLatency(avg);
+    badge.textContent = rating.label;
+    badge.className = `badge ${rating.cls}`.trim();
+    badge.hidden = false;
+    note.textContent = "Measured latency to the ARCTERYX network edge; in-game ping depends on your ISP.";
+  } catch {
+    note.textContent = "Could not complete ping test right now. Please try again in a moment.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Test your ping";
+  }
 }
 
-initLocationsPage();
+async function init() {
+  initScrollReveals();
+  try {
+    renderLocations(await getLocations());
+  } catch {
+    renderLocations([]);
+  }
+  document.getElementById("pingTestBtn")?.addEventListener("click", runPingTest);
+}
+
+init();

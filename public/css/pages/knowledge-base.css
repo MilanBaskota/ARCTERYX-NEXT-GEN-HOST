@@ -88,3 +88,49 @@
   color: var(--color-brand);
   text-decoration: underline;
 }
+
+.kb-hero-search {
+  margin-top: var(--space-4);
+  max-width: 520px;
+}
+
+.kb-cat-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+}
+
+.kb-cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kb-cat-card.is-active {
+  border-color: var(--color-brand);
+}
+
+.kb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.kb-row-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.kb-stuck-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}

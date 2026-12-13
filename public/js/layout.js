@@ -9,6 +9,7 @@
 import { getFeatures, getMe, getSettings, logout } from "./api.js";
 import { getCurrency, setCurrency, updateBoundPrices } from "./currency.js";
 import { isPlaceholder } from "./ui/placeholder.js";
+import { initPopupOverlay } from "./ui/popup.js";
 
 const EA_BANNER_KEY = "arcteryx_ea_banner_dismissed";
 
@@ -154,7 +155,6 @@ function renderHeader(targetEl) {
         <ul class="nav-list">${desktopLinks}</ul>
       </nav>
       <div class="header-actions">
-        ${buildCurrencyToggleMarkup(activeCurrency)}
         <span class="header-auth-slot" id="headerAuthSlot" hidden></span>
         <button type="button" class="ham-btn" id="hamBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
           <span></span>
@@ -166,7 +166,6 @@ function renderHeader(targetEl) {
     <div class="mobile-menu" id="mobileMenu">
       ${mobileLinks}
       <div class="mobile-menu-footer">
-        ${buildCurrencyToggleMarkup(activeCurrency)}
         <span class="mobile-auth-slot" id="mobileAuthSlot" hidden></span>
       </div>
     </div>
@@ -496,6 +495,7 @@ export async function initLayout() {
     user = meRes[0].status === "fulfilled" ? meRes[0].value?.user || null : null;
   }
   renderAuthControls(user, accountsEnabled, settings);
+  initPopupOverlay().catch(() => {});
 }
 
 function onDomReady(fn) {

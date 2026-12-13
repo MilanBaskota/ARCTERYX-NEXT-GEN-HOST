@@ -5,6 +5,7 @@
  */
 
 import { getAnnouncements, getFaq, getFeatures, getPlans, getSettings } from "../api.js";
+import { getCurrency, setCurrency } from "../currency.js";
 import { escapeHtml } from "../ui/escape.js";
 import { isPlaceholder } from "../ui/placeholder.js";
 import { getIconSvg } from "../ui/icons.js";
@@ -15,8 +16,8 @@ const FEATURE_ITEMS = [
   { icon: "panel", title: "Pterodactyl panel", body: "Manage console logs, files, startup flags, and restarts from one web control panel." },
   { icon: "editions", title: "Java and Bedrock", body: "Choose Java or Bedrock software during setup to match how your players connect." },
   { icon: "plugins", title: "Plugin and mod support per plan", body: "Run Paper or Purpur plugins, or Fabric and Forge mods, based on your chosen software." },
-  { icon: "storage", title: "NVMe storage", body: "Every draft plan includes dedicated NVMe disk allocation from 10 GB to 50 GB." },
-  { icon: "backups", title: "Backups per plan", body: "Each plan comes with a set number of backup slots (2 to 7 slots on draft plans)." },
+  { icon: "storage", title: "NVMe storage", body: "Every plan includes fast NVMe disk allocation from 10 GB to 50 GB." },
+  { icon: "backups", title: "Backups per plan", body: "Each plan comes with dedicated backup slots (2 to 7 slots) to protect your world." },
   { icon: "support", title: "Support within 8h", body: "We reply within 8 hours at any time, and much faster during our business hours." },
 ];
 
@@ -163,6 +164,26 @@ async function initHomePage() {
   initScrollReveals();
   initHeroTerminal();
   renderFeatureHighlights();
+
+  const syncHomeCurrencyBtns = () => {
+    const active = getCurrency();
+    document.querySelectorAll("#plansPreviewSection [data-currency-btn]").forEach((btn) => {
+      const isAct = btn.getAttribute("data-currency-btn") === active;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-pressed", String(isAct));
+    });
+  };
+  document.querySelectorAll("#plansPreviewSection [data-currency-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setCurrency(btn.getAttribute("data-currency-btn"));
+      syncHomeCurrencyBtns();
+    });
+  });
+  window.addEventListener("currencychange", () => {
+    syncHomeCurrencyBtns();
+    renderPlansPreview();
+  });
+  syncHomeCurrencyBtns();
 
   const [plansRes, annRes, faqRes, featuresRes, settingsRes] = await Promise.allSettled([
     getPlans(), getAnnouncements(), getFaq(), getFeatures(), getSettings(),

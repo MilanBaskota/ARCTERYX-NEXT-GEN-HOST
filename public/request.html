@@ -161,7 +161,13 @@
 
           <aside class="request-sidebar">
             <article class="card summary-card" aria-live="polite">
-              <h2>Request summary</h2>
+              <div class="panel-head-row">
+                <h2>Request summary</h2>
+                <div class="currency-toggle" role="group" aria-label="Currency selector">
+                  <button type="button" class="currency-btn is-active" data-currency-btn="NPR" aria-pressed="true">NPR</button>
+                  <button type="button" class="currency-btn" data-currency-btn="INR" aria-pressed="false">INR</button>
+                </div>
+              </div>
               <dl class="summary-meta" id="reqSummaryMeta">
                 <div>
                   <dt>Selected plan</dt>

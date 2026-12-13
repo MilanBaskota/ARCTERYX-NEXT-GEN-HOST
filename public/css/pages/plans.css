@@ -108,3 +108,130 @@
   margin: 0;
   color: var(--color-text-secondary);
 }
+
+/* ---------- Stage 5: Hover-Expand Plan Cards, Discounts & Plan Modal ---------- */
+
+.plan-card {
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.plan-card:hover,
+.plan-card:focus-within,
+.plan-card.is-expanded {
+  transform: translateY(-4px);
+  border-color: var(--color-brand);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+.plan-card-extra {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease, opacity 0.2s ease;
+}
+
+.plan-card:hover .plan-card-extra,
+.plan-card:focus-within .plan-card-extra,
+.plan-card.is-expanded .plan-card-extra {
+  max-height: 360px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card,
+  .plan-card-extra {
+    transition: none;
+  }
+  .plan-card:hover,
+  .plan-card:focus-within,
+  .plan-card.is-expanded {
+    transform: none;
+  }
+}
+
+.plan-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-price-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.plan-offer-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-brand);
+}
+
+.plan-save-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft, #dcfce7);
+  color: var(--color-success, #166534);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.plan-offer-countdown {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.plan-price-regular {
+  font-size: 0.92rem;
+  color: var(--color-muted);
+  margin-left: 6px;
+}
+
+.plan-popup-modal {
+  max-width: 680px;
+  width: 95%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.plan-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.plan-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.plan-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.plan-modal-addons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.plan-modal-subhead {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.plan-addon-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}

@@ -12,6 +12,7 @@ const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
+const { createAdminPaymentsRouter } = require("../lib/adminPaymentsRoute");
 const { createAdminDashboardRouter } = require("../lib/adminDashboardRoute");
 const { verifyAdminSession, requireAdminSession } = require("../lib/adminSession");
 const { readAllRequestsSync } = require("../lib/requests");
@@ -258,6 +259,17 @@ async function run() {
     })
   );
   app.use(
+    "/api/admin/payments",
+    requireAdminSession({ staffFile }),
+    createAdminPaymentsRouter({
+      isProd: false,
+      paymentsFile: path.join(tmpDir, "payments.json"),
+      requestsFile,
+      reqStateFile: stateFile,
+      auditFile,
+    })
+  );
+  app.use(
     "/api/admin/dashboard",
     requireAdminSession({ staffFile }),
     createAdminDashboardRouter({
@@ -446,6 +458,27 @@ async function run() {
       assert.strictEqual((await fetch(`${realBaseUrl}/data/private/reply-templates.json`)).status, 404);
       assert.strictEqual((await fetch(`${realBaseUrl}/api/public/reply-templates`)).status, 404);
       results.push("PASS: private state/templates files and public template route return 404");
+    }
+
+    // 6b. Cleanup endpoint previews count and deletes only unlinked rejected/expired requests
+    {
+      const dry = await apiReq(`${baseUrl}/api/admin/requests/cleanup`, {
+        method: "POST",
+        body: { olderThanDays: "all", dryRun: true },
+        origin: baseUrl,
+        cookie: adminCookie,
+      });
+      assert.strictEqual(dry.status, 200);
+      assert.strictEqual(typeof dry.json.count, "number");
+      const exec = await apiReq(`${baseUrl}/api/admin/requests/cleanup`, {
+        method: "POST",
+        body: { olderThanDays: "all", dryRun: false },
+        origin: baseUrl,
+        cookie: adminCookie,
+      });
+      assert.strictEqual(exec.status, 200);
+      assert.strictEqual(exec.json.deletedCount, dry.json.count);
+      results.push("PASS: POST /api/admin/requests/cleanup previews and deletes unlinked rejected/expired requests");
     }
 
     // 7. Browser test: XSS name renders as plain text, keyboard-only detail open/close, zero console errors, zero overflow at 375px

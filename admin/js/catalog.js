@@ -136,6 +136,12 @@ function openEditor(id) {
 
   if (isPlan) {
     document.getElementById("editFeatured").checked = Boolean(item.featured);
+    document.getElementById("editRegPriceNpr").value = typeof item.regularPrices?.NPR === "number" ? String(item.regularPrices.NPR) : "";
+    document.getElementById("editRegPriceInr").value = typeof item.regularPrices?.INR === "number" ? String(item.regularPrices.INR) : "";
+    document.getElementById("editOfferEnabled").checked = Boolean(item.offer?.enabled);
+    document.getElementById("editOfferLabel").value = item.offer?.label || "";
+    document.getElementById("editOfferEndsAt").value = item.offer?.endsAt ? String(item.offer.endsAt).slice(0, 10) : "";
+    updateDiscountReadout();
     document.getElementById("editRamGb").value = String(item.ramGb ?? "");
     document.getElementById("editVCores").value = String(item.vCores ?? "");
     document.getElementById("editStorageGb").value = String(item.storageGb ?? "");
@@ -217,6 +223,19 @@ async function loadCatalog() {
   renderTable();
 }
 
+function updateDiscountReadout() {
+  const el = document.getElementById("discountReadoutText");
+  if (!el) return;
+  const sellNpr = parseOptionalInt(document.getElementById("editPriceNpr").value);
+  const regNpr = parseOptionalInt(document.getElementById("editRegPriceNpr")?.value);
+  const sellInr = parseOptionalInt(document.getElementById("editPriceInr").value);
+  const regInr = parseOptionalInt(document.getElementById("editRegPriceInr")?.value);
+  const pct = (reg, sell) => (reg && sell && reg > sell ? Math.round(((reg - sell) / reg) * 100) : 0);
+  const dNpr = pct(regNpr, sellNpr);
+  const dInr = pct(regInr, sellInr);
+  el.textContent = `Discount: NPR ${dNpr}% · INR ${dInr}%`;
+}
+
 function bindEvents() {
   tabPlansBtn.addEventListener("click", () => switchTab("plans"));
   tabAddonsBtn.addEventListener("click", () => switchTab("addons"));
@@ -230,6 +249,7 @@ function bindEvents() {
 
   editorForm.addEventListener("input", () => {
     isDirty = true;
+    updateDiscountReadout();
   });
   editorForm.addEventListener("change", () => {
     isDirty = true;
@@ -268,6 +288,15 @@ function bindEvents() {
 
     if (activeTab === "plans") {
       payload.featured = document.getElementById("editFeatured").checked;
+      payload.regularPrices = {
+        NPR: parseOptionalInt(document.getElementById("editRegPriceNpr").value),
+        INR: parseOptionalInt(document.getElementById("editRegPriceInr").value),
+      };
+      payload.offer = {
+        enabled: document.getElementById("editOfferEnabled").checked,
+        label: document.getElementById("editOfferLabel").value.trim(),
+        endsAt: document.getElementById("editOfferEndsAt").value.trim() || null,
+      };
       payload.ramGb = parseOptionalInt(document.getElementById("editRamGb").value);
       payload.vCores = parseOptionalInt(document.getElementById("editVCores").value);
       payload.storageGb = parseOptionalInt(document.getElementById("editStorageGb").value);

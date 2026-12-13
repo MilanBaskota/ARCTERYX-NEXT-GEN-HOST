@@ -19,11 +19,11 @@
       <main class="content">
         <div class="dashboard-toolbar">
           <div>
-            <h1 class="page-title">Dashboard</h1>
-            <p class="page-lead" id="dashboardWelcome">Welcome.</p>
+            <h1 class="page-title" id="dashboardWelcome">Welcome back</h1>
+            <p class="page-lead">Operations overview, recent items, and quick actions.</p>
           </div>
           <div class="action-row">
-            <span class="muted-text" id="lastUpdatedText">Last updated: —</span>
+            <span class="muted-text" id="lastUpdatedText">Last updated: &mdash;</span>
             <button type="button" class="btn btn-secondary btn-sm" id="refreshDashboardBtn">Refresh</button>
           </div>
         </div>
@@ -34,60 +34,58 @@
         </div>
 
         <section class="attention-strip" id="attentionStrip" aria-label="Attention items" hidden>
-          <strong>⚠ Needs attention</strong>
+          <strong>Needs attention</strong>
           <div class="attention-list" id="attentionList"></div>
         </section>
 
-        <section class="card-grid" id="dashboardCards" aria-label="Operations overview">
-          <article class="card">
-            <h2>Server requests</h2>
-            <div class="dash-stat-row" id="requestsSummaryRow"></div>
-            <p class="muted-text" id="requestsFlagsText"></p>
-          </article>
+        <section class="stat-grid" id="statCardsGrid" aria-label="Key metrics"></section>
 
-          <article class="card">
-            <h2>Contact messages</h2>
-            <div class="dash-stat-row" id="messagesSummaryRow"></div>
-            <p class="muted-text" id="messagesFlagsText"></p>
-          </article>
+        <section class="dash-split">
+          <div class="dash-recent-stack" id="recentPanelsGrid">
+            <article class="card" id="recentMessagesPanel" hidden>
+              <div class="panel-head-row">
+                <h2>Recent messages</h2>
+                <a href="/admin/messages.html" class="btn-link">View all</a>
+              </div>
+              <div id="recentMessagesList"><p class="muted-text">&mdash;</p></div>
+            </article>
 
-          <article class="card">
-            <h2>Catalog</h2>
-            <div class="health-list" id="catalogSummaryList"></div>
-            <p class="muted-text"><a href="/admin/catalog.html" class="btn-link">Manage plans &amp; add-ons</a></p>
-          </article>
+            <article class="card" id="recentRequestsPanel" hidden>
+              <div class="panel-head-row">
+                <h2>Recent requests</h2>
+                <a href="/admin/requests.html" class="btn-link">View all</a>
+              </div>
+              <div id="recentRequestsList"><p class="muted-text">&mdash;</p></div>
+            </article>
 
-          <article class="card">
+            <article class="card" id="recentPaymentsPanel" hidden>
+              <div class="panel-head-row">
+                <h2>Recent payments</h2>
+                <a href="/admin/payments.html" class="btn-link">View all</a>
+              </div>
+              <div id="recentPaymentsList"><p class="muted-text">&mdash;</p></div>
+            </article>
+          </div>
+
+          <aside class="card" id="quickActionsCard">
+            <div class="panel-head-row">
+              <h2>Quick actions</h2>
+            </div>
+            <div class="quick-actions-list" id="quickActionsList"></div>
+          </aside>
+        </section>
+
+        <section class="card-grid editor-panel">
+          <article class="card" id="healthCard" hidden>
             <h2>Settings &amp; data health</h2>
             <div class="health-list" id="healthSummaryList"></div>
           </article>
-
-          <article class="card">
-            <h2>Payments this month</h2>
-            <div id="paymentsCardBody"><p class="muted-text">Not available yet</p></div>
-          </article>
-
-          <article class="card">
-            <h2>Renewals</h2>
-            <div id="renewalsCardBody"><p class="muted-text">Not available yet</p></div>
-          </article>
-
-          <article class="card">
-            <h2>Capacity</h2>
-            <div id="capacityCardBody"><p class="muted-text">Not available yet</p></div>
-          </article>
-        </section>
-
-        <section class="card editor-panel" aria-labelledby="recentActivityHeading">
-          <h2 id="recentActivityHeading">Recent activity</h2>
-          <div class="timeline-list" id="recentActivityList">
-            <p class="muted-text">Loading...</p>
-          </div>
         </section>
       </main>
     </div>
   </div>
 
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script type="module" src="/admin/js/index.js"></script>
 </body>
 </html>

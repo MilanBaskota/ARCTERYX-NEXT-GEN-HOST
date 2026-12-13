@@ -104,7 +104,8 @@ async function run() {
       const saved = readAllRequestsSync(storageFile);
       assert.strictEqual(saved.length, 1);
       assert.strictEqual(saved[0].reference, r.json.reference);
-      assert.strictEqual(saved[0].quotedPrice, 479);
+      const woodNpr = readSeedJson("plans").find((p) => p.id === "wood").prices.NPR;
+      assert.strictEqual(saved[0].quotedPrice, woodNpr);
       assert.strictEqual(saved[0].notified, true);
       results.push("PASS: valid request saved and returned reference");
     }
@@ -340,6 +341,37 @@ async function run() {
         process.env.NODE_ENV = savedEnv;
         process.env.REQUEST_SALT = savedSalt;
       }
+    }
+
+    // 12. Discount computation and expiry in serializePlans
+    {
+      const { PUBLIC_COLLECTION_SERIALIZERS } = require("../lib/publicData");
+      const active = PUBLIC_COLLECTION_SERIALIZERS.plans([
+        {
+          id: "iron",
+          name: "Iron",
+          enabled: true,
+          prices: { NPR: 1200, INR: 750 },
+          regularPrices: { NPR: 1500, INR: 1000 },
+          offer: { enabled: true, label: "Launch offer", endsAt: "2099-12-31T00:00:00Z" },
+        },
+      ]);
+      assert.strictEqual(active[0].discountPercent.NPR, 20);
+      assert.strictEqual(active[0].discountPercent.INR, 25);
+
+      const expired = PUBLIC_COLLECTION_SERIALIZERS.plans([
+        {
+          id: "iron",
+          name: "Iron",
+          enabled: true,
+          prices: { NPR: 1200, INR: 750 },
+          regularPrices: { NPR: 1500, INR: 1000 },
+          offer: { enabled: true, label: "Old", endsAt: "2020-01-01T00:00:00Z" },
+        },
+      ]);
+      assert.strictEqual(expired[0].offer, undefined);
+      assert.strictEqual(expired[0].discountPercent, undefined);
+      results.push("PASS: serializePlans computes discountPercent and hides expired offers");
     }
 
     console.log(results.join("\n"));

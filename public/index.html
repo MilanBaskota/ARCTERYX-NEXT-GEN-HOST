@@ -59,10 +59,16 @@
       <div class="site-container">
         <div class="section-header">
           <div>
-            <p class="eyebrow">Draft Plans</p>
+            <p class="eyebrow">Plans</p>
             <h2>Simple monthly Minecraft plans</h2>
           </div>
-          <a href="/plans.html" class="btn btn-secondary btn-sm">Compare all plans</a>
+          <div class="plans-currency-box">
+            <div class="currency-toggle" role="group" aria-label="Currency selector">
+              <button type="button" class="currency-btn is-active" data-currency-btn="NPR" aria-pressed="true">NPR</button>
+              <button type="button" class="currency-btn" data-currency-btn="INR" aria-pressed="false">INR</button>
+            </div>
+            <a href="/plans.html" class="btn btn-secondary btn-sm">Compare all plans</a>
+          </div>
         </div>
 
         <div class="grid grid-4" id="homePlansGrid"></div>

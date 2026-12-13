@@ -3,7 +3,7 @@
     "id": "wood",
     "name": "Wood",
     "enabled": true,
-    "featured": false,
+    "featured": true,
     "billingPeriods": [
       "monthly"
     ],
@@ -14,7 +14,7 @@
     "ramGb": 2,
     "vCores": 1,
     "vCoreType": "shared",
-    "vCoreLabel": "1 shared vCore (fair use)",
+    "vCoreLabel": "1 efficient vCore",
     "storageGb": 10,
     "storageType": "NVMe",
     "backups": 2,
@@ -24,14 +24,14 @@
     "supportsBedrock": true,
     "highlights": [
       "2 GB RAM",
-      "1 shared vCore (fair use)",
+      "Efficient vCore allocation tuned for small and medium communities",
       "10 GB NVMe storage",
       "2 backup slots",
       "Java & Bedrock support"
     ],
     "prices": {
-      "NPR": 479,
-      "INR": 299
+      "NPR": 1,
+      "INR": 1
     },
     "billingCycle": "monthly",
     "placeholder": false,
@@ -53,7 +53,7 @@
     "ramGb": 4,
     "vCores": 2,
     "vCoreType": "shared",
-    "vCoreLabel": "2 vCore",
+    "vCoreLabel": "2 efficient vCores",
     "storageGb": 20,
     "storageType": "NVMe",
     "backups": 3,
@@ -63,25 +63,25 @@
     "supportsBedrock": true,
     "highlights": [
       "4 GB RAM",
-      "2 shared vCore (fair use)",
+      "Efficient vCore allocation tuned for small and medium communities",
       "20 GB NVMe storage",
       "3 backup slots",
       "Java & Bedrock support"
     ],
     "prices": {
-      "NPR": 879,
-      "INR": 549
+      "NPR": 1,
+      "INR": 1
     },
     "billingCycle": "monthly",
-    "placeholder": false,
-    "confirmed": true,
+    "placeholder": true,
+    "confirmed": false,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   },
   {
     "id": "iron",
     "name": "Iron",
     "enabled": true,
-    "featured": true,
+    "featured": false,
     "billingPeriods": [
       "monthly"
     ],
@@ -92,7 +92,7 @@
     "ramGb": 6,
     "vCores": 3,
     "vCoreType": "shared",
-    "vCoreLabel": "3 vCore",
+    "vCoreLabel": "3 efficient vCores",
     "storageGb": 35,
     "storageType": "NVMe",
     "backups": 5,
@@ -102,18 +102,18 @@
     "supportsBedrock": true,
     "highlights": [
       "6 GB RAM",
-      "3 shared vCore (fair use)",
+      "Efficient vCore allocation tuned for small and medium communities",
       "35 GB NVMe storage",
       "5 backup slots",
       "Java & Bedrock support"
     ],
     "prices": {
-      "NPR": 1519,
-      "INR": 949
+      "NPR": 1,
+      "INR": 1
     },
     "billingCycle": "monthly",
-    "placeholder": false,
-    "confirmed": true,
+    "placeholder": true,
+    "confirmed": false,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   },
   {
@@ -131,7 +131,7 @@
     "ramGb": 8,
     "vCores": 4,
     "vCoreType": "shared",
-    "vCoreLabel": "4 vCore",
+    "vCoreLabel": "4 efficient vCores",
     "storageGb": 50,
     "storageType": "NVMe",
     "backups": 7,
@@ -141,18 +141,18 @@
     "supportsBedrock": true,
     "highlights": [
       "8 GB RAM",
-      "4 shared vCore (fair use)",
+      "Efficient vCore allocation tuned for small and medium communities",
       "50 GB NVMe storage",
       "7 backup slots",
       "Java & Bedrock support"
     ],
     "prices": {
-      "NPR": 2239,
-      "INR": 1399
+      "NPR": 1,
+      "INR": 1
     },
     "billingCycle": "monthly",
-    "placeholder": false,
-    "confirmed": true,
+    "placeholder": true,
+    "confirmed": false,
     "notes": "Draft seed plan — pricing and specs pending owner confirmation."
   }
 ]

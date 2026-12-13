@@ -22,6 +22,7 @@
     "test:admin-payments": "node scripts/test-admin-payments.js",
     "test:admin-servers": "node scripts/test-admin-servers.js",
     "test:admin-content": "node scripts/test-admin-content.js",
+    "test:admin-popups": "node scripts/test-admin-popups.js",
     "test:backup": "node scripts/test-backup.js",
     "test:admin-roles": "node scripts/test-admin-roles.js",
     "test:deploy-config": "node scripts/test-deploy-config.js",
@@ -47,6 +48,7 @@
     "express": "^5.1.0",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0"
   }
 }

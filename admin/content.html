@@ -18,7 +18,7 @@
 
       <main class="content">
         <h1 class="page-title">Content &amp; status</h1>
-        <p class="page-lead">Edit public FAQ, articles, posts, announcements, and status page entries.</p>
+        <p class="page-lead">Manage FAQ items visually or edit articles, posts, announcements, and status entries.</p>
 
         <div class="tab-bar" role="tablist" aria-label="Content sections" id="contentTabs">
           <button type="button" class="tab-btn is-active" data-section="faq" role="tab" aria-selected="true">FAQ</button>
@@ -30,8 +30,25 @@
 
         <div class="alert alert-danger" id="contentErrorBox" role="alert" hidden></div>
 
-        <section class="card editor-panel">
-          <h2 id="sectionHeading">FAQ</h2>
+        <!-- Visual FAQ Manager -->
+        <section class="card editor-panel" id="faqManagerPanel">
+          <div class="toolbar-row">
+            <div>
+              <h2>FAQ Manager</h2>
+              <p class="muted-text" id="faqUnsavedText" hidden>You have unsaved FAQ changes.</p>
+            </div>
+            <div class="action-row">
+              <input type="search" class="search-input" id="faqSearchInput" placeholder="Search FAQ question or category" aria-label="Search FAQ">
+              <button type="button" class="btn btn-secondary btn-sm" id="addFaqBtn">+ Add FAQ</button>
+              <button type="button" class="btn btn-primary btn-sm" id="saveFaqBtn">Save FAQ</button>
+            </div>
+          </div>
+          <div id="faqGroupsContainer"></div>
+        </section>
+
+        <!-- JSON Editor for Articles / Posts / Announcements / Status -->
+        <section class="card editor-panel" id="jsonEditorPanel" hidden>
+          <h2 id="sectionHeading">Articles</h2>
           <div class="form-field">
             <label for="contentJsonEditor">Structured JSON data (validated on save)</label>
             <textarea id="contentJsonEditor" rows="16" class="mono"></textarea>
@@ -44,6 +61,50 @@
       </main>
     </div>
   </div>
+
+  <!-- Add / Edit FAQ Modal -->
+  <div class="admin-modal-backdrop" id="faqModalBackdrop" hidden>
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="faqModalTitle">
+      <div class="admin-modal-head">
+        <h2 id="faqModalTitle">Add FAQ item</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="faqModalCloseBtn">Close</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="alert alert-danger" id="faqModalError" role="alert" hidden></div>
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="faqCatInput">Category</label>
+            <input type="text" id="faqCatInput" maxlength="40" value="General" required>
+          </div>
+          <div class="form-field">
+            <label for="faqPublishedCheck">Visibility</label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="faqPublishedCheck" checked>
+              <span>Published (visible on public site)</span>
+            </label>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="faqQuestionInput">Question</label>
+          <input type="text" id="faqQuestionInput" maxlength="200" required>
+        </div>
+        <div class="form-field">
+          <label for="faqAnswerInput">Answer (line breaks preserved)</label>
+          <textarea id="faqAnswerInput" rows="5" maxlength="4000" required></textarea>
+        </div>
+        <div class="effective-preview">
+          <p class="effective-preview-title">Live preview</p>
+          <strong id="faqPreviewQ">Question</strong>
+          <p class="message-body-text" id="faqPreviewA"></p>
+        </div>
+      </div>
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="faqModalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="faqModalSaveBtn">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script type="module" src="/admin/js/content.js"></script>
 </body>

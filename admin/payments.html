@@ -17,22 +17,45 @@
       <header class="topbar" id="adminTopbar"></header>
 
       <main class="content">
-        <h1 class="page-title">Payment ledger</h1>
-        <p class="page-lead">Record verified payments and refunds. Records are append-only and never deleted.</p>
+        <div class="dashboard-toolbar">
+          <div>
+            <h1 class="page-title">Payments</h1>
+            <p class="page-lead">Append-only payment ledger. Verified records are never deleted.</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" id="toggleRecordPanelBtn">+ Record payment</button>
+          </div>
+        </div>
 
-        <section class="card-grid" id="summaryGrid" aria-label="Monthly summary">
-          <article class="card">
-            <h2>NPR (<span id="summaryMonthNpr"></span>)</h2>
-            <p id="summaryNprText">Loading...</p>
+        <section class="stat-grid" id="summaryGrid" aria-label="Payment summary">
+          <article class="stat-card">
+            <div class="stat-card-top"><span class="stat-icon">NPR</span></div>
+            <div class="stat-value" id="summaryNprVal">&mdash;</div>
+            <div class="stat-label" id="summaryNprText">Received (<span id="summaryMonthNpr"></span>)</div>
           </article>
-          <article class="card">
-            <h2>INR (<span id="summaryMonthInr"></span>)</h2>
-            <p id="summaryInrText">Loading...</p>
+          <article class="stat-card">
+            <div class="stat-card-top"><span class="stat-icon">INR</span></div>
+            <div class="stat-value" id="summaryInrVal">&mdash;</div>
+            <div class="stat-label" id="summaryInrText">Received (<span id="summaryMonthInr"></span>)</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card-top"><span class="stat-icon">!</span></div>
+            <div class="stat-value" id="summaryPendingVal">&mdash;</div>
+            <div class="stat-label">Awaiting payment</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-card-top"><span class="stat-icon">T</span></div>
+            <div class="stat-value" id="summaryOverdueVal">&mdash;</div>
+            <div class="stat-label">Overdue (&gt;3d)</div>
           </article>
         </section>
 
-        <section class="card editor-panel" aria-labelledby="recordPaymentHeading">
-          <h2 id="recordPaymentHeading">Record payment or refund</h2>
+        <!-- 3-Step Record Payment Panel -->
+        <section class="card editor-panel" id="recordPaymentPanel" aria-labelledby="recordPaymentHeading">
+          <div class="panel-head-row">
+            <h2 id="recordPaymentHeading">Record payment or refund</h2>
+            <span class="muted-text" id="payStepLabel">Step 1 of 3</span>
+          </div>
           <div class="alert alert-danger" id="paymentFormError" role="alert" hidden></div>
           <div class="alert alert-warning" id="paymentWarningsBox" role="status" hidden>
             <p id="paymentWarningsText"></p>
@@ -43,58 +66,85 @@
           </div>
 
           <form id="recordPaymentForm" novalidate>
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="payKind">Kind</label>
-                <select id="payKind">
-                  <option value="payment">Payment</option>
-                  <option value="refund">Refund</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="payRequestRef">Request reference</label>
-                <input type="text" id="payRequestRef" placeholder="ARC-XXXXXX" required>
-              </div>
-              <div class="form-field">
-                <label for="payCurrency">Currency</label>
-                <select id="payCurrency">
-                  <option value="NPR">NPR</option>
-                  <option value="INR">INR</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="payAmount">Amount (digits, up to 2 decimals)</label>
-                <input type="text" id="payAmount" inputmode="decimal" placeholder="1100.00" required>
-              </div>
-              <div class="form-field">
-                <label for="payReceivedOn">Received on (YYYY-MM-DD)</label>
-                <input type="date" id="payReceivedOn" required>
-              </div>
-              <div class="form-field">
-                <label for="payMethod">Method</label>
-                <input type="text" id="payMethod" maxlength="60" placeholder="eSewa / UPI / Bank transfer" required>
-              </div>
-              <div class="form-field">
-                <label for="payTxnRef">Transaction reference (4-64 chars)</label>
-                <input type="text" id="payTxnRef" maxlength="64" required>
-              </div>
-              <div class="form-field">
-                <label for="payServerId">Server ID (optional)</label>
-                <input type="text" id="payServerId" maxlength="32" placeholder="SRV-000001">
+            <!-- Step 1: Choose customer / request -->
+            <div class="pay-step-box">
+              <h3>1. Choose request</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="payCandidateSearch">Search customer or reference</label>
+                  <input type="search" id="payCandidateSearch" placeholder="Type name, email, or ARC-...">
+                </div>
+                <div class="form-field">
+                  <label for="payCandidateSelect">Select request (auto-fills price)</label>
+                  <select id="payCandidateSelect" class="filter-select">
+                    <option value="">-- Manual entry --</option>
+                  </select>
+                </div>
               </div>
             </div>
-            <div class="form-field">
-              <label for="payNote">Note (optional, max 500)</label>
-              <input type="text" id="payNote" maxlength="500">
+
+            <!-- Step 2: Amount, method & reference -->
+            <div class="pay-step-box">
+              <h3>2. Payment details</h3>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="payKind">Kind</label>
+                  <select id="payKind">
+                    <option value="payment">Payment</option>
+                    <option value="refund">Refund</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="payRequestRef">Request reference</label>
+                  <input type="text" id="payRequestRef" placeholder="ARC-XXXXXX" required>
+                </div>
+                <div class="form-field">
+                  <label for="payCurrency">Currency</label>
+                  <select id="payCurrency">
+                    <option value="NPR">NPR</option>
+                    <option value="INR">INR</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="payAmount">Amount (up to 2 decimals)</label>
+                  <input type="text" id="payAmount" inputmode="decimal" placeholder="1100.00" required>
+                </div>
+                <div class="form-field">
+                  <label for="payReceivedOn">Received on (YYYY-MM-DD)</label>
+                  <input type="date" id="payReceivedOn" required>
+                </div>
+                <div class="form-field">
+                  <label for="payMethod">Method</label>
+                  <input type="text" id="payMethod" maxlength="60" placeholder="eSewa / UPI / Bank transfer" required>
+                </div>
+                <div class="form-field">
+                  <label for="payTxnRef">Transaction reference (4-64 chars)</label>
+                  <input type="text" id="payTxnRef" maxlength="64" required>
+                </div>
+                <div class="form-field">
+                  <label for="payServerId">Server ID (optional)</label>
+                  <input type="text" id="payServerId" maxlength="32" placeholder="SRV-000001">
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="payNote">Note (optional, max 500)</label>
+                <input type="text" id="payNote" maxlength="500">
+              </div>
             </div>
-            <div class="form-field">
-              <label class="inline-copy-row">
-                <input type="checkbox" id="payVerified">
-                <span>Confirm the money is in your own account or statement before recording it.</span>
-              </label>
-            </div>
-            <div class="action-row">
-              <button type="submit" class="btn btn-primary" id="savePaymentBtn">Record payment</button>
+
+            <!-- Step 3: Verify & confirm -->
+            <div class="pay-step-box">
+              <h3>3. Confirm &amp; record</h3>
+              <p class="muted-text" id="payReviewSummary">Enter request reference and amount above.</p>
+              <div class="form-field">
+                <label class="inline-copy-row">
+                  <input type="checkbox" id="payVerified">
+                  <span>Confirm the money is in your own account or statement before recording it.</span>
+                </label>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn btn-primary" id="savePaymentBtn">Record payment</button>
+              </div>
             </div>
           </form>
         </section>
@@ -103,6 +153,8 @@
           <div class="toolbar-row">
             <div class="action-row">
               <input type="month" class="filter-select" id="filterMonth" aria-label="Filter by month">
+              <input type="date" class="filter-select" id="filterDateFrom" aria-label="From date">
+              <input type="date" class="filter-select" id="filterDateTo" aria-label="To date">
               <select class="filter-select" id="filterCurrency" aria-label="Filter by currency">
                 <option value="ALL">All currencies</option>
                 <option value="NPR">NPR</option>
@@ -118,6 +170,7 @@
                 <option value="recorded">Recorded</option>
                 <option value="voided">Voided</option>
               </select>
+              <input type="text" class="search-input" id="filterMethod" placeholder="Filter method" aria-label="Filter by method">
             </div>
             <div class="action-row">
               <input type="search" class="search-input" id="paymentSearchInput" placeholder="Search ref or last 4 of txnRef" aria-label="Search payments">
@@ -168,8 +221,22 @@
     </div>
   </div>
 
-  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <!-- Printable Receipt Modal -->
+  <div class="admin-modal-backdrop" id="receiptModalBackdrop" hidden>
+    <div class="admin-modal admin-modal--sm print-receipt-card" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+      <div class="admin-modal-head no-print">
+        <h2 id="receiptTitle">Payment receipt</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="receiptCloseBtn">Close</button>
+      </div>
+      <div class="admin-modal-body" id="receiptBody"></div>
+      <div class="admin-modal-foot no-print">
+        <p class="muted-text">Use your browser's Print (Ctrl+P) to save or print.</p>
+        <button type="button" class="btn btn-secondary btn-sm" id="receiptFooterCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
 
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script type="module" src="/admin/js/payments.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /**
- * Site-Wide Popup Overlay
- * Ported from SMART-Website public/popup.js pattern.
- * Supports: image, tag, title, body, CTA link, dismiss, and localStorage dismissal memory.
+ * Site-Wide Popup Overlay (CSP-safe: no inline style attributes)
+ * Consumes /api/public/site-popups, queues by priority, honours frequency,
+ * closes on Escape/backdrop/button, traps focus, and respects reduced motion.
  */
 
 import { getPopups } from "../api.js";
@@ -43,11 +43,9 @@ function shouldDisplayPopup(popup) {
   if (freq === "oncePerSession") {
     return !readStorage(window.sessionStorage, key);
   }
-
   if (freq === "once") {
     return !readStorage(window.localStorage, key);
   }
-
   if (freq === "oncePerDay") {
     const lastDismissed = readStorage(window.localStorage, key);
     if (!lastDismissed) return true;
@@ -55,7 +53,6 @@ function shouldDisplayPopup(popup) {
     if (Number.isNaN(parsed)) return true;
     return Date.now() - parsed >= ONE_DAY_MS;
   }
-
   return true;
 }
 
@@ -63,14 +60,18 @@ function rememberDismissedPopup(popup) {
   if (!popup || !popup.id) return;
   const freq = popup.frequency || "oncePerDay";
   const key = `${STORAGE_PREFIX}${popup.id}`;
-
   if (freq === "oncePerSession") {
     writeStorage(window.sessionStorage, key, "1");
     return;
   }
-
-  // Remember dismissal in localStorage by default
   writeStorage(window.localStorage, key, String(Date.now()));
+}
+
+function isSafeLink(url) {
+  if (!url || typeof url !== "string") return false;
+  const t = url.trim();
+  if (/^(javascript|data|vbscript):/i.test(t)) return false;
+  return t.startsWith("https://") || t.startsWith("/") || t.startsWith("#");
 }
 
 function ensurePopupElements() {
@@ -83,20 +84,21 @@ function ensurePopupElements() {
   overlay.setAttribute("aria-hidden", "true");
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "sitePopupTitle");
   overlay.innerHTML = `
     <div class="site-popup-card" id="sitePopupCard">
       <button type="button" class="site-popup-close" id="sitePopupClose" aria-label="Close announcement">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
-      <div class="site-popup-media" id="sitePopupMedia" style="display:none;">
+      <div class="site-popup-media" id="sitePopupMedia" hidden>
         <img id="sitePopupImage" src="" alt="Announcement banner">
       </div>
       <div class="site-popup-content">
-        <span class="site-popup-tag" id="sitePopupTag" style="display:none;"></span>
+        <span class="site-popup-tag" id="sitePopupTag" hidden></span>
         <h2 class="site-popup-title" id="sitePopupTitle"></h2>
         <div class="site-popup-body" id="sitePopupBody"></div>
         <div class="site-popup-actions">
-          <a href="#" class="site-popup-cta" id="sitePopupCta">Learn more</a>
+          <a href="#" class="site-popup-cta" id="sitePopupCta" hidden>Learn more</a>
           <button type="button" class="site-popup-dismiss" id="sitePopupDismiss">Dismiss</button>
         </div>
       </div>
@@ -130,9 +132,34 @@ export async function initPopupOverlay({ loadPopups = getPopups } = {}) {
   const ctaBtn = document.getElementById("sitePopupCta");
 
   let currentPopup = null;
+  let lastFocused = null;
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function getFocusable() {
+    return Array.from(overlay.querySelectorAll("a[href]:not([hidden]), button:not([disabled]):not([hidden])")).filter(
+      (el) => !el.hidden
+    );
+  }
 
   function onKeyDown(e) {
-    if (e.key === "Escape") dismissCurrent();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dismissCurrent();
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusables = getFocusable();
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   }
 
   function dismissCurrent() {
@@ -143,37 +170,42 @@ export async function initPopupOverlay({ loadPopups = getPopups } = {}) {
     rememberDismissedPopup(currentPopup);
     currentPopup = null;
 
+    if (lastFocused && typeof lastFocused.focus === "function") {
+      lastFocused.focus();
+    }
+
     if (queue.length > 0) {
-      window.setTimeout(showNext, 400);
+      window.setTimeout(showNext, reducedMotion ? 50 : 350);
     }
   }
 
   function showNext() {
     if (queue.length === 0) return;
+    lastFocused = document.activeElement;
     currentPopup = queue.shift();
 
     if (currentPopup.tag) {
       tag.textContent = currentPopup.tag;
-      tag.style.display = "inline-block";
+      tag.hidden = false;
     } else {
       tag.textContent = "";
-      tag.style.display = "none";
+      tag.hidden = true;
     }
 
     title.textContent = currentPopup.title || "Announcement";
     body.innerHTML = nl2br(escapeHtml(currentPopup.message || ""));
 
-    if (currentPopup.image) {
+    if (currentPopup.image && isSafeLink(currentPopup.image)) {
       img.src = currentPopup.image;
-      media.style.display = "block";
+      media.hidden = false;
     } else {
       img.src = "";
-      media.style.display = "none";
+      media.hidden = true;
     }
 
     const ctaLink = currentPopup.ctaLink ? String(currentPopup.ctaLink).trim() : "";
-    if (ctaLink) {
-      ctaBtn.style.display = "inline-flex";
+    if (ctaLink && isSafeLink(ctaLink)) {
+      ctaBtn.hidden = false;
       ctaBtn.textContent = currentPopup.ctaLabel ? String(currentPopup.ctaLabel).trim() : "Learn more";
       ctaBtn.href = ctaLink;
       const isExternal = /^https?:\/\//i.test(ctaLink) && !ctaLink.startsWith(window.location.origin);
@@ -185,7 +217,7 @@ export async function initPopupOverlay({ loadPopups = getPopups } = {}) {
         ctaBtn.removeAttribute("rel");
       }
     } else {
-      ctaBtn.style.display = "none";
+      ctaBtn.hidden = true;
     }
 
     closeBtn.onclick = dismissCurrent;
@@ -197,6 +229,7 @@ export async function initPopupOverlay({ loadPopups = getPopups } = {}) {
 
     overlay.classList.add("active");
     overlay.setAttribute("aria-hidden", "false");
+    closeBtn.focus();
   }
 
   showNext();

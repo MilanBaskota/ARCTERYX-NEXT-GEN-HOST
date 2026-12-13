@@ -83,17 +83,24 @@ function renderComparisonTable() {
     </tr>
   `;
 
-  const yesNo = (flag) => (flag === false ? "No" : "Yes (per software)");
+  const yesNo = (flag) => (flag === false ? "No" : "Included (per software)");
   const rows = [
     { label: "RAM", getValue: (p) => `${p.ramGb} GB` },
-    { label: "vCPU (shared)", getValue: (p) => p.vCoreLabel || `${p.vCores} shared vCore` },
+    { label: "vCPU allocation", getValue: (p) => p.vCoreLabel || `${p.vCores} efficient vCore` },
     { label: "Disk (NVMe)", getValue: (p) => `${p.storageGb} GB ${p.storageType || "NVMe"}` },
     { label: "Backups", getValue: (p) => `${p.backups} slots` },
     { label: "Plugins", getValue: (p) => yesNo(p.supportsPlugins) },
     { label: "Mods", getValue: (p) => yesNo(p.supportsMods) },
     { label: "Java", getValue: (p) => (p.supportsJava === false ? "No" : "Yes") },
     { label: "Bedrock", getValue: (p) => (p.supportsBedrock === false ? "No" : "Yes") },
-    { label: "Price", getValue: (p) => `${formatPrice(p.prices, currency)} / month` },
+    {
+      label: "Price",
+      getValue: (p) => {
+        const base = `${formatPrice(p.prices, currency)} / month`;
+        const pct = p.discountPercent?.[currency] || 0;
+        return p.offer?.enabled && pct > 0 ? `${base} (Save ${pct}%)` : base;
+      },
+    },
   ];
 
   body.innerHTML = rows
@@ -139,7 +146,7 @@ function renderAddons() {
         (addon) => `
           <li>
             <span>${escapeHtml(addon.name)}:</span>
-            <span class="addon-price" data-addon-price>${escapeHtml(formatPrice(addon.prices, currency))} per month${isDev && addon.placeholder ? ' <span class="unconfirmed-price-tag">unconfirmed price</span>' : ""}</span>
+            <span class="addon-price" data-addon-price>${escapeHtml(formatPrice(addon.prices, currency))} per month</span>
           </li>
         `
       )

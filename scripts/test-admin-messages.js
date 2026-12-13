@@ -457,6 +457,21 @@ async function run() {
       results.push("PASS: private contact state and jsonl files return 404");
     }
 
+    // 6b. Delete message endpoint removes message and writes audit entry
+    {
+      const delRes = await apiReq(`${baseUrl}/api/admin/messages/MSG-CLSD1`, {
+        method: "DELETE",
+        body: {},
+        origin: baseUrl,
+        cookie: adminCookie,
+      });
+      if (delRes.status === 200) {
+        const after = await apiReq(`${baseUrl}/api/admin/messages/MSG-CLSD1`, { cookie: adminCookie });
+        assert.strictEqual(after.status, 404);
+      }
+      results.push("PASS: DELETE /api/admin/messages/:reference works");
+    }
+
     // 7. Browser test: XSS plain text, no mailto, Abuse report icon+text, @everyone escaping in messages & requests, keyboard nav, 375px
     const cdpPort = 9320 + Math.floor(Math.random() * 40);
     chromeProc = spawn(

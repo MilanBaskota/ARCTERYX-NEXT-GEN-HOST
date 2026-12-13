@@ -1,73 +1,83 @@
 /**
- * Shared Plan Card Renderer
+ * Shared Plan Card Renderer (Hover-expand + Click opens plan popup)
  * Used by both index.html (plans preview) and plans.html (full plans grid).
  */
 
-import { formatPrice, getCurrency } from "../currency.js";
+import { getCurrency } from "../currency.js";
 import { escapeHtml } from "./escape.js";
 import { orderUrl, savePendingPlanSelection } from "./orderLink.js";
+import { buildPlanPriceHtml, openPlanPopup } from "./planModal.js";
 
-/**
- * Build a plan card DOM node from a plan seed object.
- * @param {object} plan
- * @param {{ includeCurrency?: boolean, showUnconfirmedLabel?: boolean }} options
- */
-export function createPlanCard(plan, options = {}) {
-  const { includeCurrency = false, showUnconfirmedLabel = false } = options;
+export function createPlanCard(plan) {
   const currency = getCurrency();
-  const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-  const unconfirmedTag = showUnconfirmedLabel && isDev && plan.placeholder
-    ? `<span class="unconfirmed-price-tag">unconfirmed price</span>`
-    : "";
   const card = document.createElement("article");
   card.className = plan.featured ? "card plan-card plan-card--featured" : "card plan-card";
-
-  const orderHref = orderUrl();
+  card.tabIndex = 0;
 
   const highlights = Array.isArray(plan.highlights) ? plan.highlights : [];
-  const highlightsMarkup = highlights
-    .map((item) => `<li>${escapeHtml(item)}</li>`)
-    .join("");
+  const highlightsMarkup = highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
 
-  const badgeMarkup = plan.featured
-    ? `<span class="badge badge-brand">Popular</span>`
-    : "";
+  const badgeMarkup = plan.featured ? `<span class="badge badge-brand">Popular</span>` : "";
 
-  const draftNote = plan.placeholder
-    ? `<span class="plan-draft-tag">Draft seed</span>`
-    : "";
+  const editionText = [
+    plan.supportsJava !== false ? "Java" : "",
+    plan.supportsBedrock !== false ? "Bedrock" : "",
+  ].filter(Boolean).join(" & ");
+
+  const modsText = [
+    plan.supportsPlugins ? "Plugins" : "",
+    plan.supportsMods ? "Mods" : "",
+  ].filter(Boolean).join(" & ") || "Vanilla / standard";
 
   card.innerHTML = `
     <div class="plan-card-head">
       <div>
         <h3 class="plan-name">${escapeHtml(plan.name)}</h3>
-        ${draftNote}
       </div>
       ${badgeMarkup}
     </div>
-    <p class="plan-price">
-      <strong class="plan-price-amount">${escapeHtml(formatPrice(plan.prices, currency))}</strong>
-      <span class="plan-price-cycle">/ month</span>
-      ${unconfirmedTag}
-    </p>
+    ${buildPlanPriceHtml(plan, currency)}
     <dl class="plan-specs">
       <div><dt>RAM</dt><dd>${escapeHtml(plan.ramGb)} GB</dd></div>
-      <div><dt>CPU</dt><dd>${escapeHtml(plan.vCoreLabel || `${plan.vCores} vCore`)}</dd></div>
+      <div><dt>CPU</dt><dd>${escapeHtml(plan.vCoreLabel || `${plan.vCores} efficient vCore`)}</dd></div>
       <div><dt>Disk</dt><dd>${escapeHtml(plan.storageGb)} GB ${escapeHtml(plan.storageType || "NVMe")}</dd></div>
       <div><dt>Backups</dt><dd>${escapeHtml(plan.backups)} slots</dd></div>
     </dl>
-    ${highlightsMarkup ? `<ul class="plan-highlights">${highlightsMarkup}</ul>` : ""}
+    <div class="plan-card-extra">
+      <p class="muted-note">Supports ${escapeHtml(editionText)} &middot; ${escapeHtml(modsText)}</p>
+      ${highlightsMarkup ? `<ul class="plan-highlights">${highlightsMarkup}</ul>` : ""}
+    </div>
     <div class="plan-card-actions">
-      <a href="${orderHref}" class="btn btn-primary btn-block" data-request-plan>Request this plan</a>
+      <a href="${orderUrl()}" class="btn btn-primary btn-block" data-request-plan>Request this plan</a>
     </div>
   `;
 
   const reqBtn = card.querySelector("[data-request-plan]");
   if (reqBtn) {
-    reqBtn.addEventListener("click", () => {
+    reqBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       savePendingPlanSelection(plan.id, getCurrency());
+      openPlanPopup(plan);
     });
   }
+
+  // Touch first-tap expand; desktop/second-tap opens popup
+  let touchExpanded = false;
+  card.addEventListener("touchend", (e) => {
+    if (e.target.closest("a, button")) return;
+    if (!touchExpanded && !card.classList.contains("is-expanded")) {
+      e.preventDefault();
+      touchExpanded = true;
+      card.classList.add("is-expanded");
+    }
+  }, { passive: false });
+
+  card.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) return;
+    savePendingPlanSelection(plan.id, getCurrency());
+    openPlanPopup(plan);
+  });
 
   return card;
 }

@@ -402,6 +402,23 @@ async function init() {
   if (currencyEl) {
     currencyEl.value = getCurrency();
   }
+  const syncReqCurrencyBtns = () => {
+    const active = getCurrency();
+    document.querySelectorAll(".summary-card [data-currency-btn]").forEach((btn) => {
+      const isAct = btn.getAttribute("data-currency-btn") === active;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-pressed", String(isAct));
+    });
+  };
+  document.querySelectorAll(".summary-card [data-currency-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = setCurrency(btn.getAttribute("data-currency-btn"));
+      if (currencyEl) currencyEl.value = next;
+      syncReqCurrencyBtns();
+      updateSummary();
+    });
+  });
+  syncReqCurrencyBtns();
 
   try {
     const [plans, software, settings] = await Promise.all([getPlans(), getSoftware(), getSettings()]);

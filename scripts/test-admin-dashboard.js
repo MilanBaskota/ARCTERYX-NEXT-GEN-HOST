@@ -12,6 +12,7 @@ const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
+const { createAdminPaymentsRouter } = require("../lib/adminPaymentsRoute");
 const { createAdminDashboardRouter } = require("../lib/adminDashboardRoute");
 const { requireAdminSession, verifyAdminSession } = require("../lib/adminSession");
 const { logAudit } = require("../lib/audit");
@@ -310,6 +311,11 @@ async function run() {
     "/api/admin/messages",
     requireAdminSession({ staffFile }),
     createAdminMessagesRouter({ isProd: false, messagesFile, stateFile: msgStateFile, auditFile, nowFn: () => nowMs })
+  );
+  app.use(
+    "/api/admin/payments",
+    requireAdminSession({ staffFile }),
+    createAdminPaymentsRouter({ isProd: false, paymentsFile: path.join(privateDir, "payments.json"), requestsFile, reqStateFile, auditFile, nowFn: () => nowMs })
   );
   app.use(
     "/api/admin/dashboard",

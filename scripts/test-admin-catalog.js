@@ -152,6 +152,16 @@ async function run() {
   tmpSettings.showPanelLogin = true;
   fs.writeFileSync(tmpSettingsPath, JSON.stringify(tmpSettings, null, 2), "utf8");
 
+  // Ensure temp wood fixture starts with placeholder: true for the pricesFinal state-transition tests
+  const tmpPlansPath = path.join(dataDir, "plans.json");
+  const tmpPlans = JSON.parse(fs.readFileSync(tmpPlansPath, "utf8"));
+  const woodFixture = tmpPlans.find((p) => p && p.id === "wood");
+  if (woodFixture) {
+    woodFixture.placeholder = true;
+    woodFixture.confirmed = false;
+  }
+  fs.writeFileSync(tmpPlansPath, JSON.stringify(tmpPlans, null, 2), "utf8");
+
   const staffFile = path.join(tmpDir, "staff.json");
   const auditFile = path.join(tmpDir, "audit.jsonl");
   const userDataDir = path.join(tmpDir, "chrome-profile");
@@ -184,10 +194,13 @@ async function run() {
   app.use(express.json());
   app.use(cookieParser());
 
+  app.get("/api/public/site-popups", (req, res) => res.json([]));
+  app.get("/api/auth/me", (req, res) => res.json({ user: null }));
   app.get("/api/public/:collection", (req, res) => {
-    const allowed = new Set(["plans", "addons", "features", "settings"]);
+    const allowed = new Set(["plans", "addons", "features", "settings", "software", "faq", "announcements"]);
     if (!allowed.has(req.params.collection)) return res.status(404).json({ error: "Not found" });
-    const parsed = JSON.parse(fs.readFileSync(path.join(dataDir, `${req.params.collection}.json`), "utf8"));
+    const p = path.join(dataDir, `${req.params.collection}.json`);
+    const parsed = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : [];
     if (req.params.collection === "settings") {
       return res.json(pickPublicSettings(parsed));
     }
@@ -199,6 +212,7 @@ async function run() {
     res.setHeader("X-Robots-Tag", "noindex");
     next();
   });
+  app.get("/api/admin/payments", requireAdminSession({ staffFile }), (req, res) => res.json({ items: [], total: 0 }));
   app.use("/api/admin/auth", createAdminAuthRouter({ isProd: false, staffFile, auditFile }));
   app.use("/api/admin/catalog", requireAdminSession({ staffFile }), createAdminCatalogRouter({ isProd: false, dataDir, auditFile }));
   app.use("/api/admin/requests", requireAdminSession({ staffFile }), createAdminRequestsRouter({
@@ -563,8 +577,8 @@ async function run() {
         };
       })()`);
       assert.strictEqual(headerInfo.loginText, "Log in");
-      assert.strictEqual(headerInfo.loginHref, "/admin/login.html");
-      assert.strictEqual(headerInfo.hasAdminLink, true);
+      assert.strictEqual(headerInfo.loginHref, "/login.html");
+      assert.strictEqual(headerInfo.hasAdminLink, false);
 
       await evalJs("document.querySelector('[data-currency-btn=\"INR\"]').click()");
       await new Promise((r) => setTimeout(r, 200));

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Messages — ARCTERYX Admin</title>
+  <title>Inquiries — ARCTERYX Admin</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
@@ -17,8 +17,15 @@
       <header class="topbar" id="adminTopbar"></header>
 
       <main class="content">
-        <h1 class="page-title">Contact inbox</h1>
-        <p class="page-lead">Review incoming contact messages and abuse reports. Abuse reports are sorted first.</p>
+        <div class="dashboard-toolbar">
+          <div>
+            <h1 class="page-title">Inquiries</h1>
+            <p class="page-lead" id="inquiriesSummaryText">0 total (0 unread) &middot; Showing 0</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshMessagesBtn">Refresh</button>
+          </div>
+        </div>
 
         <div class="alert alert-warning" id="corruptNotice" role="status" hidden></div>
 
@@ -33,7 +40,7 @@
               <option value="Sales question">Sales question</option>
               <option value="Other">Other</option>
             </select>
-            <input type="search" class="search-input" id="messageSearchInput" placeholder="Search reference, name, email" aria-label="Search messages">
+            <input type="search" class="search-input" id="messageSearchInput" placeholder="Search name, contact, subject" aria-label="Search inquiries">
           </div>
         </div>
 
@@ -41,13 +48,12 @@
           <table class="admin-table" id="messagesTable">
             <thead>
               <tr>
-                <th>Reference</th>
-                <th>Created</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Category</th>
+                <th>Sender</th>
+                <th>Contact</th>
+                <th>Subject</th>
+                <th>Date received</th>
                 <th>Status</th>
-                <th>Age / Flags</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="messagesTableBody"></tbody>
@@ -60,70 +66,81 @@
           <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">Next</button>
         </div>
 
-        <section class="card editor-panel" id="detailPanel" hidden aria-labelledby="detailHeading" tabindex="-1">
-          <div class="editor-header">
-            <div>
-              <h2 id="detailHeading">Message details</h2>
-              <span class="status-pill" id="detailStatusBadge"></span>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
-          </div>
-
-          <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
-
-          <dl class="detail-grid" id="detailMetaGrid"></dl>
-
-          <div class="form-field">
-            <label>Message</label>
-            <p class="message-body-text" id="detailMessageText"></p>
-          </div>
-
-          <h3>Status actions</h3>
-          <div class="action-row" id="statusActionsRow"></div>
-
-          <div class="confirm-box" id="statusConfirmBox" hidden>
-            <p id="statusConfirmText"></p>
-            <div class="action-row">
-              <button type="button" class="btn btn-danger btn-sm" id="statusConfirmYesBtn">Confirm</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="statusConfirmNoBtn">Cancel</button>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label for="detailNoteInput">Add internal note (max 1000 characters)</label>
-            <textarea id="detailNoteInput" rows="3" maxlength="1000"></textarea>
-            <div class="action-row">
-              <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
-            </div>
-          </div>
-
-          <div class="reply-box">
-            <h3>Copy reply</h3>
-            <div class="form-grid-2">
-              <div class="form-field">
-                <label for="replyTemplateSelect">Template</label>
-                <select id="replyTemplateSelect"></select>
+        <!-- View Inquiry Modal (#detailPanel kept on backdrop for compatibility) -->
+        <div class="admin-modal-backdrop" id="detailPanel" hidden tabindex="-1">
+          <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+            <div class="admin-modal-head">
+              <div>
+                <h2 id="detailHeading">Inquiry details</h2>
+                <span class="status-pill" id="detailStatusBadge"></span>
               </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
+            </div>
+
+            <div class="admin-modal-body">
+              <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
+              <dl class="detail-kv-grid" id="detailMetaGrid"></dl>
+
               <div class="form-field">
-                <label>&nbsp;</label>
-                <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
+                <div class="panel-head-row">
+                  <label>Message</label>
+                  <button type="button" class="btn btn-secondary btn-sm" id="copyMessageBtn">Copy message</button>
+                </div>
+                <p class="message-body-text" id="detailMessageText"></p>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="detailStatusSelect">Status</label>
+                  <div class="action-row">
+                    <select id="detailStatusSelect" class="filter-select"></select>
+                    <button type="button" class="btn btn-primary btn-sm" id="updateStatusBtn">Update</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="detailNoteInput">Internal note (max 1000)</label>
+                  <div class="action-row">
+                    <input type="text" id="detailNoteInput" maxlength="1000">
+                    <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="reply-box">
+                <h3>Copy reply</h3>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="replyTemplateSelect">Template</label>
+                    <select id="replyTemplateSelect"></select>
+                  </div>
+                  <div class="form-field">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="replyPreviewText">Preview (plain text)</label>
+                  <textarea id="replyPreviewText" rows="3" readonly></textarea>
+                </div>
+              </div>
+
+              <div>
+                <h3>History</h3>
+                <div class="timeline-list" id="detailHistoryList"></div>
               </div>
             </div>
-            <div class="form-field">
-              <label for="replyPreviewText">Preview (plain text)</label>
-              <textarea id="replyPreviewText" rows="4" readonly></textarea>
+
+            <div class="admin-modal-foot">
+              <button type="button" class="btn btn-danger btn-sm" id="modalDeleteBtn">Delete inquiry</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="modalFooterCloseBtn">Close</button>
             </div>
           </div>
-
-          <h3>History</h3>
-          <div class="timeline-list" id="detailHistoryList"></div>
-        </section>
+        </div>
       </main>
     </div>
   </div>
 
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
-
   <script type="module" src="/admin/js/messages.js"></script>
 </body>
 </html>

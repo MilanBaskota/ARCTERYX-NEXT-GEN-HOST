@@ -12,6 +12,7 @@ const { writeStaff, hashPassword, createStaffRecord } = require("../lib/staff");
 const { createAdminAuthRouter } = require("../lib/adminAuthRoute");
 const { createAdminRequestsRouter } = require("../lib/adminRequestsRoute");
 const { createAdminMessagesRouter } = require("../lib/adminMessagesRoute");
+const { createAdminPaymentsRouter } = require("../lib/adminPaymentsRoute");
 const { createAdminDashboardRouter } = require("../lib/adminDashboardRoute");
 const { verifyAdminSession, requireAdminSession } = require("../lib/adminSession");
 
@@ -154,6 +155,13 @@ async function run() {
     isProd: false,
     messagesFile: path.join(tmpDir, "contact.jsonl"),
     stateFile: path.join(tmpDir, "contact-state.json"),
+    auditFile,
+  }));
+  app.use("/api/admin/payments", requireAdminSession({ staffFile }), createAdminPaymentsRouter({
+    isProd: false,
+    paymentsFile: path.join(tmpDir, "payments.json"),
+    requestsFile: path.join(tmpDir, "requests.jsonl"),
+    reqStateFile: path.join(tmpDir, "request-state.json"),
     auditFile,
   }));
   app.use("/api/admin/dashboard", requireAdminSession({ staffFile }), createAdminDashboardRouter({
@@ -366,6 +374,13 @@ async function run() {
       isProd: false,
       messagesFile: path.join(tmpDir, "contact.jsonl"),
       stateFile: path.join(tmpDir, "contact-state.json"),
+      auditFile,
+    }));
+    app2.use("/api/admin/payments", requireAdminSession({ staffFile }), createAdminPaymentsRouter({
+      isProd: false,
+      paymentsFile: path.join(tmpDir, "payments.json"),
+      requestsFile: path.join(tmpDir, "requests.jsonl"),
+      reqStateFile: path.join(tmpDir, "request-state.json"),
       auditFile,
     }));
     app2.use("/api/admin/dashboard", requireAdminSession({ staffFile }), createAdminDashboardRouter({

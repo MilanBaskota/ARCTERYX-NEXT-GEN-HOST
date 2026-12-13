@@ -1,72 +1,88 @@
-/**
- * Single Article Page Script (article.html)
- * Reads ?slug= from the URL, loads the article via api.js, renders safe escaped blocks,
- * updates document title/description, and handles the local helpfulness prompt.
- */
-
-import { getArticle } from "../api.js";
-import { renderContentBlocks } from "../ui/blocks.js";
+import { getArticle, getArticles, submitArticleHelpful } from "../api.js";
+import { renderBlocks } from "../ui/blocks.js";
+import { escapeHtml } from "../ui/escape.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
-function updatePageMeta(article) {
-  document.title = `${article.title} — Knowledge Base — ARCTERYX | NEXT-GEN HOST`;
-  const desc = document.querySelector('meta[name="description"]');
-  if (desc && article.summary) {
-    desc.setAttribute("content", article.summary);
+function estimateReadMinutes(article) {
+  const blocks = Array.isArray(article?.blocks) ? article.blocks : [];
+  let words = String(article?.summary || "").split(/\s+/).filter(Boolean).length;
+  for (const b of blocks) {
+    if (b?.text) words += String(b.text).split(/\s+/).filter(Boolean).length;
+    if (Array.isArray(b?.items)) words += b.items.join(" ").split(/\s+/).filter(Boolean).length;
   }
-}
-
-// Show a thank-you note when either helpful button is clicked (no network or storage)
-function bindHelpfulButtons() {
-  const group = document.getElementById("helpfulButtons");
-  const thanks = document.getElementById("helpfulThanks");
-  if (!group || !thanks) return;
-
-  group.querySelectorAll("[data-helpful]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      group.hidden = true;
-      thanks.hidden = false;
-    });
-  });
+  return Math.max(1, Math.ceil(words / 180));
 }
 
 async function initArticlePage() {
   initScrollReveals();
-  bindHelpfulButtons();
-
   const params = new URLSearchParams(window.location.search);
-  const slug = (params.get("slug") || "").trim();
+  const slug = params.get("slug") || "";
 
   const bodyWrap = document.getElementById("articleBodyWrap");
   const notFound = document.getElementById("articleNotFound");
-  if (!bodyWrap || !notFound) return;
-
-  if (!slug) {
-    notFound.hidden = false;
-    return;
-  }
 
   let article = null;
+  let allArticles = [];
   try {
-    article = await getArticle(slug);
+    [article, allArticles] = await Promise.all([getArticle(slug), getArticles()]);
   } catch {
     article = null;
   }
 
   if (!article) {
-    document.title = "Article Not Found — ARCTERYX | NEXT-GEN HOST";
-    notFound.hidden = false;
+    if (bodyWrap) bodyWrap.hidden = true;
+    if (notFound) notFound.hidden = false;
     return;
   }
 
-  updatePageMeta(article);
+  document.title = `${article.title} — ARCTERYX | NEXT-GEN HOST`;
   document.getElementById("articleCategory").textContent = article.category || "General";
-  document.getElementById("articleUpdated").textContent = article.updated ? `Updated ${article.updated}` : "";
+  document.getElementById("articleUpdated").textContent = `${estimateReadMinutes(article)} min read · Updated ${article.updated || ""}`;
   document.getElementById("articleTitle").textContent = article.title;
   document.getElementById("articleSummary").textContent = article.summary || "";
-  renderContentBlocks(document.getElementById("articleBlocks"), article.blocks);
+  renderBlocks(document.getElementById("articleBlocks"), article.blocks || []);
 
-  bodyWrap.hidden = false;
+  // Related articles (same category or other guides)
+  const relatedWrap = document.getElementById("relatedArticlesWrap");
+  const relatedGrid = document.getElementById("relatedArticlesGrid");
+  if (relatedWrap && relatedGrid) {
+    const related = allArticles
+      .filter((a) => a && a.slug !== article.slug)
+      .sort((a, b) => (a.category === article.category ? -1 : 1) - (b.category === article.category ? -1 : 1))
+      .slice(0, 3);
+    if (related.length > 0) {
+      relatedGrid.innerHTML = related
+        .map(
+          (r) => `
+          <a href="/article.html?slug=${encodeURIComponent(r.slug)}" class="card related-article-card">
+            <span class="badge">${escapeHtml(r.category || "General")}</span>
+            <h3>${escapeHtml(r.title)}</h3>
+          </a>
+        `
+        )
+        .join("");
+      relatedWrap.hidden = false;
+    }
+  }
+
+  // "Was this helpful?" POST feedback
+  const buttonsWrap = document.getElementById("helpfulButtons");
+  const thanksEl = document.getElementById("helpfulThanks");
+  buttonsWrap?.querySelectorAll("[data-helpful]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const isYes = btn.getAttribute("data-helpful") === "yes";
+      buttonsWrap.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+      try {
+        await submitArticleHelpful(article.slug, isYes);
+      } catch {
+        // Non-fatal
+      }
+      if (thanksEl) thanksEl.hidden = false;
+    });
+  });
+
+  if (bodyWrap) bodyWrap.hidden = false;
+  if (notFound) notFound.hidden = true;
 }
 
 initArticlePage();

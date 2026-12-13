@@ -52,3 +52,41 @@
   gap: var(--space-3);
   margin-top: auto;
 }
+
+.location-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.location-tips-card {
+  margin-top: var(--space-4);
+}
+
+.ping-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+}
+
+.ping-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ping-metric span {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.ping-metric strong {
+  font-size: 1.2rem;
+}

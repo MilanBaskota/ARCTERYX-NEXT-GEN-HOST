@@ -1,23 +1,24 @@
 import { adminFetch } from "./adminFetch.js";
+import { confirmModal } from "./confirm.js";
 import { escapeMentions } from "./escape.js";
 import { initAdminShell, updateMessagesNavBadge } from "./shell.js";
 import { showToast } from "./toast.js";
 
-const STATUS_LABELS = [
+const STATUS_TABS = [
   { key: "all", label: "All" },
-  { key: "new", label: "New" },
-  { key: "in_progress", label: "In progress" },
-  { key: "answered", label: "Answered" },
+  { key: "new", label: "Unread" },
+  { key: "in_progress", label: "Read" },
+  { key: "answered", label: "Replied" },
   { key: "closed", label: "Closed" },
   { key: "spam", label: "Spam" },
 ];
 
-const STATUS_ICONS = {
-  new: "●",
-  in_progress: "◐",
-  answered: "✓",
-  closed: "■",
-  spam: "⊘",
+const DISPLAY_STATUS = {
+  new: "Unread",
+  in_progress: "Read",
+  answered: "Replied",
+  closed: "Closed",
+  spam: "Spam",
 };
 
 let activeStatus = "all";
@@ -30,8 +31,10 @@ const PAGE_LIMIT = 25;
 let currentDetail = null;
 let lastTriggerEl = null;
 let templates = [];
-let pendingConfirmStatus = null;
+let canWrite = false;
 
+const summaryTextEl = document.getElementById("inquiriesSummaryText");
+const refreshBtn = document.getElementById("refreshMessagesBtn");
 const statusTabsEl = document.getElementById("statusTabs");
 const categoryFilter = document.getElementById("categoryFilter");
 const searchInput = document.getElementById("messageSearchInput");
@@ -47,13 +50,13 @@ const detailStatusBadge = document.getElementById("detailStatusBadge");
 const detailErrorBox = document.getElementById("detailErrorBox");
 const detailMetaGrid = document.getElementById("detailMetaGrid");
 const detailMessageText = document.getElementById("detailMessageText");
-const statusActionsRow = document.getElementById("statusActionsRow");
-const statusConfirmBox = document.getElementById("statusConfirmBox");
-const statusConfirmText = document.getElementById("statusConfirmText");
+const detailStatusSelect = document.getElementById("detailStatusSelect");
+const updateStatusBtn = document.getElementById("updateStatusBtn");
 const detailNoteInput = document.getElementById("detailNoteInput");
 const detailHistoryList = document.getElementById("detailHistoryList");
 const replyTemplateSelect = document.getElementById("replyTemplateSelect");
 const replyPreviewText = document.getElementById("replyPreviewText");
+const modalDeleteBtn = document.getElementById("modalDeleteBtn");
 
 function formatShortDate(iso) {
   if (!iso) return "—";
@@ -62,19 +65,9 @@ function formatShortDate(iso) {
   return d.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
 }
 
-function formatAge(iso) {
-  const ms = Date.now() - Date.parse(iso);
-  if (!Number.isFinite(ms) || ms < 0) return "just now";
-  const mins = Math.floor(ms / 60000);
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 48) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
-}
-
 function renderStatusTabs(counts = {}) {
   statusTabsEl.textContent = "";
-  STATUS_LABELS.forEach(({ key, label }) => {
+  STATUS_TABS.forEach(({ key, label }) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `tab-btn${activeStatus === key ? " is-active" : ""}`;
@@ -91,20 +84,13 @@ function renderStatusTabs(counts = {}) {
   });
 }
 
-function makeCell(text, className = "") {
-  const td = document.createElement("td");
-  if (className) td.className = className;
-  td.textContent = text == null ? "" : String(text);
-  return td;
-}
-
 function renderMessagesTable(items) {
   tbodyEl.textContent = "";
   if (!items.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 7;
-    td.textContent = "No messages match this filter.";
+    td.colSpan = 6;
+    td.textContent = "No inquiries match this filter.";
     tr.appendChild(td);
     tbodyEl.appendChild(tr);
     return;
@@ -113,188 +99,192 @@ function renderMessagesTable(items) {
   items.forEach((item) => {
     const tr = document.createElement("tr");
 
-    const refTd = document.createElement("td");
+    // Sender (name + reference button)
+    const senderTd = document.createElement("td");
+    const nameStrong = document.createElement("strong");
+    nameStrong.textContent = item.name || "—";
+    senderTd.appendChild(nameStrong);
+    const refDiv = document.createElement("div");
     const refBtn = document.createElement("button");
     refBtn.type = "button";
     refBtn.className = "btn-link mono";
     refBtn.textContent = item.reference;
     refBtn.addEventListener("click", () => openDetail(item.reference, refBtn));
-    refTd.appendChild(refBtn);
-    tr.appendChild(refTd);
+    refDiv.appendChild(refBtn);
+    senderTd.appendChild(refDiv);
+    tr.appendChild(senderTd);
 
-    tr.appendChild(makeCell(formatShortDate(item.createdAt)));
-    tr.appendChild(makeCell(item.name));
-    tr.appendChild(makeCell(item.email));
+    // Contact
+    const contactTd = document.createElement("td");
+    contactTd.textContent = item.email || "—";
+    tr.appendChild(contactTd);
 
-    const catTd = document.createElement("td");
+    // Subject (category + abuse badge)
+    const subjTd = document.createElement("td");
     if (item.abuseReport) {
       const badge = document.createElement("span");
       badge.className = "abuse-badge";
-      badge.textContent = "⚠ Abuse report";
-      catTd.appendChild(badge);
+      badge.textContent = "Abuse report";
+      subjTd.appendChild(badge);
     } else {
-      catTd.textContent = item.category || "—";
+      subjTd.textContent = item.category || "—";
     }
-    tr.appendChild(catTd);
+    tr.appendChild(subjTd);
 
+    // Date received
+    const dateTd = document.createElement("td");
+    dateTd.textContent = formatShortDate(item.createdAt);
+    tr.appendChild(dateTd);
+
+    // Status badge
     const statusTd = document.createElement("td");
     const pill = document.createElement("span");
     pill.className = `status-pill status-pill--${item.status}`;
-    const icon = STATUS_ICONS[item.status] || "•";
-    pill.textContent = `${icon} ${item.status.replace(/_/g, " ")}`;
+    pill.textContent = DISPLAY_STATUS[item.status] || item.status;
     statusTd.appendChild(pill);
     tr.appendChild(statusTd);
 
-    const ageTd = document.createElement("td");
-    const ageSpan = document.createElement("span");
-    ageSpan.textContent = formatAge(item.createdAt);
-    ageTd.appendChild(ageSpan);
+    // Actions (View + Trash)
+    const actTd = document.createElement("td");
+    const row = document.createElement("div");
+    row.className = "action-row";
 
-    if (item.overdueReply) {
-      const flag = document.createElement("span");
-      flag.className = "overdue-badge";
-      flag.textContent = "⚠ Reply overdue (>8h)";
-      ageTd.appendChild(document.createTextNode(" "));
-      ageTd.appendChild(flag);
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.className = "btn btn-secondary btn-sm";
+    viewBtn.textContent = "View";
+    viewBtn.addEventListener("click", () => openDetail(item.reference, viewBtn));
+    row.appendChild(viewBtn);
+
+    if (canWrite) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => deleteMessage(item.reference));
+      row.appendChild(delBtn);
     }
-    tr.appendChild(ageTd);
 
+    actTd.appendChild(row);
+    tr.appendChild(actTd);
     tbodyEl.appendChild(tr);
   });
 }
 
 async function loadMessages() {
   const params = new URLSearchParams({
+    status: activeStatus,
+    category: activeCategory,
+    q: searchQuery,
     page: String(currentPage),
     limit: String(PAGE_LIMIT),
   });
-  if (activeStatus !== "all") params.set("status", activeStatus);
-  if (activeCategory !== "all") params.set("category", activeCategory);
-  if (searchQuery) params.set("q", searchQuery);
-
   const data = await adminFetch(`/api/admin/messages?${params.toString()}`, { method: "GET" });
-  renderStatusTabs(data.counts || {});
+
+  totalItems = data.total || 0;
+  const counts = data.counts || {};
+  const totalAll = counts.all || 0;
+  const unreadCount = counts.new || 0;
+  const showingCount = (data.items || []).length;
+  if (summaryTextEl) {
+    summaryTextEl.textContent = `${totalAll} total (${unreadCount} unread) · Showing ${showingCount}`;
+  }
+
+  renderStatusTabs(counts);
   renderMessagesTable(data.items || []);
-  updateMessagesNavBadge(data?.counts?.new || 0);
+  updateMessagesNavBadge(unreadCount);
 
   if (data.corruptCount > 0) {
-    corruptNotice.textContent = `Warning: ${data.corruptCount} malformed line(s) in contact.jsonl were skipped.`;
+    corruptNotice.textContent = `${data.corruptCount} malformed line(s) in contact.jsonl were skipped.`;
     corruptNotice.hidden = false;
   } else {
     corruptNotice.hidden = true;
   }
 
-  totalItems = data.total || 0;
   const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_LIMIT));
   pageInfoText.textContent = `Page ${currentPage} of ${totalPages} (${totalItems} total)`;
   prevPageBtn.disabled = currentPage <= 1;
   nextPageBtn.disabled = currentPage >= totalPages;
 }
 
-function addDetailField(label, value, { copyButton = false } = {}) {
-  const div = document.createElement("div");
-  div.className = "detail-item";
+function addDetailField(label, value, { isEmail = false } = {}) {
   const dt = document.createElement("dt");
   dt.textContent = label;
   const dd = document.createElement("dd");
-  const textVal = value == null || value === "" ? "—" : String(value);
-
-  if (copyButton && value) {
-    const row = document.createElement("span");
-    row.className = "inline-copy-row";
-    const span = document.createElement("span");
-    span.textContent = textVal;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn btn-secondary btn-sm";
-    btn.textContent = "Copy email";
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(textVal);
-        showToast("Email copied.");
-      } catch {
-        showToast("Copy failed.", "error");
-      }
-    });
-    row.appendChild(span);
-    row.appendChild(btn);
-    dd.appendChild(row);
+  if (isEmail && value) {
+    const a = document.createElement("a");
+    a.href = `mailto:${value}`;
+    a.className = "btn-link";
+    a.textContent = value;
+    dd.appendChild(a);
   } else {
-    dd.textContent = textVal;
+    dd.textContent = value || "—";
   }
-
-  div.appendChild(dt);
-  div.appendChild(dd);
-  detailMetaGrid.appendChild(div);
-}
-
-function fillTemplateText(body, item) {
-  const map = {
-    name: escapeMentions(item.name || ""),
-    reference: escapeMentions(item.reference || ""),
-    category: escapeMentions(item.category || ""),
-  };
-  return String(body || "").replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (_, key) =>
-    Object.prototype.hasOwnProperty.call(map, key) ? map[key] : ""
-  );
+  detailMetaGrid.appendChild(dt);
+  detailMetaGrid.appendChild(dd);
 }
 
 function updateReplyPreview() {
   if (!currentDetail) return;
   const tpl = templates.find((t) => t.id === replyTemplateSelect.value) || templates[0];
-  replyPreviewText.value = tpl ? fillTemplateText(tpl.body, currentDetail) : "";
+  if (!tpl) {
+    replyPreviewText.value = "";
+    return;
+  }
+  const safeName = escapeMentions(currentDetail.name || "");
+  const text = String(tpl.body || "")
+    .replace(/\{\{name\}\}/g, safeName)
+    .replace(/\{\{reference\}\}/g, currentDetail.reference || "")
+    .replace(/\{\{plan\}\}/g, "")
+    .replace(/\{\{price\}\}/g, "")
+    .replace(/\{\{currency\}\}/g, "");
+  replyPreviewText.value = text;
 }
 
 function renderDetail(item) {
   currentDetail = item;
   detailErrorBox.hidden = true;
-  statusConfirmBox.hidden = true;
-  pendingConfirmStatus = null;
-
-  detailHeading.textContent = `Message ${item.reference}`;
+  detailHeading.textContent = `Inquiry ${item.reference}`;
   detailStatusBadge.className = `status-pill status-pill--${item.status}`;
-  const icon = STATUS_ICONS[item.status] || "•";
-  detailStatusBadge.textContent = `${icon} ${item.status.replace(/_/g, " ")}`;
+  detailStatusBadge.textContent = DISPLAY_STATUS[item.status] || item.status;
 
   detailMetaGrid.textContent = "";
-  addDetailField("Name", item.name);
-  addDetailField("Email", item.email, { copyButton: true });
-  addDetailField("Category", item.abuseReport ? "⚠ Abuse report" : item.category);
+  addDetailField("Sender", item.name);
+  addDetailField("Contact", item.email, { isEmail: true });
+  addDetailField("Subject", item.abuseReport ? "Abuse report" : item.category);
   addDetailField("Server name", item.serverName);
-  addDetailField("Created", formatShortDate(item.createdAt));
+  addDetailField("Date received", formatShortDate(item.createdAt));
 
   detailMessageText.textContent = item.message || "";
 
-  statusActionsRow.textContent = "";
+  detailStatusSelect.textContent = "";
   const allowed = Array.isArray(item.allowedMoves) ? item.allowedMoves : [];
+  const curOpt = document.createElement("option");
+  curOpt.value = item.status;
+  curOpt.textContent = DISPLAY_STATUS[item.status] || item.status;
+  detailStatusSelect.appendChild(curOpt);
   allowed.forEach((nextStatus) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = nextStatus === "closed" || nextStatus === "spam" ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
-    btn.textContent = `Mark ${nextStatus.replace(/_/g, " ")}`;
-    btn.addEventListener("click", () => {
-      if (nextStatus === "closed" || nextStatus === "spam") {
-        pendingConfirmStatus = nextStatus;
-        statusConfirmText.textContent = `Are you sure you want to mark ${item.reference} as ${nextStatus}?`;
-        statusConfirmBox.hidden = false;
-      } else {
-        submitPatch({ status: nextStatus });
-      }
-    });
-    statusActionsRow.appendChild(btn);
+    const opt = document.createElement("option");
+    opt.value = nextStatus;
+    opt.textContent = DISPLAY_STATUS[nextStatus] || nextStatus;
+    detailStatusSelect.appendChild(opt);
   });
+  detailStatusSelect.value = item.status;
+  if (updateStatusBtn) updateStatusBtn.disabled = !canWrite || allowed.length === 0;
+  if (modalDeleteBtn) modalDeleteBtn.hidden = !canWrite;
 
   detailHistoryList.textContent = "";
   const history = Array.isArray(item.history) ? item.history : [];
   if (!history.length) {
     const p = document.createElement("p");
+    p.className = "muted-text";
     p.textContent = "No status changes yet.";
     detailHistoryList.appendChild(p);
   } else {
     history.forEach((h) => {
       const div = document.createElement("div");
       div.className = "timeline-entry";
-      const summary = `${formatShortDate(h.at)} · ${h.from} → ${h.to} (by ${h.by})`;
+      const summary = `${formatShortDate(h.at)} · ${h.from} -> ${h.to} (by ${h.by})`;
       div.textContent = h.note ? `${summary} — ${h.note}` : summary;
       detailHistoryList.appendChild(div);
     });
@@ -312,14 +302,29 @@ function renderDetail(item) {
 async function openDetail(reference, triggerEl) {
   lastTriggerEl = triggerEl || document.activeElement;
   const res = await adminFetch(`/api/admin/messages/${encodeURIComponent(reference)}`, { method: "GET" });
-  renderDetail(res.item);
+  let item = res.item;
+
+  // Auto-mark unread (new) as read (in_progress) when opened
+  if (canWrite && item && item.status === "new" && Array.isArray(item.allowedMoves) && item.allowedMoves.includes("in_progress")) {
+    try {
+      const patched = await adminFetch(`/api/admin/messages/${encodeURIComponent(reference)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: "in_progress", expectedVersion: item.stateVersion }),
+      });
+      item = patched.item;
+      loadMessages().catch(() => {});
+    } catch {
+      // Keep original item if auto-read fails
+    }
+  }
+
+  renderDetail(item);
 }
 
 function closeDetail() {
   detailPanel.hidden = true;
   currentDetail = null;
   detailNoteInput.value = "";
-  statusConfirmBox.hidden = true;
   if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
     lastTriggerEl.focus();
   }
@@ -340,10 +345,33 @@ async function submitPatch({ status, note }) {
     renderDetail(res.item);
     detailNoteInput.value = "";
     await loadMessages();
-    showToast("Message updated.");
+    showToast("Inquiry updated.");
   } catch (err) {
-    detailErrorBox.textContent = err.message || "Could not update message.";
+    detailErrorBox.textContent = err.message || "Could not update inquiry.";
     detailErrorBox.hidden = false;
+  }
+}
+
+async function deleteMessage(reference) {
+  const ok = await confirmModal({
+    title: "Delete inquiry",
+    message: `Are you sure you want to permanently delete ${reference}?`,
+    confirmLabel: "Delete",
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    await adminFetch(`/api/admin/messages/${encodeURIComponent(reference)}`, {
+      method: "DELETE",
+      body: "{}",
+    });
+    if (currentDetail && currentDetail.reference === reference) {
+      closeDetail();
+    }
+    showToast("Inquiry deleted.");
+    await loadMessages();
+  } catch (err) {
+    showToast(err.message || "Failed to delete inquiry.", "error");
   }
 }
 
@@ -361,6 +389,7 @@ async function loadTemplates() {
 }
 
 function bindEvents() {
+  refreshBtn?.addEventListener("click", () => loadMessages().catch(() => {}));
   categoryFilter.addEventListener("change", () => {
     activeCategory = categoryFilter.value;
     currentPage = 1;
@@ -384,46 +413,55 @@ function bindEvents() {
     }
   });
   nextPageBtn.addEventListener("click", () => {
-    const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_LIMIT));
-    if (currentPage < totalPages) {
-      currentPage += 1;
-      loadMessages();
-    }
+    currentPage += 1;
+    loadMessages();
   });
 
-  document.getElementById("closeDetailBtn").addEventListener("click", closeDetail);
+  document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+  document.getElementById("modalFooterCloseBtn")?.addEventListener("click", closeDetail);
+  detailPanel?.addEventListener("click", (e) => {
+    if (e.target === detailPanel) closeDetail();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !detailPanel.hidden) {
       closeDetail();
     }
   });
 
-  document.getElementById("statusConfirmYesBtn").addEventListener("click", () => {
-    if (pendingConfirmStatus) {
-      const next = pendingConfirmStatus;
-      pendingConfirmStatus = null;
-      statusConfirmBox.hidden = true;
-      submitPatch({ status: next });
+  updateStatusBtn?.addEventListener("click", async () => {
+    if (!currentDetail) return;
+    const nextStatus = detailStatusSelect.value;
+    if (!nextStatus || nextStatus === currentDetail.status) return;
+    if (nextStatus === "closed" || nextStatus === "spam") {
+      const ok = await confirmModal({
+        title: `Mark as ${DISPLAY_STATUS[nextStatus] || nextStatus}`,
+        message: `Are you sure you want to mark ${currentDetail.reference} as ${DISPLAY_STATUS[nextStatus] || nextStatus}?`,
+        confirmLabel: "Confirm",
+        danger: true,
+      });
+      if (!ok) return;
     }
-  });
-  document.getElementById("statusConfirmNoBtn").addEventListener("click", () => {
-    pendingConfirmStatus = null;
-    statusConfirmBox.hidden = true;
+    submitPatch({ status: nextStatus });
   });
 
-  document.getElementById("saveNoteBtn").addEventListener("click", () => {
+  document.getElementById("saveNoteBtn")?.addEventListener("click", () => {
     const note = detailNoteInput.value.trim();
-    if (!note) {
-      detailErrorBox.textContent = "Please enter a note first.";
-      detailErrorBox.hidden = false;
-      return;
-    }
+    if (!note) return;
     submitPatch({ note });
   });
 
-  replyTemplateSelect.addEventListener("change", updateReplyPreview);
+  document.getElementById("copyMessageBtn")?.addEventListener("click", async () => {
+    if (!currentDetail) return;
+    try {
+      await navigator.clipboard.writeText(currentDetail.message || "");
+      showToast("Message copied to clipboard.");
+    } catch {
+      showToast("Copy failed.", "error");
+    }
+  });
 
-  document.getElementById("copyReplyBtn").addEventListener("click", async () => {
+  replyTemplateSelect.addEventListener("change", updateReplyPreview);
+  document.getElementById("copyReplyBtn")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(replyPreviewText.value || "");
       showToast("Reply copied to clipboard.");
@@ -431,19 +469,25 @@ function bindEvents() {
       showToast("Copy failed.", "error");
     }
   });
+
+  modalDeleteBtn?.addEventListener("click", () => {
+    if (currentDetail) deleteMessage(currentDetail.reference);
+  });
 }
 
 async function init() {
+  const user = await initAdminShell("Inquiries", { subtitle: "Contact messages & abuse reports" });
+  if (user?.forbidden) return;
+  canWrite = Array.isArray(user?.permissions) && user.permissions.includes("messages.write");
+
   const params = new URLSearchParams(window.location.search);
   const initialStatus = params.get("status");
-  if (initialStatus && STATUS_LABELS.some((s) => s.key === initialStatus)) {
+  if (initialStatus && STATUS_TABS.some((s) => s.key === initialStatus)) {
     activeStatus = initialStatus;
   }
-  await initAdminShell("Messages");
+
   bindEvents();
-  await Promise.all([loadMessages(), loadTemplates()]);
+  await Promise.all([loadMessages(), loadTemplates().catch(() => {})]);
 }
 
-init().catch((err) => {
-  showToast(err.message || "Failed to load messages.", "error");
-});
+init().catch((err) => showToast(err.message || "Failed to load inquiries.", "error"));

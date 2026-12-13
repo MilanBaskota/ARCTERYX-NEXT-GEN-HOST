@@ -20,6 +20,7 @@ const { createAdminCustomersRouter } = require("./lib/adminCustomersRoute");
 const { createAdminServersRouter } = require("./lib/adminServersRoute");
 const { createAdminCapacityRouter } = require("./lib/adminCapacityRoute");
 const { createAdminContentRouter } = require("./lib/adminContentRoute");
+const { createAdminPopupsRouter } = require("./lib/adminPopupsRoute");
 const { createAdminBackupRouter } = require("./lib/adminBackupRoute");
 const { createAdminStaffRouter } = require("./lib/adminStaffRoute");
 const { createAdminAuditRouter } = require("./lib/adminAuditRoute");
@@ -28,8 +29,12 @@ const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession"
 const {
   createJsonRateLimiter,
   rejectUnexpectedMethods,
+  requireJsonContentType,
   jsonBodyErrorHandler,
 } = require("./lib/security");
+const { isAllowedOrigin } = require("./lib/requestsRoute");
+const { withFileLock } = require("./lib/stateStore");
+const { writeStaffAtomic } = require("./lib/staff");
 const {
   PUBLIC_COLLECTION_SERIALIZERS,
   serializeActivePopups,
@@ -183,6 +188,7 @@ app.use("/api/admin/customers", requireAdminSession(), createAdminCustomersRoute
 app.use("/api/admin/servers", requireAdminSession(), createAdminServersRouter({ isProd: IS_PROD }));
 app.use("/api/admin/capacity", requireAdminSession(), createAdminCapacityRouter({ isProd: IS_PROD }));
 app.use("/api/admin/content", requireAdminSession(), createAdminContentRouter({ isProd: IS_PROD }));
+app.use("/api/admin/popups", requireAdminSession(), createAdminPopupsRouter({ isProd: IS_PROD }));
 app.use("/api/admin/backup", requireAdminSession(), createAdminBackupRouter({ isProd: IS_PROD }));
 app.use("/api/admin/staff", requireAdminSession(), createAdminStaffRouter({ isProd: IS_PROD }));
 app.use("/api/admin/audit", requireAdminSession(), createAdminAuditRouter({ isProd: IS_PROD }));
@@ -210,6 +216,57 @@ function isAccountsEnabled() {
     return false;
   }
 }
+
+const pingIpLimiter = createJsonRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: "Too many ping requests. Please wait a moment.",
+});
+
+const helpfulIpLimiter = createJsonRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  message: "Too many feedback submissions. Please try again later.",
+});
+
+app.get("/api/public/ping", pingIpLimiter, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  return res.status(204).end();
+});
+
+app.post("/api/public/articles/helpful", helpfulIpLimiter, requireJsonContentType, async (req, res, next) => {
+  const origin = req.get("origin");
+  if (!isAllowedOrigin(origin, IS_PROD)) {
+    return res.status(403).json({ error: { code: "FORBIDDEN_ORIGIN", message: "Request origin is not allowed." } });
+  }
+  const slug = typeof req.body?.slug === "string" ? req.body.slug.trim() : "";
+  const helpful = req.body?.helpful === true;
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
+    return res.status(400).json({ error: { code: "VALIDATION", message: "Invalid article slug." } });
+  }
+  const countsFile = path.join(DATA_DIR, "private", "article-helpful.json");
+  try {
+    const counts = await withFileLock(countsFile, async () => {
+      let current = {};
+      if (fs.existsSync(countsFile)) {
+        try {
+          current = JSON.parse(fs.readFileSync(countsFile, "utf8")) || {};
+        } catch {
+          current = {};
+        }
+      }
+      const entry = current[slug] && typeof current[slug] === "object" ? current[slug] : { yes: 0, no: 0 };
+      if (helpful) entry.yes = (entry.yes || 0) + 1;
+      else entry.no = (entry.no || 0) + 1;
+      current[slug] = entry;
+      await writeStaffAtomic(current, countsFile);
+      return entry;
+    });
+    return res.json({ ok: true, counts });
+  } catch (err) {
+    return next(err);
+  }
+});
 
 // Public API: GET-only, short CDN cache so Cloudflare absorbs repeat traffic
 app.use("/api/public", rejectUnexpectedMethods(["GET"]), (req, res, next) => {
@@ -256,7 +313,9 @@ app.get("/api/public/settings", (req, res, next) => {
 app.get("/api/public/site-popups", (req, res, next) => {
   try {
     const raw = readDataJson("popups");
-    return res.json(serializeActivePopups(raw || [], Date.now(), "Asia/Kathmandu"));
+    const announcements = readDataJson("announcements") || [];
+    const plans = readDataJson("plans") || [];
+    return res.json(serializeActivePopups(raw || [], Date.now(), "Asia/Kathmandu", { announcements, plans }));
   } catch (err) {
     return next(err);
   }

@@ -1,4 +1,5 @@
 import { adminFetch } from "./adminFetch.js";
+import { escapeHtml } from "./escape.js";
 import { initAdminShell, updateMessagesNavBadge, updateRequestsNavBadge } from "./shell.js";
 
 const REFRESH_INTERVAL_MS = 60 * 1000;
@@ -10,27 +11,32 @@ const errorText = document.getElementById("dashboardErrorText");
 const retryBtn = document.getElementById("retryDashboardBtn");
 const attentionStrip = document.getElementById("attentionStrip");
 const attentionList = document.getElementById("attentionList");
-
-const requestsSummaryRow = document.getElementById("requestsSummaryRow");
-const requestsFlagsText = document.getElementById("requestsFlagsText");
-const messagesSummaryRow = document.getElementById("messagesSummaryRow");
-const messagesFlagsText = document.getElementById("messagesFlagsText");
-const catalogSummaryList = document.getElementById("catalogSummaryList");
+const statCardsGrid = document.getElementById("statCardsGrid");
+const quickActionsList = document.getElementById("quickActionsList");
+const healthCard = document.getElementById("healthCard");
 const healthSummaryList = document.getElementById("healthSummaryList");
-const paymentsCardBody = document.getElementById("paymentsCardBody");
-const renewalsCardBody = document.getElementById("renewalsCardBody");
-const capacityCardBody = document.getElementById("capacityCardBody");
-const recentActivityList = document.getElementById("recentActivityList");
 
-function makeStatLink(href, label, count) {
-  const a = document.createElement("a");
-  a.href = href;
-  a.className = "dash-stat-link";
-  a.textContent = `${label}: ${count}`;
-  return a;
-}
+const recentMessagesPanel = document.getElementById("recentMessagesPanel");
+const recentMessagesList = document.getElementById("recentMessagesList");
+const recentRequestsPanel = document.getElementById("recentRequestsPanel");
+const recentRequestsList = document.getElementById("recentRequestsList");
+const recentPaymentsPanel = document.getElementById("recentPaymentsPanel");
+const recentPaymentsList = document.getElementById("recentPaymentsList");
 
-function makeHealthRow(label, ok, okText = "✓ OK", warnText = "⚠ Needs attention") {
+let userPerms = new Set();
+
+const QUICK_ACTIONS = [
+  { perm: "messages.read", href: "/admin/messages.html", title: "View messages", desc: "Read customer inquiries and abuse reports." },
+  { perm: "requests.read", href: "/admin/requests.html", title: "Review requests", desc: "Process pending server applications." },
+  { perm: "catalog.write", href: "/admin/catalog.html", title: "Edit plans", desc: "Update server plans, specs, and add-ons." },
+  { perm: "payments.write", href: "/admin/payments.html", title: "Record a payment", desc: "Log verified bank, eSewa, or UPI payments." },
+  { perm: "content.write", href: "/admin/content.html", title: "Post an announcement", desc: "Publish site notices and status updates." },
+  { perm: "popups.write", href: "/admin/popups.html", title: "Configure popups", desc: "Manage promotional or notice overlays." },
+  { perm: "faq.write", href: "/admin/content.html", title: "Edit FAQ", desc: "Update frequently asked questions." },
+  { perm: "staff.read", href: "/admin/staff.html", title: "Manage staff", desc: "Assign roles and per-staff permissions." },
+];
+
+function makeHealthRow(label, ok, okText = "OK", warnText = "Needs attention") {
   const row = document.createElement("div");
   row.className = "health-row";
   const lbl = document.createElement("span");
@@ -42,58 +48,62 @@ function makeHealthRow(label, ok, okText = "✓ OK", warnText = "⚠ Needs atten
   return row;
 }
 
+function makeStatCard({ href, icon, value, label, badge = "" }) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.className = "stat-card";
+  a.innerHTML = `
+    <div class="stat-card-top">
+      <span class="stat-icon" aria-hidden="true">${escapeHtml(icon)}</span>
+      ${badge ? `<span class="stat-badge">${escapeHtml(badge)}</span>` : ""}
+    </div>
+    <div class="stat-value">${escapeHtml(String(value))}</div>
+    <div class="stat-label">${escapeHtml(label)}</div>
+  `;
+  return a;
+}
+
+function renderQuickActions() {
+  if (!quickActionsList) return;
+  const visible = QUICK_ACTIONS.filter((qa) => userPerms.has(qa.perm));
+  quickActionsList.innerHTML = visible.length
+    ? visible
+        .map(
+          (qa) => `
+          <a href="${escapeHtml(qa.href)}" class="quick-action-card">
+            <span class="quick-action-title">${escapeHtml(qa.title)}</span>
+            <span class="quick-action-desc">${escapeHtml(qa.desc)}</span>
+          </a>
+        `
+        )
+        .join("")
+    : '<p class="muted-text">No quick actions available for your role.</p>';
+}
+
 function renderAttention(data) {
   attentionList.textContent = "";
   const problems = [];
 
   if (data.requests?.overdueReply > 0) {
-    problems.push({
-      href: "/admin/requests.html?status=new",
-      text: `⚠ ${data.requests.overdueReply} request reply overdue (>8h)`,
-    });
+    problems.push({ href: "/admin/requests.html?status=new", text: `${data.requests.overdueReply} request reply overdue (>8h)` });
   }
   if (data.requests?.overduePayment > 0) {
-    problems.push({
-      href: "/admin/requests.html?status=awaiting_payment",
-      text: `⚠ ${data.requests.overduePayment} payment overdue (>3d)`,
-    });
+    problems.push({ href: "/admin/requests.html?status=awaiting_payment", text: `${data.requests.overduePayment} payment overdue (>3d)` });
   }
   if (data.messages?.openAbuseReports > 0) {
-    problems.push({
-      href: "/admin/messages.html?status=new",
-      text: `⚠ ${data.messages.openAbuseReports} open abuse report(s)`,
-    });
+    problems.push({ href: "/admin/messages.html?status=new", text: `${data.messages.openAbuseReports} open abuse report(s)` });
   }
   if (data.messages?.overdueReply > 0) {
-    problems.push({
-      href: "/admin/messages.html?status=new",
-      text: `⚠ ${data.messages.overdueReply} message reply overdue (>8h)`,
-    });
+    problems.push({ href: "/admin/messages.html?status=new", text: `${data.messages.overdueReply} message reply overdue (>8h)` });
   }
   if (data.dataHealth?.requestsCorruptLines > 0) {
-    problems.push({
-      href: "/admin/requests.html",
-      text: `⚠ ${data.dataHealth.requestsCorruptLines} corrupt line(s) in requests.jsonl`,
-    });
+    problems.push({ href: "/admin/requests.html", text: `${data.dataHealth.requestsCorruptLines} corrupt line(s) in requests.jsonl` });
   }
   if (data.dataHealth?.messagesCorruptLines > 0) {
-    problems.push({
-      href: "/admin/messages.html",
-      text: `⚠ ${data.dataHealth.messagesCorruptLines} corrupt line(s) in contact.jsonl`,
-    });
+    problems.push({ href: "/admin/messages.html", text: `${data.dataHealth.messagesCorruptLines} corrupt line(s) in contact.jsonl` });
   }
   if (data.dataHealth && data.dataHealth.privateFolderWritable === false) {
-    problems.push({
-      href: "/admin/index.html",
-      text: "⚠ Private data folder is not writable",
-    });
-  }
-  if (data.catalog?.plans?.stillPlaceholder > 0 || data.catalog?.addons?.stillPlaceholder > 0) {
-    const totalPl = (data.catalog?.plans?.stillPlaceholder || 0) + (data.catalog?.addons?.stillPlaceholder || 0);
-    problems.push({
-      href: "/admin/catalog.html",
-      text: `⚠ ${totalPl} catalog item(s) still have placeholder prices`,
-    });
+    problems.push({ href: "/admin/index.html", text: "Private data folder is not writable" });
   }
 
   if (!problems.length) {
@@ -111,108 +121,221 @@ function renderAttention(data) {
   attentionStrip.hidden = false;
 }
 
-function renderDashboard(data) {
-  errorBox.hidden = true;
-  renderAttention(data);
+function renderStatCards(data) {
+  statCardsGrid.textContent = "";
 
-  const reqC = data.requests?.counts || {};
-  requestsSummaryRow.textContent = "";
-  requestsSummaryRow.appendChild(makeStatLink("/admin/requests.html?status=new", "New", reqC.new || 0));
-  requestsSummaryRow.appendChild(makeStatLink("/admin/requests.html?status=contacted", "Contacted", reqC.contacted || 0));
-  requestsSummaryRow.appendChild(makeStatLink("/admin/requests.html?status=awaiting_payment", "Awaiting payment", reqC.awaiting_payment || 0));
-  requestsSummaryRow.appendChild(makeStatLink("/admin/requests.html?status=all", "All", reqC.all || 0));
-  requestsFlagsText.textContent = `Overdue reply (>8h): ${data.requests?.overdueReply || 0} · Overdue payment (>3d): ${data.requests?.overduePayment || 0}`;
-  updateRequestsNavBadge(reqC.new || 0);
-
-  const msgC = data.messages?.counts || {};
-  messagesSummaryRow.textContent = "";
-  messagesSummaryRow.appendChild(makeStatLink("/admin/messages.html?status=new", "New", msgC.new || 0));
-  messagesSummaryRow.appendChild(makeStatLink("/admin/messages.html?status=in_progress", "In progress", msgC.in_progress || 0));
-  messagesSummaryRow.appendChild(makeStatLink("/admin/messages.html?status=answered", "Answered", msgC.answered || 0));
-  messagesSummaryRow.appendChild(makeStatLink("/admin/messages.html?status=all", "All", msgC.all || 0));
-  messagesFlagsText.textContent = `Open abuse reports: ${data.messages?.openAbuseReports || 0} · Overdue reply (>8h): ${data.messages?.overdueReply || 0}`;
-  updateMessagesNavBadge(msgC.new || 0);
-
-  catalogSummaryList.textContent = "";
-  const pl = data.catalog?.plans || {};
-  const ad = data.catalog?.addons || {};
-  catalogSummaryList.appendChild(makeHealthRow(`Plans (${pl.enabled || 0}/${pl.total || 0} enabled)`, (pl.stillPlaceholder || 0) === 0, "✓ All final", `⚠ ${pl.stillPlaceholder || 0} placeholder`));
-  catalogSummaryList.appendChild(makeHealthRow(`Add-ons (${ad.enabled || 0}/${ad.total || 0} enabled)`, (ad.stillPlaceholder || 0) === 0, "✓ All final", `⚠ ${ad.stillPlaceholder || 0} placeholder`));
-
-  healthSummaryList.textContent = "";
-  const sh = data.settingsHealth || {};
-  const dh = data.dataHealth || {};
-  healthSummaryList.appendChild(makeHealthRow("Company legal name", Boolean(sh.companyLegalNameSet), "✓ Set", "⚠ TODO"));
-  healthSummaryList.appendChild(makeHealthRow("Legal pages reviewed", Boolean(sh.legalReviewed), "✓ Reviewed", "⚠ Pending"));
-  healthSummaryList.appendChild(makeHealthRow("Search indexing", Boolean(sh.indexing), "✓ On", "Off"));
-  healthSummaryList.appendChild(makeHealthRow("Private folder writable", Boolean(dh.privateFolderWritable), "✓ Writable", "⚠ Not writable"));
-
-  renderUnavailableOrData(paymentsCardBody, data.payments, (p) => {
-    const wrap = document.createElement("div");
-    wrap.className = "health-list";
-    const s = p.summary || {};
-    for (const cur of ["NPR", "INR"]) {
-      const b = s[cur] || { netMinor: 0, count: 0 };
-      const row = document.createElement("div");
-      row.className = "health-row";
-      const lbl = document.createElement("span");
-      lbl.textContent = `${cur} (${p.month})`;
-      const val = document.createElement("span");
-      val.textContent = `${cur} ${(b.netMinor / 100).toFixed(2)} (${b.count} txns)`;
-      row.appendChild(lbl);
-      row.appendChild(val);
-      wrap.appendChild(row);
-    }
-    return wrap;
-  });
-  renderUnavailableOrData(renewalsCardBody, data.renewals, (r) => {
-    const pEl = document.createElement("p");
-    pEl.textContent = `Due within 7d: ${r.dueSoon || 0} · Overdue: ${r.overdue || 0} · Suspend due: ${r.suspendDue || 0}`;
-    return pEl;
-  });
-  renderUnavailableOrData(capacityCardBody, data.capacity, (c) => {
-    const pEl = document.createElement("p");
-    pEl.textContent = `Used: ${c.usedMB || 0} MB / ${c.sellableMB || 0} MB (${c.percent || 0}%)`;
-    return pEl;
-  });
-
-  recentActivityList.textContent = "";
-  const activity = Array.isArray(data.recentActivity) ? data.recentActivity : [];
-  if (!activity.length) {
-    const p = document.createElement("p");
-    p.className = "muted-text";
-    p.textContent = "No recent audit activity.";
-    recentActivityList.appendChild(p);
-  } else {
-    activity.forEach((a) => {
-      const div = document.createElement("div");
-      div.className = "timeline-entry";
-      const timeStr = a.time ? new Date(a.time).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "—";
-      div.textContent = `${timeStr} · ${a.action} · ${a.result} (${a.actor})`;
-      recentActivityList.appendChild(div);
-    });
+  if (data.requests) {
+    const c = data.requests.counts || {};
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/requests.html?status=new",
+        icon: "R",
+        value: c.new || 0,
+        label: "New requests",
+        badge: c.new > 0 ? `${c.new} new` : "",
+      })
+    );
+    updateRequestsNavBadge(c.new || 0);
   }
 
-  const nowStr = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  lastUpdatedText.textContent = `Last updated: ${nowStr}`;
+  if (data.messages) {
+    const c = data.messages.counts || {};
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/messages.html?status=new",
+        icon: "M",
+        value: c.new || 0,
+        label: "Unread messages",
+        badge: c.new > 0 ? `${c.new} new` : "",
+      })
+    );
+    updateMessagesNavBadge(c.new || 0);
+  }
+
+  if (data.catalog) {
+    const pl = data.catalog.plans || {};
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/catalog.html",
+        icon: "P",
+        value: `${pl.enabled || 0}/${pl.total || 0}`,
+        label: "Active plans",
+      })
+    );
+  }
+
+  if (data.servers) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/servers.html",
+        icon: "S",
+        value: data.servers.active || 0,
+        label: "Active servers",
+      })
+    );
+  }
+
+  if (data.customers) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/customers.html",
+        icon: "C",
+        value: data.customers.total || 0,
+        label: "Customers",
+      })
+    );
+  }
+
+  if (data.payments && data.requests) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/requests.html?status=awaiting_payment",
+        icon: "!",
+        value: data.requests.counts?.awaiting_payment || 0,
+        label: "Pending payments",
+      })
+    );
+  }
+
+  if (data.payments?.available && data.payments.summary) {
+    const npr = data.payments.summary.NPR?.netFormatted || "0";
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/payments.html",
+        icon: "$",
+        value: `NPR ${npr}`,
+        label: `Revenue (${data.payments.month})`,
+      })
+    );
+  }
+
+  if (data.capacity?.available) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/capacity.html",
+        icon: "%",
+        value: `${data.capacity.percent || 0}%`,
+        label: "Capacity used",
+      })
+    );
+  }
+
+  if (data.renewals?.available) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/renewals.html",
+        icon: "T",
+        value: data.renewals.dueSoon || 0,
+        label: "Renewals due soon",
+        badge: data.renewals.overdue > 0 ? `${data.renewals.overdue} overdue` : "",
+      })
+    );
+  }
+
+  if (userPerms.has("popups.read")) {
+    statCardsGrid.appendChild(
+      makeStatCard({
+        href: "/admin/popups.html",
+        icon: "O",
+        value: data.popups?.available ? data.popups.active : "—",
+        label: "Active popups",
+      })
+    );
+  }
 }
 
-function renderUnavailableOrData(container, section, buildContent) {
-  container.textContent = "";
-  if (!section || !section.available) {
-    const p = document.createElement("p");
-    p.className = "muted-text";
-    p.textContent = section?.label || "Not available yet";
-    container.appendChild(p);
+function renderHealth(data) {
+  if (!data.settingsHealth && !data.dataHealth) {
+    healthCard.hidden = true;
     return;
   }
-  container.appendChild(buildContent(section));
+  healthCard.hidden = false;
+  healthSummaryList.textContent = "";
+  const sh = data.settingsHealth;
+  const dh = data.dataHealth;
+  if (sh) {
+    healthSummaryList.appendChild(makeHealthRow("Company legal name", Boolean(sh.companyLegalNameSet), "Set", "Missing"));
+    healthSummaryList.appendChild(makeHealthRow("Legal pages reviewed", Boolean(sh.legalReviewed), "Reviewed", "Pending"));
+    healthSummaryList.appendChild(makeHealthRow("Search indexing", Boolean(sh.indexing), "On", "Off"));
+    healthSummaryList.appendChild(makeHealthRow("Turnstile configured", Boolean(sh.turnstileConfigured), "Configured", "Not set"));
+  }
+  if (dh) {
+    healthSummaryList.appendChild(makeHealthRow("Private folder writable", Boolean(dh.privateFolderWritable), "Writable", "Not writable"));
+  }
+}
+
+async function loadRecentPanel(panelEl, listEl, url, emptyText, renderRow) {
+  panelEl.hidden = false;
+  try {
+    const data = await adminFetch(url, { method: "GET" }, { redirectOn401: false });
+    const items = Array.isArray(data?.items) ? data.items.slice(0, 3) : [];
+    if (!items.length) {
+      listEl.innerHTML = `<p class="muted-text">${escapeHtml(emptyText)}</p>`;
+      return;
+    }
+    listEl.innerHTML = items.map(renderRow).join("");
+  } catch {
+    listEl.innerHTML = '<p class="muted-text">&mdash; Could not load. <button type="button" class="btn-link" data-retry-recent>Retry</button></p>';
+    listEl.querySelector("[data-retry-recent]")?.addEventListener("click", () => loadRecentPanel(panelEl, listEl, url, emptyText, renderRow));
+  }
+}
+
+async function loadRecentPanels() {
+  const tasks = [];
+  if (userPerms.has("messages.read")) {
+    tasks.push(
+      loadRecentPanel(recentMessagesPanel, recentMessagesList, "/api/admin/messages?limit=3", "No messages yet.", (m) => `
+        <div class="recent-item">
+          <div class="recent-item-meta">
+            <span class="recent-item-title">${escapeHtml(m.name || m.reference)}</span>
+            <span class="muted-text">${escapeHtml(m.category || "")}</span>
+          </div>
+          <span class="status-pill status-pill--${escapeHtml(m.status)}">${escapeHtml(m.status)}</span>
+        </div>
+      `)
+    );
+  }
+  if (userPerms.has("requests.read")) {
+    tasks.push(
+      loadRecentPanel(recentRequestsPanel, recentRequestsList, "/api/admin/requests?limit=3", "No requests yet.", (r) => `
+        <div class="recent-item">
+          <div class="recent-item-meta">
+            <span class="recent-item-title">${escapeHtml(r.name || r.reference)}</span>
+            <span class="muted-text">${escapeHtml(r.planName || r.planId || "")}</span>
+          </div>
+          <span class="status-pill status-pill--${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>
+        </div>
+      `)
+    );
+  }
+  if (userPerms.has("payments.read")) {
+    tasks.push(
+      loadRecentPanel(recentPaymentsPanel, recentPaymentsList, "/api/admin/payments?limit=3", "No payments yet.", (p) => `
+        <div class="recent-item">
+          <div class="recent-item-meta">
+            <span class="recent-item-title">${escapeHtml(p.requestReference || p.id)}</span>
+            <span class="muted-text">${escapeHtml(p.currency)} ${escapeHtml(String((p.amountMinor || 0) / 100))}</span>
+          </div>
+          <span class="status-pill">${escapeHtml(p.status)}</span>
+        </div>
+      `)
+    );
+  }
+  await Promise.allSettled(tasks);
 }
 
 async function loadDashboard() {
   try {
     const data = await adminFetch("/api/admin/dashboard", { method: "GET" });
-    renderDashboard(data);
+    errorBox.hidden = true;
+    renderAttention(data);
+    renderStatCards(data);
+    renderHealth(data);
+    lastUpdatedText.textContent = `Last updated: ${new Date().toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })}`;
   } catch (err) {
     errorText.textContent = err.message || "Failed to load dashboard.";
     errorBox.hidden = false;
@@ -220,24 +343,27 @@ async function loadDashboard() {
 }
 
 async function init() {
-  try {
-    const user = await initAdminShell("Dashboard");
-    const welcomeEl = document.getElementById("dashboardWelcome");
-    if (welcomeEl && user?.email) {
-      welcomeEl.textContent = `Welcome, ${user.email}.`;
-    }
-    refreshBtn?.addEventListener("click", loadDashboard);
-    retryBtn?.addEventListener("click", loadDashboard);
-    await loadDashboard();
+  const user = await initAdminShell("Dashboard", { subtitle: "Operations overview" });
+  if (user?.forbidden) return;
+  userPerms = new Set(Array.isArray(user?.permissions) ? user.permissions : []);
 
-    window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        loadDashboard();
-      }
-    }, REFRESH_INTERVAL_MS);
-  } catch {
-    // 401 redirects to login inside adminFetch
+  const welcomeEl = document.getElementById("dashboardWelcome");
+  if (welcomeEl && user?.email) {
+    welcomeEl.textContent = `Welcome back, ${user.email}`;
   }
+
+  renderQuickActions();
+  refreshBtn.addEventListener("click", () => {
+    loadDashboard();
+    loadRecentPanels();
+  });
+  retryBtn.addEventListener("click", () => {
+    loadDashboard();
+    loadRecentPanels();
+  });
+
+  await Promise.all([loadDashboard(), loadRecentPanels()]);
+  window.setInterval(loadDashboard, REFRESH_INTERVAL_MS);
 }
 
 init();

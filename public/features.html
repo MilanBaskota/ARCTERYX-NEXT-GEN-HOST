@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Features — ARCTERYX | NEXT-GEN HOST</title>
-  <meta name="description" content="Explore what is included with ARCTERYX | NEXT-GEN HOST: Pterodactyl control panel, Java and Bedrock software, backups, hardware notes, and 24-hour ticket support.">
+  <meta name="description" content="Explore what is included with ARCTERYX | NEXT-GEN HOST: Pterodactyl control panel, Java and Bedrock software, NVMe storage, backups, and DDoS protection included by our hosting provider.">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages/features.css">
@@ -16,80 +16,90 @@
     <section class="page-intro" data-reveal>
       <div class="site-container">
         <p class="eyebrow">Platform Overview</p>
-        <h1>Features &amp; Capabilities</h1>
-        <p class="lead">Clear facts about our Pterodactyl setup, supported Minecraft server software, backups, and support channels.</p>
-      </div>
-    </section>
-
-    <!-- Control panel -->
-    <section class="section" data-reveal>
-      <div class="site-container">
-        <div class="card feature-block">
-          <span class="feature-block-icon" id="iconPanel"></span>
-          <div>
-            <h2>Control panel</h2>
-            <p>Every server is hosted on Pterodactyl, giving you access to the live console, file manager, startup parameters, and backup controls once your server is set up by our team.</p>
-          </div>
+        <h1>Built for smooth Minecraft hosting</h1>
+        <p class="lead">Pterodactyl control panel, Java &amp; Bedrock support, NVMe storage, backup slots, and DDoS protection included by our hosting provider.</p>
+        <div class="features-hero-actions">
+          <a href="/plans.html" class="btn btn-primary">Explore plans</a>
+          <a href="/locations.html" class="btn btn-secondary">Test your ping</a>
         </div>
       </div>
     </section>
 
-    <!-- Software and versions -->
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Core Capabilities</p>
+            <h2>Everything included on the platform</h2>
+          </div>
+        </div>
+        <div class="grid grid-3" id="groupedFeaturesGrid"></div>
+      </div>
+    </section>
+
     <section class="section section-alt" data-reveal>
       <div class="site-container">
         <div class="section-header">
           <div>
-            <p class="eyebrow">Server Software</p>
-            <h2>Software and versions</h2>
+            <p class="eyebrow">What You Get</p>
+            <h2>Supported editions, plugins &amp; mods</h2>
           </div>
           <a href="/mods-plugins.html" class="btn btn-secondary btn-sm">Mods &amp; plugins guide</a>
         </div>
-        <div class="grid grid-3" id="featuresSoftwareGrid"></div>
-        <div class="empty-state" id="featuresSoftwareEmpty" hidden>
-          <p class="empty-state-title">No server software listed</p>
-          <p class="empty-state-message">Supported server software options are being updated.</p>
+        <div class="feature-tabs" id="whatYouGetTabs" role="tablist" aria-label="Server software types">
+          <button type="button" class="tab-pill is-active" data-wyg="java" role="tab" aria-selected="true">Java Edition</button>
+          <button type="button" class="tab-pill" data-wyg="bedrock" role="tab" aria-selected="false">Bedrock Edition</button>
+          <button type="button" class="tab-pill" data-wyg="plugins" role="tab" aria-selected="false">Plugins</button>
+          <button type="button" class="tab-pill" data-wyg="mods" role="tab" aria-selected="false">Mods</button>
         </div>
+        <div class="card wyg-panel" id="whatYouGetPanel" role="tabpanel"></div>
       </div>
     </section>
 
-    <!-- Backups, Performance, Protection -->
     <section class="section" data-reveal>
-      <div class="site-container grid grid-3">
-        <article class="card detail-card">
-          <span class="feature-block-icon" id="iconBackups"></span>
-          <h2>Backups</h2>
-          <p>Each plan includes a fixed number of backup slots (2 to 7 slots in our draft plans) so you can create and restore snapshots inside the panel.</p>
-          <p class="muted-note">Off-server backup storage is planned for launch.</p>
-        </article>
-
-        <article class="card detail-card">
-          <span class="feature-block-icon" id="iconStorage"></span>
-          <h2>Performance</h2>
-          <p>Servers run on AMD EPYC processors with NVMe storage.</p>
-        </article>
-
-        <article class="card detail-card">
-          <span class="feature-block-icon" id="iconShield"></span>
-          <h2>Protection</h2>
-          <p>Our hosting provider supplies basic network-level DDoS protection. It does not stop every attack, and we are still confirming exactly what it covers.</p>
-        </article>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">How It Works</p>
+            <h2>From request to live server in 4 steps</h2>
+          </div>
+        </div>
+        <ol class="steps-timeline">
+          <li class="card step-card">
+            <span class="step-num">1</span>
+            <h3>Submit a request</h3>
+            <p>Choose your plan, software, and currency. No card or automated charge is taken upfront.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num">2</span>
+            <h3>Payment instructions</h3>
+            <p>We reply within 8 hours with your reference code and private payment details.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num">3</span>
+            <h3>Server ready</h3>
+            <p>Our team provisions your server on Pterodactyl and sends your panel login and IP:port.</p>
+          </li>
+          <li class="card step-card">
+            <span class="step-num">4</span>
+            <h3>Play together</h3>
+            <p>Manage console, files, and backups in the panel and invite your community.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <!-- Support -->
     <section class="section section-alt" data-reveal>
       <div class="site-container">
-        <div class="card support-card">
+        <div class="card included-strip">
           <div>
-            <p class="eyebrow">Help &amp; Operations</p>
-            <h2>Support</h2>
-            <p id="featuresSupportPromise">We reply within 8 hours at any time, and much faster during our business hours.</p>
-            <p class="muted-note" id="featuresSupportHours" hidden></p>
+            <p class="eyebrow">Included on Every Plan</p>
+            <h2>Ready to launch your world?</h2>
+            <p class="muted-note">Pterodactyl panel &middot; NVMe storage &middot; Backup slots &middot; Java &amp; Bedrock support &middot; DDoS protection included by our hosting provider</p>
           </div>
-          <div class="support-actions">
-            <span id="featuresDiscord" hidden></span>
-            <span id="featuresEmail" hidden></span>
-            <a href="/status.html" class="btn btn-secondary btn-sm" id="featuresStatusLink">View status page</a>
+          <div class="features-hero-actions">
+            <a href="/plans.html" class="btn btn-primary">View plans</a>
+            <a href="/contact.html" class="btn btn-secondary">Ask a question</a>
           </div>
         </div>
       </div>

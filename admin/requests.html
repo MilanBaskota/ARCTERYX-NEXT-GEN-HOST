@@ -17,8 +17,16 @@
       <header class="topbar" id="adminTopbar"></header>
 
       <main class="content">
-        <h1 class="page-title">Server requests</h1>
-        <p class="page-lead">Review incoming early-access requests, track reply status, and manage private reply templates.</p>
+        <div class="dashboard-toolbar">
+          <div>
+            <h1 class="page-title">Requests</h1>
+            <p class="page-lead" id="requestsSummaryText">0 total &middot; 0 pending</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="openCleanupBtn">Clean up</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="refreshRequestsBtn">Refresh</button>
+          </div>
+        </div>
 
         <div class="tab-bar" role="tablist" aria-label="Requests views">
           <button type="button" class="tab-btn is-active" id="mainTabRequests" role="tab" aria-selected="true">Requests</button>
@@ -37,14 +45,13 @@
             <table class="admin-table" id="requestsTable">
               <thead>
                 <tr>
-                  <th>Reference</th>
-                  <th>Created</th>
-                  <th>Name</th>
-                  <th>Contact</th>
+                  <th>Customer</th>
                   <th>Plan</th>
-                  <th>Price</th>
+                  <th>Contact &amp; details</th>
+                  <th>Payment proof</th>
                   <th>Status</th>
-                  <th>Age / Flags</th>
+                  <th>Date</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="requestsTableBody"></tbody>
@@ -57,129 +64,164 @@
             <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn">Next</button>
           </div>
 
-          <section class="card editor-panel" id="detailPanel" hidden aria-labelledby="detailHeading" tabindex="-1">
-            <div class="editor-header">
-              <div>
-                <h2 id="detailHeading">Request details</h2>
-                <span class="status-pill" id="detailStatusBadge"></span>
-              </div>
-              <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
-            </div>
-
-            <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
-
-            <dl class="detail-grid" id="detailMetaGrid"></dl>
-
-            <div class="form-field">
-              <label>Customer notes</label>
-              <p id="detailCustomerNotes"></p>
-            </div>
-
-            <h3>Status actions</h3>
-            <div class="action-row" id="statusActionsRow"></div>
-
-            <div class="confirm-box" id="statusConfirmBox" hidden>
-              <p id="statusConfirmText"></p>
-              <div class="action-row">
-                <button type="button" class="btn btn-danger btn-sm" id="statusConfirmYesBtn">Confirm</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="statusConfirmNoBtn">Cancel</button>
-              </div>
-            </div>
-
-            <div class="confirm-box" id="shortfallBox" hidden>
-              <p id="shortfallText"></p>
-              <div class="form-field">
-                <label for="shortfallReasonInput">Shortfall reason (min 10 characters)</label>
-                <input type="text" id="shortfallReasonInput" maxlength="300">
-              </div>
-              <div class="action-row">
-                <button type="button" class="btn btn-danger btn-sm" id="shortfallConfirmBtn">Accept shortfall &amp; mark paid</button>
-                <button type="button" class="btn btn-secondary btn-sm" id="shortfallCancelBtn">Cancel</button>
-              </div>
-            </div>
-
-            <div class="reply-box" id="createServerBox" hidden>
-              <h3>Create server record</h3>
-              <div class="form-grid-2">
-                <div class="form-field">
-                  <label for="srvPanelIdInput">Panel server ID (optional)</label>
-                  <input type="text" id="srvPanelIdInput" maxlength="64">
+          <!-- Request Details Modal -->
+          <div class="admin-modal-backdrop" id="detailPanel" hidden tabindex="-1">
+            <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="detailHeading">
+              <div class="admin-modal-head">
+                <div>
+                  <h2 id="detailHeading">Request details</h2>
+                  <span class="status-pill" id="detailStatusBadge"></span>
                 </div>
-                <div class="form-field">
-                  <label for="srvAddressInput">Address (optional)</label>
-                  <input type="text" id="srvAddressInput" maxlength="120">
+                <button type="button" class="btn btn-secondary btn-sm" id="closeDetailBtn">Close</button>
+              </div>
+
+              <div class="admin-modal-body">
+                <div class="alert alert-danger" id="detailErrorBox" role="alert" hidden></div>
+                <dl class="detail-kv-grid" id="detailMetaGrid"></dl>
+
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="detailStatusSelect">Status</label>
+                    <div class="action-row">
+                      <select id="detailStatusSelect" class="filter-select"></select>
+                      <button type="button" class="btn btn-primary btn-sm" id="updateStatusBtn">Update</button>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="detailNoteInput">Internal note (max 1000)</label>
+                    <div class="action-row">
+                      <input type="text" id="detailNoteInput" maxlength="1000">
+                      <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="confirm-box" id="shortfallBox" hidden>
+                  <p id="shortfallText"></p>
+                  <div class="form-field">
+                    <label for="shortfallReasonInput">Shortfall reason (min 10 characters)</label>
+                    <input type="text" id="shortfallReasonInput" maxlength="300">
+                  </div>
+                  <div class="action-row">
+                    <button type="button" class="btn btn-danger btn-sm" id="shortfallConfirmBtn">Accept shortfall &amp; mark paid</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="shortfallCancelBtn">Cancel</button>
+                  </div>
+                </div>
+
+                <div class="reply-box" id="createServerBox" hidden>
+                  <h3>Create server record</h3>
+                  <div class="form-grid-2">
+                    <div class="form-field">
+                      <label for="srvPanelIdInput">Panel server ID (optional)</label>
+                      <input type="text" id="srvPanelIdInput" maxlength="64">
+                    </div>
+                    <div class="form-field">
+                      <label for="srvAddressInput">Address (optional)</label>
+                      <input type="text" id="srvAddressInput" maxlength="120">
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="srvRenewsOnInput">Renews on (optional, defaults to +1 month)</label>
+                    <input type="date" id="srvRenewsOnInput">
+                  </div>
+                  <div class="confirm-box" id="capacityOverrideBox" hidden>
+                    <p id="capacityOverrideText"></p>
+                    <div class="form-field">
+                      <label for="capacityOverrideReasonInput">Capacity override reason (min 10 characters)</label>
+                      <input type="text" id="capacityOverrideReasonInput" maxlength="300">
+                    </div>
+                    <div class="action-row">
+                      <button type="button" class="btn btn-danger btn-sm" id="capacityOverrideConfirmBtn">Override capacity &amp; create</button>
+                      <button type="button" class="btn btn-secondary btn-sm" id="capacityOverrideCancelBtn">Cancel</button>
+                    </div>
+                  </div>
+                  <div class="action-row">
+                    <button type="button" class="btn btn-primary btn-sm" id="createServerSubmitBtn">Create server record</button>
+                  </div>
+                </div>
+
+                <div class="reply-box">
+                  <h3>Payments</h3>
+                  <p class="muted-text" id="detailPaymentsSummaryText"></p>
+                  <div class="timeline-list" id="detailPaymentsList"></div>
+                  <div class="action-row">
+                    <a href="/admin/payments.html" id="recordPaymentLink" class="btn btn-secondary btn-sm">Record payment</a>
+                  </div>
+                </div>
+
+                <div class="reply-box">
+                  <h3>Copy reply</h3>
+                  <div class="form-grid-2">
+                    <div class="form-field">
+                      <label for="replyTemplateSelect">Template</label>
+                      <select id="replyTemplateSelect"></select>
+                    </div>
+                    <div class="form-field">
+                      <label>&nbsp;</label>
+                      <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
+                    </div>
+                  </div>
+                  <div class="form-field">
+                    <label for="replyPreviewText">Preview (plain text)</label>
+                    <textarea id="replyPreviewText" rows="3" readonly></textarea>
+                  </div>
+                </div>
+
+                <div>
+                  <h3>History</h3>
+                  <div class="timeline-list" id="detailHistoryList"></div>
                 </div>
               </div>
-              <div class="form-field">
-                <label for="srvRenewsOnInput">Renews on (optional, defaults to +1 month)</label>
-                <input type="date" id="srvRenewsOnInput">
-              </div>
-              <div class="confirm-box" id="capacityOverrideBox" hidden>
-                <p id="capacityOverrideText"></p>
-                <div class="form-field">
-                  <label for="capacityOverrideReasonInput">Capacity override reason (min 10 characters)</label>
-                  <input type="text" id="capacityOverrideReasonInput" maxlength="300">
-                </div>
-                <div class="action-row">
-                  <button type="button" class="btn btn-danger btn-sm" id="capacityOverrideConfirmBtn">Override capacity &amp; create</button>
-                  <button type="button" class="btn btn-secondary btn-sm" id="capacityOverrideCancelBtn">Cancel</button>
-                </div>
-              </div>
-              <div class="action-row">
-                <button type="button" class="btn btn-primary btn-sm" id="createServerSubmitBtn">Create server record</button>
+
+              <div class="admin-modal-foot">
+                <button type="button" class="btn btn-danger btn-sm" id="modalDeleteBtn">Delete request</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="modalFooterCloseBtn">Close</button>
               </div>
             </div>
-
-            <div class="reply-box" id="detailPaymentsBox">
-              <h3>Payments</h3>
-              <p id="detailPaymentsSummaryText"></p>
-              <div id="detailPaymentsList"></div>
-              <div class="action-row">
-                <a class="btn btn-secondary btn-sm" id="recordPaymentLink" href="/admin/payments.html">Record payment</a>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="detailNoteInput">Add internal note (max 1000 characters)</label>
-              <textarea id="detailNoteInput" rows="3" maxlength="1000"></textarea>
-              <div class="action-row">
-                <button type="button" class="btn btn-secondary btn-sm" id="saveNoteBtn">Save note</button>
-              </div>
-            </div>
-
-            <div class="reply-box">
-              <h3>Copy reply</h3>
-              <div class="form-grid-2">
-                <div class="form-field">
-                  <label for="replyTemplateSelect">Template</label>
-                  <select id="replyTemplateSelect"></select>
-                </div>
-                <div class="form-field">
-                  <label>&nbsp;</label>
-                  <button type="button" class="btn btn-primary btn-sm" id="copyReplyBtn">Copy reply</button>
-                </div>
-              </div>
-              <div class="form-field">
-                <label for="replyPreviewText">Preview (plain text)</label>
-                <textarea id="replyPreviewText" rows="4" readonly></textarea>
-              </div>
-            </div>
-
-            <h3>History</h3>
-            <div class="timeline-list" id="detailHistoryList"></div>
-          </section>
+          </div>
         </section>
 
         <section id="templatesView" hidden>
           <p class="page-lead">Allowed placeholders: <code>{{name}}</code>, <code>{{reference}}</code>, <code>{{plan}}</code>, <code>{{price}}</code>, <code>{{currency}}</code>.</p>
           <div class="alert alert-danger" id="templatesErrorBox" role="alert" hidden></div>
           <div id="templatesList"></div>
-          <button type="button" class="btn btn-primary" id="saveTemplatesBtn">Save templates</button>
+          <div class="action-row">
+            <button type="button" class="btn btn-primary btn-sm" id="saveTemplatesBtn">Save templates</button>
+          </div>
         </section>
       </main>
     </div>
   </div>
 
+  <!-- Cleanup Modal -->
+  <div class="admin-modal-backdrop" id="cleanupBackdrop" hidden>
+    <div class="admin-modal admin-modal--sm" role="dialog" aria-modal="true" aria-labelledby="cleanupTitle">
+      <div class="admin-modal-head">
+        <h2 id="cleanupTitle">Clean up old requests</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="cleanupCloseBtn">Close</button>
+      </div>
+      <div class="admin-modal-body">
+        <div class="alert alert-danger" id="cleanupErrorBox" role="alert" hidden></div>
+        <p class="muted-text">Removes unlinked <strong>rejected</strong> or <strong>expired</strong> requests. Requests linked to a customer, server, or payment are never touched.</p>
+        <div class="form-field">
+          <label for="cleanupWindowSelect">Older than</label>
+          <select id="cleanupWindowSelect" class="filter-select">
+            <option value="30">30 days</option>
+            <option value="60">60 days</option>
+            <option value="90">90 days</option>
+            <option value="all">All rejected / expired</option>
+          </select>
+        </div>
+        <p id="cleanupCountText">Checking...</p>
+      </div>
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary btn-sm" id="cleanupCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="cleanupConfirmBtn" disabled>Delete matching requests</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
   <script type="module" src="/admin/js/requests.js"></script>
 </body>
 </html>

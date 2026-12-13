@@ -1,4 +1,5 @@
 import { adminFetch } from "./adminFetch.js";
+import { confirmModal } from "./confirm.js";
 import { escapeMentions } from "./escape.js";
 import { initAdminShell, updateRequestsNavBadge } from "./shell.js";
 import { showToast } from "./toast.js";
@@ -23,8 +24,11 @@ const PAGE_LIMIT = 25;
 let currentDetail = null;
 let lastTriggerEl = null;
 let templates = [];
-let pendingConfirmStatus = null;
+let canWrite = false;
 
+const summaryTextEl = document.getElementById("requestsSummaryText");
+const refreshBtn = document.getElementById("refreshRequestsBtn");
+const openCleanupBtn = document.getElementById("openCleanupBtn");
 const mainTabRequests = document.getElementById("mainTabRequests");
 const mainTabTemplates = document.getElementById("mainTabTemplates");
 const requestsView = document.getElementById("requestsView");
@@ -43,10 +47,8 @@ const detailHeading = document.getElementById("detailHeading");
 const detailStatusBadge = document.getElementById("detailStatusBadge");
 const detailErrorBox = document.getElementById("detailErrorBox");
 const detailMetaGrid = document.getElementById("detailMetaGrid");
-const detailCustomerNotes = document.getElementById("detailCustomerNotes");
-const statusActionsRow = document.getElementById("statusActionsRow");
-const statusConfirmBox = document.getElementById("statusConfirmBox");
-const statusConfirmText = document.getElementById("statusConfirmText");
+const detailStatusSelect = document.getElementById("detailStatusSelect");
+const updateStatusBtn = document.getElementById("updateStatusBtn");
 const shortfallBox = document.getElementById("shortfallBox");
 const shortfallText = document.getElementById("shortfallText");
 const shortfallReasonInput = document.getElementById("shortfallReasonInput");
@@ -64,26 +66,24 @@ const detailNoteInput = document.getElementById("detailNoteInput");
 const detailHistoryList = document.getElementById("detailHistoryList");
 const replyTemplateSelect = document.getElementById("replyTemplateSelect");
 const replyPreviewText = document.getElementById("replyPreviewText");
+const modalDeleteBtn = document.getElementById("modalDeleteBtn");
 
 const templatesListEl = document.getElementById("templatesList");
 const templatesErrorBox = document.getElementById("templatesErrorBox");
 const saveTemplatesBtn = document.getElementById("saveTemplatesBtn");
+
+// Cleanup modal
+const cleanupBackdrop = document.getElementById("cleanupBackdrop");
+const cleanupErrorBox = document.getElementById("cleanupErrorBox");
+const cleanupWindowSelect = document.getElementById("cleanupWindowSelect");
+const cleanupCountText = document.getElementById("cleanupCountText");
+const cleanupConfirmBtn = document.getElementById("cleanupConfirmBtn");
 
 function formatShortDate(iso) {
   if (!iso) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
-}
-
-function formatAge(iso) {
-  const ms = Date.now() - Date.parse(iso);
-  if (!Number.isFinite(ms) || ms < 0) return "just now";
-  const mins = Math.floor(ms / 60000);
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 48) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
 }
 
 function renderStatusTabs(counts = {}) {
@@ -105,19 +105,12 @@ function renderStatusTabs(counts = {}) {
   });
 }
 
-function makeCell(text, className = "") {
-  const td = document.createElement("td");
-  if (className) td.className = className;
-  td.textContent = text == null ? "" : String(text);
-  return td;
-}
-
 function renderRequestsTable(items) {
   tbodyEl.textContent = "";
   if (!items.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 8;
+    td.colSpan = 7;
     td.textContent = "No requests match this filter.";
     tr.appendChild(td);
     tbodyEl.appendChild(tr);
@@ -127,70 +120,108 @@ function renderRequestsTable(items) {
   items.forEach((item) => {
     const tr = document.createElement("tr");
 
-    const refTd = document.createElement("td");
+    // Customer (name + reference button)
+    const custTd = document.createElement("td");
+    const nameStrong = document.createElement("strong");
+    nameStrong.textContent = item.name || "—";
+    custTd.appendChild(nameStrong);
+    const refDiv = document.createElement("div");
     const refBtn = document.createElement("button");
     refBtn.type = "button";
     refBtn.className = "btn-link mono";
     refBtn.textContent = item.reference;
     refBtn.addEventListener("click", () => openDetail(item.reference, refBtn));
-    refTd.appendChild(refBtn);
-    tr.appendChild(refTd);
+    refDiv.appendChild(refBtn);
+    custTd.appendChild(refDiv);
+    tr.appendChild(custTd);
 
-    tr.appendChild(makeCell(formatShortDate(item.createdAt)));
-    tr.appendChild(makeCell(item.name));
-    tr.appendChild(makeCell(`${item.contactMethod}: ${item.contact}`));
-    tr.appendChild(makeCell(item.planName || item.planId));
-    tr.appendChild(makeCell(`${item.currency} ${item.quotedPrice}`));
+    // Plan
+    const planTd = document.createElement("td");
+    const planName = item.planName || item.planId || "—";
+    const priceStr = typeof item.quotedPrice === "number" ? ` · ${item.currency} ${item.quotedPrice}` : "";
+    planTd.textContent = `${planName}${priceStr}`;
+    tr.appendChild(planTd);
 
+    // Contact & details
+    const contactTd = document.createElement("td");
+    contactTd.textContent = `${item.contactMethod ? `${item.contactMethod}: ` : ""}${item.contact || "—"}`;
+    tr.appendChild(contactTd);
+
+    // Payment proof
+    const proofTd = document.createElement("td");
+    if (item.paymentProofUrl) {
+      const a = document.createElement("a");
+      a.href = item.paymentProofUrl;
+      a.className = "btn-link";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Download proof";
+      proofTd.appendChild(a);
+    } else {
+      proofTd.className = "muted-text";
+      proofTd.textContent = "No file";
+    }
+    tr.appendChild(proofTd);
+
+    // Status
     const statusTd = document.createElement("td");
     const pill = document.createElement("span");
     pill.className = `status-pill status-pill--${item.status}`;
-    pill.textContent = item.status.replace(/_/g, " ");
+    pill.textContent = String(item.status || "").replace(/_/g, " ");
     statusTd.appendChild(pill);
     tr.appendChild(statusTd);
 
-    const flagsTd = document.createElement("td");
-    const ageSpan = document.createElement("span");
-    ageSpan.textContent = formatAge(item.createdAt);
-    flagsTd.appendChild(ageSpan);
+    // Date
+    const dateTd = document.createElement("td");
+    dateTd.textContent = formatShortDate(item.createdAt);
+    tr.appendChild(dateTd);
 
-    if (item.overdueReply) {
-      const badge = document.createElement("span");
-      badge.className = "overdue-badge";
-      badge.textContent = "⚠ Overdue reply";
-      flagsTd.appendChild(document.createTextNode(" "));
-      flagsTd.appendChild(badge);
-    } else if (item.overduePayment) {
-      const badge = document.createElement("span");
-      badge.className = "overdue-badge";
-      badge.textContent = "⚠ Overdue payment";
-      flagsTd.appendChild(document.createTextNode(" "));
-      flagsTd.appendChild(badge);
+    // Actions (View + Delete)
+    const actTd = document.createElement("td");
+    const row = document.createElement("div");
+    row.className = "action-row";
+
+    const viewBtn = document.createElement("button");
+    viewBtn.type = "button";
+    viewBtn.className = "btn btn-secondary btn-sm";
+    viewBtn.textContent = "View";
+    viewBtn.addEventListener("click", () => openDetail(item.reference, viewBtn));
+    row.appendChild(viewBtn);
+
+    if (canWrite) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-danger btn-sm";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => deleteRequest(item.reference));
+      row.appendChild(delBtn);
     }
-    tr.appendChild(flagsTd);
 
+    actTd.appendChild(row);
+    tr.appendChild(actTd);
     tbodyEl.appendChild(tr);
   });
-}
-
-function renderPagination() {
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_LIMIT));
-  pageInfoText.textContent = `Page ${currentPage} of ${totalPages} (${totalItems} total)`;
-  prevPageBtn.disabled = currentPage <= 1;
-  nextPageBtn.disabled = currentPage >= totalPages;
 }
 
 async function loadRequests() {
   const params = new URLSearchParams({
     status: activeStatus,
+    q: searchQuery,
     page: String(currentPage),
     limit: String(PAGE_LIMIT),
   });
-  if (searchQuery) params.set("q", searchQuery);
-
   const data = await adminFetch(`/api/admin/requests?${params.toString()}`, { method: "GET" });
-  const items = Array.isArray(data.items) ? data.items : [];
-  totalItems = typeof data.total === "number" ? data.total : items.length;
+
+  totalItems = data.total || 0;
+  const counts = data.counts || {};
+  const pendingCount = (counts.new || 0) + (counts.contacted || 0) + (counts.awaiting_payment || 0);
+  if (summaryTextEl) {
+    summaryTextEl.textContent = `${counts.all || 0} total · ${pendingCount} pending`;
+  }
+
+  renderStatusTabs(counts);
+  renderRequestsTable(data.items || []);
+  updateRequestsNavBadge(counts.new || 0);
 
   if (data.corruptCount > 0) {
     corruptNotice.textContent = `${data.corruptCount} malformed line(s) in requests.jsonl were skipped.`;
@@ -199,114 +230,118 @@ async function loadRequests() {
     corruptNotice.hidden = true;
   }
 
-  renderStatusTabs(data.counts || {});
-  updateRequestsNavBadge(data.counts?.new || 0);
-  renderRequestsTable(items);
-  renderPagination();
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_LIMIT));
+  pageInfoText.textContent = `Page ${currentPage} of ${totalPages} (${totalItems} total)`;
+  prevPageBtn.disabled = currentPage <= 1;
+  nextPageBtn.disabled = currentPage >= totalPages;
 }
 
-function addDetailField(label, value) {
-  const div = document.createElement("div");
-  div.className = "detail-item";
+function addDetailField(label, value, { downloadUrl = "" } = {}) {
   const dt = document.createElement("dt");
   dt.textContent = label;
   const dd = document.createElement("dd");
-  dd.textContent = value == null || value === "" ? "—" : String(value);
-  div.appendChild(dt);
-  div.appendChild(dd);
-  detailMetaGrid.appendChild(div);
-}
-
-function fillTemplateText(body, item) {
-  const map = {
-    name: escapeMentions(item.name || ""),
-    reference: escapeMentions(item.reference || ""),
-    plan: escapeMentions(item.planName || item.planId || ""),
-    price: escapeMentions(String(item.quotedPrice ?? "")),
-    currency: escapeMentions(item.currency || ""),
-  };
-  return String(body || "").replace(/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g, (_, key) =>
-    Object.prototype.hasOwnProperty.call(map, key) ? map[key] : ""
-  );
+  if (downloadUrl) {
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.className = "btn btn-secondary btn-sm";
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "Download proof";
+    dd.appendChild(a);
+  } else {
+    dd.textContent = value || "—";
+  }
+  detailMetaGrid.appendChild(dt);
+  detailMetaGrid.appendChild(dd);
 }
 
 function updateReplyPreview() {
   if (!currentDetail) return;
   const tpl = templates.find((t) => t.id === replyTemplateSelect.value) || templates[0];
-  replyPreviewText.value = tpl ? fillTemplateText(tpl.body, currentDetail) : "";
+  if (!tpl) {
+    replyPreviewText.value = "";
+    return;
+  }
+  const safeName = escapeMentions(currentDetail.name || "");
+  const text = String(tpl.body || "")
+    .replace(/\{\{name\}\}/g, safeName)
+    .replace(/\{\{reference\}\}/g, currentDetail.reference || "")
+    .replace(/\{\{plan\}\}/g, currentDetail.planName || currentDetail.planId || "")
+    .replace(/\{\{price\}\}/g, currentDetail.quotedPrice != null ? String(currentDetail.quotedPrice) : "")
+    .replace(/\{\{currency\}\}/g, currentDetail.currency || "");
+  replyPreviewText.value = text;
 }
 
 function renderDetail(item) {
   currentDetail = item;
   detailErrorBox.hidden = true;
-  statusConfirmBox.hidden = true;
   shortfallBox.hidden = true;
   capacityOverrideBox.hidden = true;
-  createServerBox.hidden = item.status !== "paid";
-  pendingConfirmStatus = null;
-
-  detailHeading.textContent = `Request ${item.reference}`;
+  detailHeading.textContent = `Request details — ${item.reference}`;
   detailStatusBadge.className = `status-pill status-pill--${item.status}`;
-  detailStatusBadge.textContent = item.status.replace(/_/g, " ");
+  detailStatusBadge.textContent = String(item.status || "").replace(/_/g, " ");
+
+  const addonsText = Array.isArray(item.addons) && item.addons.length
+    ? item.addons.join(", ")
+    : item.addonIds && Array.isArray(item.addonIds) && item.addonIds.length
+      ? item.addonIds.join(", ")
+      : "None";
 
   detailMetaGrid.textContent = "";
-  addDetailField("Name", item.name);
+  addDetailField("Customer name", item.name);
+  addDetailField("Plan", `${item.planName || item.planId} (${item.currency || ""} ${item.quotedPrice ?? "—"})`);
   addDetailField("Contact method", item.contactMethod);
   addDetailField("Contact", item.contact);
-  addDetailField("Country", item.country);
-  addDetailField("Plan", item.planName || item.planId);
-  addDetailField("Price", `${item.currency} ${item.quotedPrice}`);
-  addDetailField("Software", `${item.software} (${item.version})`);
-  addDetailField("Server name", item.serverName);
-  addDetailField("Created", formatShortDate(item.createdAt));
+  addDetailField("Add-ons", addonsText);
+  addDetailField("Notes", item.notes || "None");
+  addDetailField("Applied on", formatShortDate(item.createdAt));
+  addDetailField("Payment proof", item.paymentProofUrl ? "" : "No file", { downloadUrl: item.paymentProofUrl || "" });
 
-  detailCustomerNotes.textContent = item.notes || "No customer notes.";
-
-  statusActionsRow.textContent = "";
+  detailStatusSelect.textContent = "";
   const allowed = Array.isArray(item.allowedMoves) ? item.allowedMoves : [];
+  const curOpt = document.createElement("option");
+  curOpt.value = item.status;
+  curOpt.textContent = String(item.status || "").replace(/_/g, " ");
+  detailStatusSelect.appendChild(curOpt);
   allowed.forEach((nextStatus) => {
-    if (nextStatus === "server_created") return; // Handled by createServerBox
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = nextStatus === "rejected" || nextStatus === "expired" ? "btn btn-danger btn-sm" : "btn btn-primary btn-sm";
-    btn.textContent = `Mark ${nextStatus.replace(/_/g, " ")}`;
-    btn.addEventListener("click", () => {
-      if (nextStatus === "rejected" || nextStatus === "expired") {
-        pendingConfirmStatus = nextStatus;
-        statusConfirmText.textContent = `Are you sure you want to mark ${item.reference} as ${nextStatus}?`;
-        statusConfirmBox.hidden = false;
-      } else {
-        submitPatch({ status: nextStatus });
-      }
-    });
-    statusActionsRow.appendChild(btn);
+    const opt = document.createElement("option");
+    opt.value = nextStatus;
+    opt.textContent = nextStatus.replace(/_/g, " ");
+    detailStatusSelect.appendChild(opt);
+  });
+  detailStatusSelect.value = item.status;
+  if (updateStatusBtn) updateStatusBtn.disabled = !canWrite || allowed.length === 0;
+  if (modalDeleteBtn) modalDeleteBtn.hidden = !canWrite;
+
+  createServerBox.hidden = !(item.status === "paid" && !item.server);
+  if (recordPaymentLink) {
+    recordPaymentLink.href = `/admin/payments.html?ref=${encodeURIComponent(item.reference)}`;
+  }
+
+  detailPaymentsSummaryText.textContent = item.paymentSummary
+    ? `Net recorded: ${item.currency || ""} ${(item.paymentSummary.netMinor || 0) / 100}`
+    : "No payments recorded yet.";
+
+  detailPaymentsList.textContent = "";
+  (item.payments || []).forEach((p) => {
+    const div = document.createElement("div");
+    div.className = "timeline-entry";
+    div.textContent = `${p.receivedDate || ""} · ${p.kind} · ${p.currency} ${p.amountFormatted || ""} · ${p.method} (${p.status})`;
+    detailPaymentsList.appendChild(div);
   });
 
   detailHistoryList.textContent = "";
-  const ps = item.paymentsSummary;
-  if (ps) {
-    const qStr = `${ps.currency} ${(ps.quotedMinor / 100).toFixed(2)}`;
-    const nStr = `${ps.currency} ${(ps.netMinor / 100).toFixed(2)}`;
-    detailPaymentsSummaryText.textContent = `Quoted: ${qStr} · Net recorded: ${nStr}`;
-    recordPaymentLink.href = `/admin/payments.html?requestReference=${encodeURIComponent(item.reference)}&currency=${encodeURIComponent(ps.currency)}`;
-    detailPaymentsList.textContent = "";
-    (ps.items || []).forEach((p) => {
-      const div = document.createElement("div");
-      div.className = "timeline-entry";
-      div.textContent = `${p.id} · ${p.receivedOn} · ${p.kind} · ${p.currency} ${(p.amountMinor / 100).toFixed(2)} · ${p.method} · ${p.status}`;
-      detailPaymentsList.appendChild(div);
-    });
-  }
   const history = Array.isArray(item.history) ? item.history : [];
   if (!history.length) {
     const p = document.createElement("p");
+    p.className = "muted-text";
     p.textContent = "No status changes yet.";
     detailHistoryList.appendChild(p);
   } else {
     history.forEach((h) => {
       const div = document.createElement("div");
       div.className = "timeline-entry";
-      const summary = `${formatShortDate(h.at)} · ${h.from} → ${h.to} (by ${h.by})`;
+      const summary = `${formatShortDate(h.at)} · ${h.from} -> ${h.to} (by ${h.by})`;
       div.textContent = h.note ? `${summary} — ${h.note}` : summary;
       detailHistoryList.appendChild(div);
     });
@@ -327,7 +362,6 @@ function closeDetail() {
   detailPanel.hidden = true;
   currentDetail = null;
   detailNoteInput.value = "";
-  statusConfirmBox.hidden = true;
   if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
     lastTriggerEl.focus();
   }
@@ -380,6 +414,51 @@ async function submitPatch({ status, note, acceptShortfall, shortfallReason, ser
   }
 }
 
+async function deleteRequest(reference) {
+  const ok = await confirmModal({
+    title: "Delete request",
+    message: `Delete ${reference}? Requests linked to a customer, server, or payment cannot be deleted.`,
+    confirmLabel: "Delete",
+    danger: true,
+  });
+  if (!ok) return;
+  try {
+    await adminFetch(`/api/admin/requests/${encodeURIComponent(reference)}`, {
+      method: "DELETE",
+      body: "{}",
+    });
+    if (currentDetail && currentDetail.reference === reference) {
+      closeDetail();
+    }
+    showToast("Request deleted.");
+    await loadRequests();
+  } catch (err) {
+    showToast(err.message || "Could not delete request.", "error");
+  }
+}
+
+async function previewCleanup() {
+  cleanupErrorBox.hidden = true;
+  cleanupConfirmBtn.disabled = true;
+  cleanupCountText.textContent = "Checking matching requests...";
+  const raw = cleanupWindowSelect.value;
+  const olderThanDays = raw === "all" ? "all" : Number(raw);
+  try {
+    const res = await adminFetch("/api/admin/requests/cleanup", {
+      method: "POST",
+      body: JSON.stringify({ olderThanDays, dryRun: true }),
+    });
+    const count = res.count || 0;
+    cleanupCountText.textContent = count === 0
+      ? "No unlinked rejected/expired requests match this filter."
+      : `${count} unlinked rejected/expired request(s) will be permanently deleted.`;
+    cleanupConfirmBtn.disabled = count === 0;
+  } catch (err) {
+    cleanupErrorBox.textContent = err.message || "Failed to preview cleanup.";
+    cleanupErrorBox.hidden = false;
+  }
+}
+
 function renderTemplatesEditor() {
   replyTemplateSelect.textContent = "";
   templatesListEl.textContent = "";
@@ -420,39 +499,35 @@ function renderTemplatesEditor() {
     card.appendChild(bodyField);
     templatesListEl.appendChild(card);
   });
-
   updateReplyPreview();
 }
 
 async function loadTemplates() {
   const res = await adminFetch("/api/admin/requests/templates", { method: "GET" });
-  templates = Array.isArray(res.templates) ? res.templates : [];
+  templates = res.templates || [];
   renderTemplatesEditor();
 }
 
 function bindEvents() {
-  mainTabRequests.addEventListener("click", () => {
-    requestsView.hidden = false;
-    templatesView.hidden = true;
+  refreshBtn?.addEventListener("click", () => loadRequests().catch(() => {}));
+
+  mainTabRequests?.addEventListener("click", () => {
     mainTabRequests.classList.add("is-active");
     mainTabTemplates.classList.remove("is-active");
-    mainTabRequests.setAttribute("aria-selected", "true");
-    mainTabTemplates.setAttribute("aria-selected", "false");
+    requestsView.hidden = false;
+    templatesView.hidden = true;
   });
-
-  mainTabTemplates.addEventListener("click", () => {
-    requestsView.hidden = true;
-    templatesView.hidden = false;
+  mainTabTemplates?.addEventListener("click", () => {
     mainTabTemplates.classList.add("is-active");
     mainTabRequests.classList.remove("is-active");
-    mainTabTemplates.setAttribute("aria-selected", "true");
-    mainTabRequests.setAttribute("aria-selected", "false");
+    templatesView.hidden = false;
+    requestsView.hidden = true;
   });
 
   let searchTimer = null;
   searchInput.addEventListener("input", () => {
-    window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
       searchQuery = searchInput.value.trim();
       currentPage = 1;
       loadRequests();
@@ -470,124 +545,153 @@ function bindEvents() {
     loadRequests();
   });
 
-  document.getElementById("closeDetailBtn").addEventListener("click", closeDetail);
+  document.getElementById("closeDetailBtn")?.addEventListener("click", closeDetail);
+  document.getElementById("modalFooterCloseBtn")?.addEventListener("click", closeDetail);
+  detailPanel?.addEventListener("click", (e) => {
+    if (e.target === detailPanel) closeDetail();
+  });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !detailPanel.hidden) {
-      closeDetail();
+    if (e.key === "Escape") {
+      if (!detailPanel.hidden) closeDetail();
+      if (cleanupBackdrop && !cleanupBackdrop.hidden) cleanupBackdrop.hidden = true;
     }
   });
 
-  document.getElementById("statusConfirmYesBtn").addEventListener("click", () => {
-    if (pendingConfirmStatus) {
-      const target = pendingConfirmStatus;
-      pendingConfirmStatus = null;
-      statusConfirmBox.hidden = true;
-      submitPatch({ status: target });
+  updateStatusBtn?.addEventListener("click", async () => {
+    if (!currentDetail) return;
+    const nextStatus = detailStatusSelect.value;
+    if (!nextStatus || nextStatus === currentDetail.status) return;
+    if (nextStatus === "rejected" || nextStatus === "expired") {
+      const ok = await confirmModal({
+        title: `Mark as ${nextStatus}`,
+        message: `Are you sure you want to mark ${currentDetail.reference} as ${nextStatus}?`,
+        confirmLabel: "Confirm",
+        danger: true,
+      });
+      if (!ok) return;
     }
-  });
-  document.getElementById("statusConfirmNoBtn").addEventListener("click", () => {
-    pendingConfirmStatus = null;
-    statusConfirmBox.hidden = true;
+    submitPatch({ status: nextStatus });
   });
 
-  document.getElementById("shortfallConfirmBtn").addEventListener("click", () => {
-    submitPatch({
-      status: "paid",
-      acceptShortfall: true,
-      shortfallReason: shortfallReasonInput.value.trim(),
-    });
+  document.getElementById("shortfallConfirmBtn")?.addEventListener("click", () => {
+    const reason = shortfallReasonInput.value.trim();
+    submitPatch({ status: "paid", acceptShortfall: true, shortfallReason: reason });
   });
-  document.getElementById("shortfallCancelBtn").addEventListener("click", () => {
+  document.getElementById("shortfallCancelBtn")?.addEventListener("click", () => {
     shortfallBox.hidden = true;
-    shortfallReasonInput.value = "";
   });
 
-  document.getElementById("createServerSubmitBtn").addEventListener("click", () => {
+  document.getElementById("createServerSubmitBtn")?.addEventListener("click", () => {
     submitPatch({
       status: "server_created",
       server: {
         panelServerId: srvPanelIdInput.value.trim(),
         address: srvAddressInput.value.trim(),
-        renewsOn: srvRenewsOnInput.value || undefined,
+        renewsOn: srvRenewsOnInput.value.trim(),
       },
     });
   });
-  document.getElementById("capacityOverrideConfirmBtn").addEventListener("click", () => {
+  document.getElementById("capacityOverrideConfirmBtn")?.addEventListener("click", () => {
     submitPatch({
       status: "server_created",
       server: {
         panelServerId: srvPanelIdInput.value.trim(),
         address: srvAddressInput.value.trim(),
-        renewsOn: srvRenewsOnInput.value || undefined,
+        renewsOn: srvRenewsOnInput.value.trim(),
       },
       overrideCapacityReason: capacityOverrideReasonInput.value.trim(),
     });
   });
-  document.getElementById("capacityOverrideCancelBtn").addEventListener("click", () => {
+  document.getElementById("capacityOverrideCancelBtn")?.addEventListener("click", () => {
     capacityOverrideBox.hidden = true;
-    capacityOverrideReasonInput.value = "";
   });
 
-  document.getElementById("saveNoteBtn").addEventListener("click", () => {
+  document.getElementById("saveNoteBtn")?.addEventListener("click", () => {
     const note = detailNoteInput.value.trim();
     if (!note) return;
     submitPatch({ note });
   });
 
   replyTemplateSelect.addEventListener("change", updateReplyPreview);
-
-  document.getElementById("copyReplyBtn").addEventListener("click", async () => {
-    const text = replyPreviewText.value;
-    if (!text) return;
+  document.getElementById("copyReplyBtn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(replyPreviewText.value || "");
       showToast("Reply copied to clipboard.");
     } catch {
-      replyPreviewText.select();
-      document.execCommand("copy");
-      showToast("Reply copied.");
+      showToast("Copy failed.", "error");
     }
   });
 
-  saveTemplatesBtn.addEventListener("click", async () => {
-    templatesErrorBox.hidden = true;
-    const nextList = templates.map((t, idx) => ({
-      id: t.id,
-      title: document.querySelector(`[data-tpl-title="${idx}"]`)?.value.trim() || "",
-      body: document.querySelector(`[data-tpl-body="${idx}"]`)?.value.trim() || "",
-    }));
+  modalDeleteBtn?.addEventListener("click", () => {
+    if (currentDetail) deleteRequest(currentDetail.reference);
+  });
 
-    saveTemplatesBtn.disabled = true;
+  // Cleanup modal
+  openCleanupBtn?.addEventListener("click", () => {
+    cleanupBackdrop.hidden = false;
+    previewCleanup();
+  });
+  document.getElementById("cleanupCloseBtn")?.addEventListener("click", () => {
+    cleanupBackdrop.hidden = true;
+  });
+  document.getElementById("cleanupCancelBtn")?.addEventListener("click", () => {
+    cleanupBackdrop.hidden = true;
+  });
+  cleanupWindowSelect?.addEventListener("change", previewCleanup);
+  cleanupConfirmBtn?.addEventListener("click", async () => {
+    const raw = cleanupWindowSelect.value;
+    const olderThanDays = raw === "all" ? "all" : Number(raw);
+    cleanupErrorBox.hidden = true;
+    try {
+      const res = await adminFetch("/api/admin/requests/cleanup", {
+        method: "POST",
+        body: JSON.stringify({ olderThanDays, dryRun: false }),
+      });
+      cleanupBackdrop.hidden = true;
+      showToast(`Deleted ${res.deletedCount || 0} old request(s).`);
+      await loadRequests();
+    } catch (err) {
+      cleanupErrorBox.textContent = err.message || "Cleanup failed.";
+      cleanupErrorBox.hidden = false;
+    }
+  });
+
+  saveTemplatesBtn?.addEventListener("click", async () => {
+    templatesErrorBox.hidden = true;
+    const nextTemplates = templates.map((tpl, idx) => ({
+      id: tpl.id,
+      title: document.querySelector(`[data-tpl-title="${idx}"]`)?.value.trim() || tpl.title,
+      body: document.querySelector(`[data-tpl-body="${idx}"]`)?.value || tpl.body,
+    }));
     try {
       const res = await adminFetch("/api/admin/requests/templates", {
         method: "PUT",
-        body: JSON.stringify({ templates: nextList }),
+        body: JSON.stringify({ templates: nextTemplates }),
       });
-      templates = Array.isArray(res.templates) ? res.templates : nextList;
+      templates = res.templates || nextTemplates;
       renderTemplatesEditor();
       showToast("Templates saved.");
     } catch (err) {
       templatesErrorBox.textContent = err.message || "Could not save templates.";
       templatesErrorBox.hidden = false;
-    } finally {
-      saveTemplatesBtn.disabled = false;
     }
   });
 }
 
 async function init() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const initialStatus = params.get("status");
-    if (initialStatus && STATUS_LABELS.some((s) => s.key === initialStatus)) {
-      activeStatus = initialStatus;
-    }
-    await initAdminShell("Requests");
-    bindEvents();
-    await Promise.all([loadRequests(), loadTemplates()]);
-  } catch {
-    // 401 redirects to login inside adminFetch
+  const user = await initAdminShell("Requests", { subtitle: "Server applications & templates" });
+  if (user?.forbidden) return;
+  canWrite = Array.isArray(user?.permissions) && user.permissions.includes("requests.write");
+  if (openCleanupBtn) openCleanupBtn.hidden = !canWrite;
+
+  const params = new URLSearchParams(window.location.search);
+  const initialStatus = params.get("status");
+  if (initialStatus && STATUS_LABELS.some((s) => s.key === initialStatus)) {
+    activeStatus = initialStatus;
   }
+
+  bindEvents();
+  await Promise.all([loadRequests(), loadTemplates().catch(() => {})]);
 }
 
-init();
+init().catch((err) => showToast(err.message || "Failed to load requests.", "error"));

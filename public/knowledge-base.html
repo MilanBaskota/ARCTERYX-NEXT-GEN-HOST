@@ -18,20 +18,29 @@
         <p class="eyebrow">Guides &amp; Docs</p>
         <h1>Knowledge Base</h1>
         <p class="lead">Step-by-step guides for connecting players, managing your panel, and understanding server specs.</p>
+        <div class="kb-hero-search">
+          <label for="kbSearchInput" class="kb-search-label">Search articles</label>
+          <input type="search" id="kbSearchInput" class="kb-search-input" placeholder="Search by title, topic, or summary...">
+        </div>
       </div>
     </section>
 
     <section class="section" data-reveal>
       <div class="site-container kb-stack">
-        <div class="kb-controls">
-          <div class="kb-search-wrap">
-            <label for="kbSearchInput" class="kb-search-label">Search articles</label>
-            <input type="search" id="kbSearchInput" class="kb-search-input" placeholder="Search by title or summary...">
+        <div class="kb-cat-cards" id="kbCategoryCards"></div>
+
+        <div id="kbHighlightsWrap" class="kb-highlights-wrap">
+          <div class="kb-row-section">
+            <h2>Popular guides</h2>
+            <div class="grid grid-3" id="kbPopularRow"></div>
           </div>
-          <div class="kb-chips" id="kbCategoryChips" role="group" aria-label="Filter by category"></div>
         </div>
 
-        <div class="grid grid-3" id="kbArticlesGrid"></div>
+        <div class="kb-row-section">
+          <h2>All guides</h2>
+          <div class="kb-chips" id="kbCategoryChips" role="group" aria-label="Filter by category"></div>
+          <div class="grid grid-3" id="kbArticlesGrid"></div>
+        </div>
 
         <div class="empty-state" id="kbEmpty" hidden>
           <p class="empty-state-title">No articles published yet</p>
@@ -41,6 +50,14 @@
         <div class="empty-state" id="kbNoResults" hidden>
           <p class="empty-state-title">No matching articles</p>
           <p class="empty-state-message">Try clearing your search term or selecting All categories.</p>
+        </div>
+
+        <div class="card kb-stuck-banner">
+          <div>
+            <h2>Still stuck?</h2>
+            <p class="muted-note">Our team replies within 8 hours at any time, and faster during business hours.</p>
+          </div>
+          <a href="/contact.html" class="btn btn-primary btn-sm">Contact support</a>
         </div>
       </div>
     </section>

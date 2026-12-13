@@ -25,7 +25,7 @@ function startIdleLogoutTimer() {
   reset();
 }
 
-export async function initAdminShell(pageTitle = "Dashboard") {
+export async function initAdminShell(pageTitle = "Dashboard", { subtitle = "" } = {}) {
   const user = await adminFetch("/api/admin/auth/me", { method: "GET" }, { redirectOn401: true });
 
   const currentPath = window.location.pathname;
@@ -42,11 +42,19 @@ export async function initAdminShell(pageTitle = "Dashboard") {
     const enabledItems = ADMIN_NAV.filter(
       (item) => item.enabled === true && (!item.permission || permSet.has(item.permission))
     );
-    const navLinks = enabledItems
-      .map((item) => {
-        const isActive = currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html"));
-        const badgeHtml = item.badgeId ? ` <span class="nav-badge" id="${escapeHtml(item.badgeId)}" hidden>0</span>` : "";
-        return `<li><a href="${escapeHtml(item.href)}" class="nav-link${isActive ? " is-active" : ""}">${escapeHtml(item.label)}${badgeHtml}</a></li>`;
+    const groups = ["OVERVIEW", "MANAGE", "CONFIGURE"];
+    const navSections = groups
+      .map((grp) => {
+        const items = enabledItems.filter((item) => (item.group || "MANAGE") === grp);
+        if (!items.length) return "";
+        const links = items
+          .map((item) => {
+            const isActive = currentPath === item.href || (currentPath === "/admin/" && item.href.endsWith("/index.html"));
+            const badgeHtml = item.badgeId ? ` <span class="nav-badge" id="${escapeHtml(item.badgeId)}" hidden>0</span>` : "";
+            return `<li><a href="${escapeHtml(item.href)}" class="nav-link${isActive ? " is-active" : ""}">${escapeHtml(item.label)}${badgeHtml}</a></li>`;
+          })
+          .join("");
+        return `<div class="sidebar-group"><p class="sidebar-group-label">${escapeHtml(grp)}</p><ul class="sidebar-nav">${links}</ul></div>`;
       })
       .join("");
 
@@ -56,19 +64,25 @@ export async function initAdminShell(pageTitle = "Dashboard") {
         <span class="brand-sub">Admin</span>
       </div>
       <nav aria-label="Admin navigation">
-        <ul class="sidebar-nav">${navLinks}</ul>
+        ${navSections}
       </nav>
     `;
   }
 
   if (topbar) {
+    const avatarInitial = escapeHtml((user?.email || "A").trim().charAt(0).toUpperCase() || "A");
+    const subHtml = subtitle ? `<span class="topbar-sub">${escapeHtml(subtitle)}</span>` : "";
     topbar.innerHTML = `
       <div class="topbar-left">
         <button type="button" class="mobile-menu-btn" id="adminMenuBtn" aria-label="Toggle navigation" aria-expanded="false">&#9776;</button>
-        <span class="topbar-title">${escapeHtml(pageTitle)}</span>
+        <div class="topbar-heading">
+          <span class="topbar-title">${escapeHtml(pageTitle)}</span>
+          ${subHtml}
+        </div>
       </div>
       <div class="user-menu-wrap">
         <button type="button" class="user-menu-btn" id="userMenuBtn" aria-expanded="false" aria-haspopup="menu">
+          <span class="avatar-circle" aria-hidden="true">${avatarInitial}</span>
           <span class="user-email">${escapeHtml(user.email)}</span>
           <span class="role-badge">${escapeHtml(Array.isArray(user.roles) && user.roles.length ? user.roles.join(", ") : user.role)}</span>
         </button>

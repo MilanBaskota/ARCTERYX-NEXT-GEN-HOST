@@ -76,13 +76,13 @@
 
             <div class="form-grid-2">
               <div class="form-field">
-                <label for="editPriceNpr">Monthly price (NPR)</label>
+                <label for="editPriceNpr">Selling price (NPR)</label>
                 <input type="number" id="editPriceNpr" min="0" max="1000000" step="1">
                 <span class="field-error" id="errPriceNpr"></span>
               </div>
 
               <div class="form-field">
-                <label for="editPriceInr">Monthly price (INR)</label>
+                <label for="editPriceInr">Selling price (INR)</label>
                 <input type="number" id="editPriceInr" min="0" max="1000000" step="1">
                 <span class="field-error" id="errPriceInr"></span>
               </div>
@@ -98,6 +98,32 @@
             </div>
 
             <div id="planOnlyFields" class="admin-form">
+              <div class="pay-step-box">
+                <h3>Offer / Discount pricing (optional)</h3>
+                <p class="muted-text" id="discountReadoutText">Discount: 0%</p>
+                <div class="form-grid-2">
+                  <div class="form-field">
+                    <label for="editRegPriceNpr">Regular price (NPR, struck through)</label>
+                    <input type="number" id="editRegPriceNpr" min="0" max="1000000" step="1">
+                  </div>
+                  <div class="form-field">
+                    <label for="editRegPriceInr">Regular price (INR, struck through)</label>
+                    <input type="number" id="editRegPriceInr" min="0" max="1000000" step="1">
+                  </div>
+                  <div class="form-field">
+                    <label for="editOfferLabel">Offer label (e.g. Launch offer)</label>
+                    <input type="text" id="editOfferLabel" maxlength="40">
+                  </div>
+                  <div class="form-field">
+                    <label for="editOfferEndsAt">Offer ends at (optional)</label>
+                    <input type="date" id="editOfferEndsAt">
+                  </div>
+                </div>
+                <label class="checkbox-row" for="editOfferEnabled">
+                  <input type="checkbox" id="editOfferEnabled">
+                  <span>Enable discount offer (requires regular price &gt; selling price)</span>
+                </label>
+              </div>
               <div class="form-grid-2">
                 <div class="form-field">
                   <label for="editRamGb">RAM (GB)</label>
