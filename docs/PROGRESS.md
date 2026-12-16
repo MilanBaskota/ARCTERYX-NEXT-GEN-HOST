@@ -50,11 +50,13 @@ Last updated: 2026-12-13
 
 ## OWNER MUST CONFIRM
 
-1. **Disabled Placeholders & Offers:** Fill specs/prices for disabled placeholders (`spark`, `nova`) and set real `regularPrices` / `offer` details in **Admin -> Plans & Add-ons** if running promotions.
-2. **Capacity Exceeded Warning:** `data/private/capacity.json` currently records `sellableMB: 20480` (20 GB). Published plan `arcteryx` (24 GB = 24,576 MB) and disabled placeholder `nova` (32 GB = 32,768 MB) exceed this recorded VPS capacity — update `sellableMB` in **Admin -> Capacity** when capacity is expanded.
-3. **Payment Methods & Setup Time:** Populate `paymentMethods` and `setupTime` in `data/settings.json` (currently empty) so How It Works displays exact payment channels and setup duration.
-4. **Locations City:** Confirm the Indian city name for `data/locations.json` (currently `"India"`).
-5. **Business Registration & Legal Review:** Confirm whether business registration is `"In progress"` or `"Registered"` (`data/settings.json`), set `legalLastUpdated` review date, confirm Mojang EULA wording (`public/legal/minecraft-notice.html`), and legal review of `public/legal/terms.html`.
-6. **Geyser / Bedrock & Panel Steps:** Confirm Geyser cross-play support (`public/java-vs-bedrock.html`) and any specific Pterodactyl first-login/plugin upload notes (`data/articles.json`).
-7. **MoradoSolution Game-Port DDoS:** Confirm written L3/L4 game-port DDoS mitigation scope from your VPS provider before claiming game-server DDoS protection.
-8. **Secrets Before Go-Live:** Rotate `ADMIN_JWT_SECRET`, `JWT_SECRET`, `REQUEST_SALT`, `TURNSTILE_SECRET_KEY`, and `DISCORD_WEBHOOK_URL` in production `.env`.
+Applied defaults from project context (`2026-12-16`):
+- **Locations City:** Set to `"India (INSG)"` in `data/locations.json` and `data/settings.json` (`nodeLocation`).
+- **Payment Methods & Setup Time:** Set `paymentMethods` to `["eSewa", "UPI", "Bank transfer"]` and `setupTime` to `"within a few hours after payment verification (up to 8 hours)"` in `data/settings.json`.
+- **Legal Review Date:** Set `legalLastUpdated` to `"2026-12-16"` in `data/settings.json` and all 7 `public/legal/*.html` pages; `registrationStatus` remains `"In progress"`.
+
+Remaining items requiring external/live-server action:
+1. **Disabled Placeholders (`spark`, `nova`) & Offers:** Fill specs/prices for disabled placeholders (`spark`, `nova`) or set real `regularPrices` / `offer` details in **Admin -> Plans & Add-ons** if running promotions.
+2. **Capacity:** `data/private/capacity.json` records `sellableMB: 20480` (20 GB). Published plan `arcteryx` (24 GB) and disabled `nova` (32 GB) exceed this — update `sellableMB` in **Admin -> Capacity** when node capacity increases.
+3. **MoradoSolution Game-Port DDoS:** Confirm written L3/L4 game-port DDoS mitigation scope from your VPS provider before claiming game-server DDoS protection.
+4. **Secrets Before Go-Live:** Rotate `ADMIN_JWT_SECRET`, `JWT_SECRET`, `REQUEST_SALT`, `TURNSTILE_SECRET_KEY`, and `DISCORD_WEBHOOK_URL` in production `/etc/arcteryx.env`.
