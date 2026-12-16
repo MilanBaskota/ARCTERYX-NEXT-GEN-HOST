@@ -1,30 +1,226 @@
 [
-  { "id": "how-to-order", "category": "Getting started", "order": 0, "published": true, "question": "How do I order a Minecraft server?", "answer": "Pick a plan on the Plans page and submit a server request. During early access, every request is reviewed by our team before any payment is taken." },
-  { "id": "manual-review", "category": "Getting started", "order": 1, "published": true, "question": "What happens after I submit a request?", "answer": "You receive a unique reference code (ARC-XXXXXX). Our team replies within 8 hours (and faster during business hours) with payment instructions." },
-  { "id": "setup-time", "category": "Getting started", "order": 2, "published": true, "question": "How long until my server is ready after payment?", "answer": "Servers are provisioned by hand on Pterodactyl once your payment is verified. We aim to confirm and provision as quickly as possible after payment verification." },
-  { "id": "control-panel", "category": "Getting started", "order": 3, "published": true, "question": "What control panel do you use?", "answer": "We use the Pterodactyl panel, giving you access to the live console, file manager, startup flags, and backup controls." },
-  { "id": "currencies", "category": "Plans & pricing", "order": 4, "published": true, "question": "Which currencies are supported?", "answer": "All plans and add-ons are priced in both Nepalese Rupees (NPR) and Indian Rupees (INR). You can switch currencies on the Plans and Request pages." },
-  { "id": "billing-cycle", "category": "Plans & pricing", "order": 5, "published": true, "question": "How does billing work?", "answer": "Plans are billed monthly. There are no automatic card charges—we verify payments manually and update your renewal date." },
-  { "id": "upgrades", "category": "Plans & pricing", "order": 6, "published": true, "question": "Can I upgrade my plan later?", "answer": "Yes. Contact support with your server details and we can upgrade your RAM, storage, or plan tier without losing your world." },
-  { "id": "addons-available", "category": "Plans & pricing", "order": 7, "published": true, "question": "Can I add extra RAM, storage, or backup slots?", "answer": "Yes. Add-ons can be requested alongside a plan or added later by contacting support." },
-  { "id": "discounts", "category": "Plans & pricing", "order": 8, "published": true, "question": "How do promotional offers work?", "answer": "When an offer is active on a plan, the discounted selling price, regular price, and percentage savings are shown directly on the plan card." },
-  { "id": "how-to-pay", "category": "Payments", "order": 9, "published": true, "question": "How do I pay for my server?", "answer": "Payment instructions are sent privately after you submit a request and receive a reference code. We never ask for payment before a reference exists." },
-  { "id": "payment-methods", "category": "Payments", "order": 10, "published": true, "question": "Which payment methods are accepted?", "answer": "We accept local bank transfers, eSewa (NPR), and UPI (INR), confirmed manually against our statements." },
-  { "id": "missed-renewal", "category": "Payments", "order": 11, "published": true, "question": "What happens if I miss a renewal date?", "answer": "There is a 3-day grace period after the renewal date, followed by suspension. Server data is deleted 7 days after termination." },
-  { "id": "refund-policy", "category": "Payments", "order": 12, "published": true, "question": "What is your refund policy?", "answer": "Please review our Refund Policy page for full eligibility and terms. Approved refunds are processed manually." },
-  { "id": "java-bedrock", "category": "Java & Bedrock", "order": 13, "published": true, "question": "Do you support both Java and Bedrock editions?", "answer": "Yes. You can choose Java Edition (Paper, Purpur, Vanilla, Fabric, Forge) or Bedrock Edition when submitting your request." },
-  { "id": "geyser-crossplay", "category": "Java & Bedrock", "order": 14, "published": true, "question": "Is Java-Bedrock cross-play (Geyser) included by default?", "answer": "No. Cross-play through Geyser is not enabled by default; contact support if you want to discuss options for your server." },
-  { "id": "version-choice", "category": "Java & Bedrock", "order": 15, "published": true, "question": "Can I choose my Minecraft version?", "answer": "Yes. Specify your preferred Minecraft version on the request form, or leave it as Latest stable." },
-  { "id": "plugins-support", "category": "Plugins & mods", "order": 16, "published": true, "question": "Which plans support plugins?", "answer": "All plans support Bukkit/Spigot/Paper plugins when you run Paper or Purpur software." },
-  { "id": "mods-support", "category": "Plugins & mods", "order": 17, "published": true, "question": "Which plans support Fabric or Forge mods?", "answer": "Iron and Diamond plans support Fabric and Forge mods and modpacks." },
-  { "id": "modpack-install", "category": "Plugins & mods", "order": 18, "published": true, "question": "How do I upload plugins or mods?", "answer": "You can manage server files directly through the Pterodactyl panel file manager." },
-  { "id": "efficient-vcore", "category": "Performance & backups", "order": 19, "published": true, "question": "What does efficient vCore allocation mean?", "answer": "Your server receives shared vCPU threads tuned for small and medium communities under fair-use scheduling on AMD EPYC hardware." },
-  { "id": "nvme-storage", "category": "Performance & backups", "order": 20, "published": true, "question": "What storage do servers use?", "answer": "All plans include NVMe SSD storage ranging from 10 GB to 50 GB depending on the plan." },
-  { "id": "backups-how", "category": "Performance & backups", "order": 21, "published": true, "question": "How do backup slots work?", "answer": "Each plan includes 2 to 7 backup slots in the Pterodactyl panel so you can save and restore world snapshots before updates." },
-  { "id": "ddos-protection", "category": "Performance & backups", "order": 22, "published": true, "question": "Is DDoS protection included?", "answer": "Yes, DDoS protection is included by our hosting provider, and our website is protected by Cloudflare." },
-  { "id": "support-hours", "category": "Support", "order": 23, "published": true, "question": "How fast does support reply?", "answer": "We reply within 8 hours at any time, and much faster during our business hours." },
-  { "id": "discord-support", "category": "Support", "order": 24, "published": true, "question": "Do you have a Discord community?", "answer": "Yes. You can join our Discord community via the link in the footer or on the Contact page for announcements and help." },
-  { "id": "uptime-sla", "category": "Support", "order": 25, "published": true, "question": "Do you offer an uptime SLA?", "answer": "We provide live status monitoring on our Status page, and services are provided as described in our Terms of Service without a formal uptime SLA." },
-  { "id": "account-login", "category": "Account & security", "order": 26, "published": true, "question": "How do customer accounts work?", "answer": "You can create an account on the Sign in page to view your server requests and access your game panel shortcut." },
-  { "id": "password-reset", "category": "Account & security", "order": 27, "published": true, "question": "What if I forget my account password?", "answer": "Contact support to receive a one-time 30-minute reset code, then use 'Reset with code' on the Sign in page." }
+  {
+    "id": "manual-review",
+    "category": "Getting started",
+    "question": "What happens after I submit a request?",
+    "answer": "You receive a unique reference code (ARC-XXXXXX). Our team replies within 8 hours (and faster during business hours) with payment instructions.",
+    "order": 0,
+    "published": true
+  },
+  {
+    "id": "setup-time",
+    "category": "Getting started",
+    "question": "How long until my server is ready after payment?",
+    "answer": "Servers are provisioned by hand on Pterodactyl once your payment is verified. We aim to confirm and provision as quickly as possible after payment verification.",
+    "order": 1,
+    "published": true
+  },
+  {
+    "id": "how-to-order",
+    "category": "Getting started",
+    "question": "How do I order a Minecraft server?",
+    "answer": "Pick a plan on the Plans page and submit a server request. During early access, every request is reviewed by our team before any payment is taken.",
+    "order": 2,
+    "published": true
+  },
+  {
+    "id": "control-panel",
+    "category": "Getting started",
+    "question": "What control panel do you use?",
+    "answer": "We use the Pterodactyl panel, giving you access to the live console, file manager, startup flags, and backup controls.",
+    "order": 3,
+    "published": true
+  },
+  {
+    "id": "currencies",
+    "category": "Plans & pricing",
+    "question": "Which currencies are supported?",
+    "answer": "All plans and add-ons are priced in both Nepalese Rupees (NPR) and Indian Rupees (INR). You can switch currencies on the Plans and Request pages.",
+    "order": 4,
+    "published": true
+  },
+  {
+    "id": "billing-cycle",
+    "category": "Plans & pricing",
+    "question": "How does billing work?",
+    "answer": "Plans are billed monthly. There are no automatic card charges—we verify payments manually and update your renewal date.",
+    "order": 5,
+    "published": true
+  },
+  {
+    "id": "upgrades",
+    "category": "Plans & pricing",
+    "question": "Can I upgrade my plan later?",
+    "answer": "Yes. Contact support with your server details and we can upgrade your RAM, storage, or plan tier without losing your world.",
+    "order": 6,
+    "published": true
+  },
+  {
+    "id": "addons-available",
+    "category": "Plans & pricing",
+    "question": "Can I add extra RAM, storage, or backup slots?",
+    "answer": "Yes. Add-ons can be requested alongside a plan or added later by contacting support.",
+    "order": 7,
+    "published": true
+  },
+  {
+    "id": "discounts",
+    "category": "Plans & pricing",
+    "question": "How do promotional offers work?",
+    "answer": "When an offer is active on a plan, the discounted selling price, regular price, and percentage savings are shown directly on the plan card.",
+    "order": 8,
+    "published": true
+  },
+  {
+    "id": "how-to-pay",
+    "category": "Payments",
+    "question": "How do I pay for my server?",
+    "answer": "Payment instructions are sent privately after you submit a request and receive a reference code. We never ask for payment before a reference exists.",
+    "order": 9,
+    "published": true
+  },
+  {
+    "id": "payment-methods",
+    "category": "Payments",
+    "question": "Which payment methods are accepted?",
+    "answer": "We accept local bank transfers, eSewa (NPR), and UPI (INR), confirmed manually against our statements.",
+    "order": 10,
+    "published": true
+  },
+  {
+    "id": "missed-renewal",
+    "category": "Payments",
+    "question": "What happens if I miss a renewal date?",
+    "answer": "There is a 3-day grace period after the renewal date, followed by suspension. Server data is deleted 7 days after termination.",
+    "order": 11,
+    "published": true
+  },
+  {
+    "id": "refund-policy",
+    "category": "Payments",
+    "question": "What is your refund policy?",
+    "answer": "Please review our Refund Policy page for full eligibility and terms. Approved refunds are processed manually.",
+    "order": 12,
+    "published": true
+  },
+  {
+    "id": "java-bedrock",
+    "category": "Java & Bedrock",
+    "question": "Do you support both Java and Bedrock editions?",
+    "answer": "Yes. You can choose Java Edition (Paper, Purpur, Vanilla, Fabric, Forge) or Bedrock Edition when submitting your request.",
+    "order": 13,
+    "published": true
+  },
+  {
+    "id": "geyser-crossplay",
+    "category": "Java & Bedrock",
+    "question": "Is Java-Bedrock cross-play (Geyser) included by default?",
+    "answer": "No. Cross-play through Geyser is not enabled by default; contact support if you want to discuss options for your server.",
+    "order": 14,
+    "published": true
+  },
+  {
+    "id": "version-choice",
+    "category": "Java & Bedrock",
+    "question": "Can I choose my Minecraft version?",
+    "answer": "Yes. Specify your preferred Minecraft version on the request form, or leave it as Latest stable.",
+    "order": 15,
+    "published": true
+  },
+  {
+    "id": "plugins-support",
+    "category": "Plugins & mods",
+    "question": "Which plans support plugins?",
+    "answer": "All plans support Bukkit/Spigot/Paper plugins when you run Paper or Purpur software.",
+    "order": 16,
+    "published": true
+  },
+  {
+    "id": "mods-support",
+    "category": "Plugins & mods",
+    "question": "Which plans support Fabric or Forge mods?",
+    "answer": "Iron and Diamond plans support Fabric and Forge mods and modpacks.",
+    "order": 17,
+    "published": true
+  },
+  {
+    "id": "modpack-install",
+    "category": "Plugins & mods",
+    "question": "How do I upload plugins or mods?",
+    "answer": "You can manage server files directly through the Pterodactyl panel file manager.",
+    "order": 18,
+    "published": true
+  },
+  {
+    "id": "efficient-vcore",
+    "category": "Performance & backups",
+    "question": "What does efficient vCore allocation mean?",
+    "answer": "Your server receives shared vCPU threads tuned for small and medium communities under fair-use scheduling on AMD EPYC hardware.",
+    "order": 19,
+    "published": true
+  },
+  {
+    "id": "nvme-storage",
+    "category": "Performance & backups",
+    "question": "What storage do servers use?",
+    "answer": "All plans include NVMe SSD storage ranging from 10 GB to 50 GB depending on the plan.",
+    "order": 20,
+    "published": true
+  },
+  {
+    "id": "backups-how",
+    "category": "Performance & backups",
+    "question": "How do backup slots work?",
+    "answer": "Each plan includes 2 to 7 backup slots in the Pterodactyl panel so you can save and restore world snapshots before updates.",
+    "order": 21,
+    "published": true
+  },
+  {
+    "id": "ddos-protection",
+    "category": "Performance & backups",
+    "question": "Is DDoS protection included?",
+    "answer": "Yes, DDoS protection is included by our hosting provider, and our website is protected by Cloudflare.",
+    "order": 22,
+    "published": true
+  },
+  {
+    "id": "support-hours",
+    "category": "Support",
+    "question": "How fast does support reply?",
+    "answer": "We reply within 8 hours at any time, and much faster during our business hours.",
+    "order": 23,
+    "published": true
+  },
+  {
+    "id": "discord-support",
+    "category": "Support",
+    "question": "Do you have a Discord community?",
+    "answer": "Yes. You can join our Discord community via the link in the footer or on the Contact page for announcements and help.",
+    "order": 24,
+    "published": true
+  },
+  {
+    "id": "uptime-sla",
+    "category": "Support",
+    "question": "Do you offer an uptime SLA?",
+    "answer": "We provide live status monitoring on our Status page, and services are provided as described in our Terms of Service without a formal uptime SLA.",
+    "order": 25,
+    "published": true
+  },
+  {
+    "id": "account-login",
+    "category": "Account & security",
+    "question": "How do customer accounts work?",
+    "answer": "You can create an account on the Sign in page to view your server requests and access your game panel shortcut.",
+    "order": 26,
+    "published": true
+  },
+  {
+    "id": "password-reset",
+    "category": "Account & security",
+    "question": "What if I forget my account password?",
+    "answer": "Contact support to receive a one-time 30-minute reset code, then use 'Reset with code' on the Sign in page.",
+    "order": 27,
+    "published": true
+  }
 ]
