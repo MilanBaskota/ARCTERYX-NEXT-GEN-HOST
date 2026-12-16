@@ -6,7 +6,9 @@
     "enabled": true,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 4,
     "cpuPercent": 100,
     "vCores": 1,
@@ -45,7 +47,9 @@
     "enabled": true,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 6,
     "cpuPercent": 150,
     "vCores": 2,
@@ -84,7 +88,9 @@
     "enabled": true,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 8,
     "cpuPercent": 200,
     "vCores": 2,
@@ -123,7 +129,9 @@
     "enabled": true,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 12,
     "cpuPercent": 300,
     "vCores": 3,
@@ -160,9 +168,11 @@
     "name": "Omega",
     "icon": "🔥",
     "enabled": true,
-    "featured": false,
+    "featured": true,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 16,
     "cpuPercent": 400,
     "vCores": 4,
@@ -201,7 +211,9 @@
     "enabled": true,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 24,
     "cpuPercent": 600,
     "vCores": 6,
@@ -240,7 +252,9 @@
     "enabled": false,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 2,
     "cpuPercent": 100,
     "vCores": 1,
@@ -279,7 +293,9 @@
     "enabled": false,
     "featured": false,
     "popular": false,
-    "billingPeriods": ["monthly"],
+    "billingPeriods": [
+      "monthly"
+    ],
     "ramGb": 32,
     "cpuPercent": null,
     "vCores": null,
