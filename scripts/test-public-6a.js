@@ -37,6 +37,15 @@ async function run() {
     assert.strictEqual(artsText.includes("[TODO"), false, "Public articles must hide [TODO blocks");
     results.push("PASS: /api/public/articles hides [TODO blocks");
 
+    // 2b. /api/public/plans returns 6 published plans and hides disabled placeholders (spark, nova)
+    const plansRes = await fetch(`${baseUrl}/api/public/plans`);
+    assert.strictEqual(plansRes.status, 200);
+    const plansJson = await plansRes.json();
+    assert.strictEqual(plansJson.length, 6);
+    assert.strictEqual(plansJson.some((p) => p.id === "spark" || p.id === "nova"), false);
+    assert.strictEqual(plansJson.find((p) => p.id === "arcteryx")?.ports, 20);
+    results.push("PASS: /api/public/plans exposes 6 published plans and hides disabled placeholders");
+
     // 3. /api/public/articles/helpful stores anonymous counts and validates origin/slug
     const badOrigin = await fetch(`${baseUrl}/api/public/articles/helpful`, {
       method: "POST",

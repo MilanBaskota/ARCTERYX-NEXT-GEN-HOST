@@ -128,11 +128,22 @@ function updateSummary() {
   const swEl = document.getElementById("summarySoftware");
   const priceEl = document.getElementById("summaryPrice");
 
-  if (planEl) planEl.textContent = plan ? plan.name : "—";
+  if (planEl) planEl.textContent = plan ? `${plan.icon ? `${plan.icon} ` : ""}${plan.name}` : "—";
   if (specsEl) {
-    specsEl.textContent = plan
-      ? `${plan.ramGb} GB RAM · ${plan.vCoreLabel || `${plan.vCores} vCore`} · ${plan.storageGb} GB ${plan.storageType}`
-      : "—";
+    if (!plan) {
+      specsEl.textContent = "—";
+    } else {
+      const cpu = plan.cpuPercent ? `${plan.cpuPercent}% CPU` : plan.vCoreLabel || `${plan.vCores} vCore`;
+      specsEl.textContent = [
+        `${plan.ramGb} GB RAM`,
+        cpu,
+        `${plan.storageGb} GB ${plan.storageType || "NVMe"}`,
+        plan.location || "India (INSG)",
+        `${plan.ports ?? "—"} ports`,
+        `${plan.backups ?? "—"} backups`,
+        `${plan.mysqlDatabases ?? "—"} MySQL DB`,
+      ].join(" · ");
+    }
   }
   if (swEl) swEl.textContent = sw ? `${sw.name} (${version})` : "—";
   if (priceEl) {

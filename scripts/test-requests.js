@@ -33,7 +33,7 @@ function makeValidPayload(overrides = {}) {
     contactMethod: "Discord",
     contact: "aarav#1234",
     country: "Nepal",
-    planId: "wood",
+    planId: "starter",
     currency: "NPR",
     softwareId: "paper",
     version: "Latest stable",
@@ -104,8 +104,8 @@ async function run() {
       const saved = readAllRequestsSync(storageFile);
       assert.strictEqual(saved.length, 1);
       assert.strictEqual(saved[0].reference, r.json.reference);
-      const woodNpr = readSeedJson("plans").find((p) => p.id === "wood").prices.NPR;
-      assert.strictEqual(saved[0].quotedPrice, woodNpr);
+      const starterNpr = readSeedJson("plans").find((p) => p.id === "starter").prices.NPR;
+      assert.strictEqual(saved[0].quotedPrice, starterNpr);
       assert.strictEqual(saved[0].notified, true);
       results.push("PASS: valid request saved and returned reference");
     }
@@ -238,7 +238,7 @@ async function run() {
       const { server: simSrv, baseUrl: simBaseUrl } = await startServer(simApp);
       try {
         const [a, b] = await Promise.all([
-          postJson(`${simBaseUrl}/api/requests`, makeValidPayload({ contact: "simul-a#1111", planId: "stone" }), simBaseUrl),
+          postJson(`${simBaseUrl}/api/requests`, makeValidPayload({ contact: "simul-a#1111", planId: "iron" }), simBaseUrl),
           postJson(`${simBaseUrl}/api/requests`, makeValidPayload({ contact: "simul-b#2222", planId: "iron" }), simBaseUrl),
         ]);
         assert.strictEqual(a.status, 200);

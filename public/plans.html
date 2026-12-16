@@ -32,11 +32,102 @@
 
     <section class="section" data-reveal>
       <div class="site-container">
-        <div class="grid grid-4" id="plansGrid"></div>
+        <div class="plans-toolbar">
+          <div class="plans-filter-group" role="group" aria-label="Filter plans by RAM">
+            <button type="button" class="filter-chip is-active" data-ram-filter="all" aria-pressed="true">All plans</button>
+            <button type="button" class="filter-chip" data-ram-filter="small" aria-pressed="false">4–8 GB RAM</button>
+            <button type="button" class="filter-chip" data-ram-filter="large" aria-pressed="false">12+ GB RAM</button>
+          </div>
+          <div class="plans-sort-wrap">
+            <label for="plansSortSelect" class="muted-note">Sort by:</label>
+            <select id="plansSortSelect" class="plans-sort-select">
+              <option value="ram-asc">RAM: Low to High</option>
+              <option value="ram-desc">RAM: High to Low</option>
+              <option value="price-asc">Price: Low to High</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-plans" id="plansGrid"></div>
         <div class="empty-state" id="plansEmpty" hidden>
           <p class="empty-state-title">No plans found</p>
           <p class="empty-state-message">Plans are currently unavailable. Please check back soon.</p>
         </div>
+
+        <div class="card plan-finder-card" id="planFinderCard">
+          <div class="plan-finder-head">
+            <div>
+              <p class="eyebrow">Plan Finder</p>
+              <h2>Need a quick starting point?</h2>
+            </div>
+            <p class="muted-note">General guidance only — actual needs depend on your world size, plugins, and mods.</p>
+          </div>
+          <div class="plan-finder-controls">
+            <div class="form-field">
+              <label for="finderPlayers">Typical concurrent players</label>
+              <select id="finderPlayers">
+                <option value="4">1–5 players</option>
+                <option value="6">6–12 players</option>
+                <option value="8">12–25 players</option>
+                <option value="12">25–45 players</option>
+                <option value="16">45–80 players</option>
+                <option value="24">80+ players / network</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="finderType">Server style</label>
+              <select id="finderType">
+                <option value="0">Vanilla / light plugins</option>
+                <option value="2">SMP with plugins</option>
+                <option value="4">Modded / heavy plugins</option>
+              </select>
+            </div>
+            <div class="plan-finder-result" id="planFinderResult"></div>
+          </div>
+        </div>
+
+        <div class="callout not-sure-box">
+          <div>
+            <h3>Not sure which size?</h3>
+            <p>Tell us your player count, game version, and plugins or mods and we will recommend a plan.</p>
+          </div>
+          <div class="btn-group">
+            <a href="/contact.html" class="btn btn-primary btn-sm">Ask via Contact</a>
+            <a href="/contact.html" class="btn btn-secondary btn-sm" id="plansDiscordLink" hidden>Join Discord</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">How It Works</p>
+            <h2>From request to playing</h2>
+          </div>
+        </div>
+        <ol class="grid grid-4 how-steps">
+          <li class="card step-card">
+            <span class="badge">Step 1</span>
+            <h3>Pick a plan</h3>
+            <p>Compare RAM, CPU, NVMe storage, ports, backups, and MySQL databases and choose what fits your server.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 2</span>
+            <h3>Send your request</h3>
+            <p>Click any plan to submit a request with your contact details — no external billing redirect.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 3</span>
+            <h3>Pay with supported methods</h3>
+            <p id="plansPaymentMethodsText">Payment instructions are sent privately after we review your request.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 4</span>
+            <h3>We set it up</h3>
+            <p id="plansSetupTimeText">We provision your server by hand and notify you as soon as it is ready to join.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -74,6 +165,39 @@
           <p class="empty-state-title">No add-ons enabled</p>
           <p class="empty-state-message">Optional add-ons are not currently listed.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="section" data-reveal>
+      <div class="site-container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">How It Works</p>
+            <h2>From request to playing</h2>
+          </div>
+        </div>
+        <ol class="grid grid-4 how-steps">
+          <li class="card step-card">
+            <span class="badge">Step 1</span>
+            <h3>Pick a plan</h3>
+            <p>Compare RAM, CPU, NVMe storage, ports, backups, and MySQL databases and choose what fits your server.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 2</span>
+            <h3>Send your request</h3>
+            <p>Click any plan to submit a request with your contact details — no external billing redirect.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 3</span>
+            <h3>Pay with supported methods</h3>
+            <p id="plansPaymentMethodsText">Payment instructions are sent privately after we review your request.</p>
+          </li>
+          <li class="card step-card">
+            <span class="badge">Step 4</span>
+            <h3>We set it up</h3>
+            <p id="plansSetupTimeText">We provision your server by hand and notify you as soon as it is ready to join.</p>
+          </li>
+        </ol>
       </div>
     </section>
 

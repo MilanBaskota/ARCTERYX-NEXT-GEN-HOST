@@ -4,12 +4,12 @@ import { getIconSvg } from "../ui/icons.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 const GROUPED_FEATURES = [
-  { group: "Performance", icon: "storage", title: "AMD EPYC & NVMe", body: "Servers run on AMD EPYC processors with fast NVMe SSD storage for responsive chunk loading." },
-  { group: "Control", icon: "panel", title: "Pterodactyl panel", body: "Full web console, file manager, startup flags, and one-click restarts from one clean panel." },
+  { group: "Performance", icon: "storage", title: "NVMe storage", body: "Fast NVMe SSD storage across all published plans for responsive chunk loading." },
+  { group: "Control", icon: "panel", title: "Pterodactyl control panel", body: "Full web console, file manager, backups, startup flags, and restarts from one clean panel." },
   { group: "Safety", icon: "backups", title: "Backups & DDoS protection", body: "Dedicated backup slots per plan plus DDoS protection included by our hosting provider." },
-  { group: "Support", icon: "support", title: "Human support within 8h", body: "Direct replies within 8 hours at any time, and faster during business hours, plus Discord help." },
-  { group: "Compatibility", icon: "editions", title: "Java & Bedrock", body: "Choose Java Edition (Paper, Purpur, Vanilla, Fabric, Forge) or Bedrock Edition during setup." },
-  { group: "Compatibility", icon: "plugins", title: "Plugins & modpacks", body: "Run Bukkit/Spigot/Paper plugins or Fabric/Forge mods on supported plans." },
+  { group: "Reliability", icon: "globe", title: "Live status & real uptime", body: "Public status page showing real recorded uptime history with no fabricated SLA claims." },
+  { group: "Support", icon: "support", title: "Discord & ticket support", body: "Direct replies on Discord and support tickets within our published response time." },
+  { group: "Setup", icon: "editions", title: "Manual setup by our team", body: "Every server is provisioned by hand after payment verification and checked before handoff." },
 ];
 
 const WYG_TABS = {
@@ -30,7 +30,7 @@ const WYG_TABS = {
   },
   mods: {
     title: "Modded servers",
-    desc: "Fabric and Forge support custom mods and modpacks on mod-capable plans (Iron & Diamond).",
+    desc: "Fabric and Forge support custom mods and modpacks; choose a higher-RAM tier for heavier packs.",
     filter: (s) => s.supportsMods === true,
   },
 };

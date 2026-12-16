@@ -1,13 +1,14 @@
 /**
  * Plans Page Script (plans.html)
- * Loads plans and add-ons through api.js, builds the cards grid,
- * comparison table, and grouped add-ons, and re-renders on currency change.
+ * Loads plans, add-ons, and settings through api.js, builds the cards grid,
+ * RAM filter/sort bar, Plan Finder guidance, comparison table, and grouped add-ons.
  */
 
-import { getAddons, getPlans } from "../api.js";
+import { getAddons, getPlans, getSettings } from "../api.js";
 import { formatPrice, getCurrency, setCurrency } from "../currency.js";
 import { escapeHtml } from "../ui/escape.js";
-import { createPlanCard } from "../ui/planCard.js";
+import { createPlanCard, getPlanSpecEntries } from "../ui/planCard.js";
+import { openPlanPopup } from "../ui/planModal.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 const ADDON_GROUP_LABELS = [
@@ -20,8 +21,9 @@ const ADDON_GROUP_LABELS = [
 
 let cachedPlans = [];
 let cachedAddons = [];
+let activeRamFilter = "all";
+let activeSort = "ram-asc";
 
-// Keep the page's local currency toggle synced with the active currency
 function syncLocalCurrencyButtons() {
   const active = getCurrency();
   document.querySelectorAll("[data-currency-btn]").forEach((btn) => {
@@ -40,25 +42,41 @@ function bindLocalCurrencyButtons() {
   });
 }
 
-// Render the reusable plan cards grid
+function getFilteredSortedPlans() {
+  const currency = getCurrency();
+  const filtered = cachedPlans.filter((p) => {
+    const ram = Number(p.ramGb) || 0;
+    if (activeRamFilter === "small") return ram >= 4 && ram <= 8;
+    if (activeRamFilter === "large") return ram >= 12;
+    return true;
+  });
+  return [...filtered].sort((a, b) => {
+    if (activeSort === "ram-desc") return (Number(b.ramGb) || 0) - (Number(a.ramGb) || 0);
+    if (activeSort === "price-asc") {
+      return (Number(a.prices?.[currency]) || 0) - (Number(b.prices?.[currency]) || 0);
+    }
+    return (Number(a.ramGb) || 0) - (Number(b.ramGb) || 0);
+  });
+}
+
 function renderPlanCards() {
   const grid = document.getElementById("plansGrid");
   const empty = document.getElementById("plansEmpty");
   if (!grid || !empty) return;
 
+  const list = getFilteredSortedPlans();
   grid.innerHTML = "";
-  if (cachedPlans.length === 0) {
+  if (list.length === 0) {
     empty.hidden = false;
     return;
   }
 
   empty.hidden = true;
-  cachedPlans.forEach((plan) => {
-    grid.appendChild(createPlanCard(plan, { includeCurrency: true, showUnconfirmedLabel: true }));
+  list.forEach((plan) => {
+    grid.appendChild(createPlanCard(plan));
   });
 }
 
-// Render the sticky-first-column comparison table
 function renderComparisonTable() {
   const wrap = document.getElementById("comparisonTableWrap");
   const head = document.getElementById("comparisonHead");
@@ -79,29 +97,36 @@ function renderComparisonTable() {
   head.innerHTML = `
     <tr>
       <th scope="col">Spec</th>
-      ${cachedPlans.map((p) => `<th scope="col">${escapeHtml(p.name)}</th>`).join("")}
+      ${cachedPlans.map((p) => `<th scope="col">${p.icon ? `${escapeHtml(p.icon)} ` : ""}${escapeHtml(p.name)}</th>`).join("")}
     </tr>
   `;
 
-  const yesNo = (flag) => (flag === false ? "No" : "Included (per software)");
-  const rows = [
-    { label: "RAM", getValue: (p) => `${p.ramGb} GB` },
-    { label: "vCPU allocation", getValue: (p) => p.vCoreLabel || `${p.vCores} efficient vCore` },
-    { label: "Disk (NVMe)", getValue: (p) => `${p.storageGb} GB ${p.storageType || "NVMe"}` },
-    { label: "Backups", getValue: (p) => `${p.backups} slots` },
-    { label: "Plugins", getValue: (p) => yesNo(p.supportsPlugins) },
-    { label: "Mods", getValue: (p) => yesNo(p.supportsMods) },
-    { label: "Java", getValue: (p) => (p.supportsJava === false ? "No" : "Yes") },
-    { label: "Bedrock", getValue: (p) => (p.supportsBedrock === false ? "No" : "Yes") },
-    {
-      label: "Price",
-      getValue: (p) => {
-        const base = `${formatPrice(p.prices, currency)} / month`;
-        const pct = p.discountPercent?.[currency] || 0;
-        return p.offer?.enabled && pct > 0 ? `${base} (Save ${pct}%)` : base;
-      },
-    },
+  const specLabels = [
+    { key: "ram", label: "RAM" },
+    { key: "cpu", label: "CPU" },
+    { key: "nvme", label: "NVMe storage" },
+    { key: "location", label: "Location" },
+    { key: "ports", label: "Ports" },
+    { key: "backups", label: "Backups" },
+    { key: "mysql", label: "MySQL databases" },
   ];
+
+  const rows = specLabels.map((spec) => ({
+    label: spec.label,
+    getValue: (p) => {
+      const entry = getPlanSpecEntries(p).find((e) => e.key === spec.key);
+      return entry ? entry.value : "—";
+    },
+  }));
+
+  rows.push({
+    label: "Price",
+    getValue: (p) => {
+      const base = `${formatPrice(p.prices, currency)} / month`;
+      const pct = p.discountPercent?.[currency] || 0;
+      return p.offer?.enabled && pct > 0 ? `${base} (Save ${pct}%)` : base;
+    },
+  });
 
   body.innerHTML = rows
     .map(
@@ -115,7 +140,6 @@ function renderComparisonTable() {
     .join("");
 }
 
-// Render add-ons grouped by type; hide disabled items and hide section when none enabled
 function renderAddons() {
   const section = document.getElementById("addonsSection");
   const groupsEl = document.getElementById("addonsGroups");
@@ -140,7 +164,6 @@ function renderAddons() {
     );
     if (items.length === 0) return "";
 
-    const isDev = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     const listMarkup = items
       .map(
         (addon) => `
@@ -163,20 +186,85 @@ function renderAddons() {
   groupsEl.innerHTML = cardsMarkup;
 }
 
+function updatePlanFinder() {
+  const playersEl = document.getElementById("finderPlayers");
+  const typeEl = document.getElementById("finderType");
+  const resultEl = document.getElementById("planFinderResult");
+  if (!playersEl || !typeEl || !resultEl || cachedPlans.length === 0) return;
+
+  const targetRam = Number(playersEl.value || 4) + Number(typeEl.value || 0);
+  const sorted = [...cachedPlans].sort((a, b) => (Number(a.ramGb) || 0) - (Number(b.ramGb) || 0));
+  const match = sorted.find((p) => (Number(p.ramGb) || 0) >= targetRam) || sorted[sorted.length - 1];
+  const currency = getCurrency();
+
+  resultEl.innerHTML = `
+    <span class="muted-note">Suggested tier:</span>
+    <strong>${match.icon ? `${escapeHtml(match.icon)} ` : ""}${escapeHtml(match.name)} (${escapeHtml(match.ramGb)} GB RAM · ${escapeHtml(formatPrice(match.prices, currency))}/mo)</strong>
+    <button type="button" class="btn btn-secondary btn-sm" id="finderOpenBtn">View ${escapeHtml(match.name)}</button>
+  `;
+  document.getElementById("finderOpenBtn")?.addEventListener("click", () => openPlanPopup(match));
+}
+
+function bindFilterAndFinder() {
+  document.querySelectorAll("[data-ram-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeRamFilter = btn.getAttribute("data-ram-filter") || "all";
+      document.querySelectorAll("[data-ram-filter]").forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      renderPlanCards();
+    });
+  });
+
+  document.getElementById("plansSortSelect")?.addEventListener("change", (e) => {
+    activeSort = e.target.value || "ram-asc";
+    renderPlanCards();
+  });
+
+  document.getElementById("finderPlayers")?.addEventListener("change", updatePlanFinder);
+  document.getElementById("finderType")?.addEventListener("change", updatePlanFinder);
+}
+
+function applyPlansSettings(settings) {
+  if (!settings || typeof settings !== "object") return;
+  const discordLink = document.getElementById("plansDiscordLink");
+  if (discordLink && typeof settings.discordUrl === "string" && /^https?:\/\//i.test(settings.discordUrl.trim())) {
+    discordLink.setAttribute("href", settings.discordUrl.trim());
+    discordLink.hidden = false;
+  }
+
+  const payText = document.getElementById("plansPaymentMethodsText");
+  if (payText && Array.isArray(settings.paymentMethods) && settings.paymentMethods.length > 0) {
+    payText.textContent = `Pay using ${settings.paymentMethods.join(", ")}. Payment instructions are sent privately after we review your request.`;
+  }
+
+  const setupText = document.getElementById("plansSetupTimeText");
+  if (setupText && typeof settings.setupTime === "string" && settings.setupTime.trim()) {
+    setupText.textContent = `We provision your server by hand (typical setup: ${settings.setupTime.trim()}) and notify you when it is ready.`;
+  }
+}
+
 function renderAllPricingViews() {
   syncLocalCurrencyButtons();
   renderPlanCards();
   renderComparisonTable();
   renderAddons();
+  updatePlanFinder();
 }
 
 async function initPlansPage() {
   initScrollReveals();
   bindLocalCurrencyButtons();
+  bindFilterAndFinder();
 
-  const [plansRes, addonsRes] = await Promise.allSettled([getPlans(), getAddons()]);
+  const [plansRes, addonsRes, settingsRes] = await Promise.allSettled([getPlans(), getAddons(), getSettings()]);
   cachedPlans = plansRes.status === "fulfilled" ? plansRes.value : [];
   cachedAddons = addonsRes.status === "fulfilled" ? addonsRes.value : [];
+  if (settingsRes.status === "fulfilled") {
+    applyPlansSettings(settingsRes.value);
+  }
 
   renderAllPricingViews();
   window.addEventListener("currencychange", renderAllPricingViews);

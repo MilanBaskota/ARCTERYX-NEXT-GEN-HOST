@@ -120,15 +120,14 @@ function createCdp(wsUrl) {
 
 function validPlanBody(overrides = {}) {
   return {
-    name: "Wood",
+    name: "Starter",
     enabled: true,
     featured: false,
-    prices: { NPR: 500, INR: 310 },
-    ramGb: 2,
+    prices: { NPR: 320, INR: 199 },
+    ramGb: 4,
     vCores: 1,
-    storageGb: 10,
+    storageGb: 15,
     backups: 2,
-    highlights: ["2 GB RAM", "1 shared vCore (fair use)"],
     notes: "Confirmed pricing",
     ...overrides,
   };
@@ -152,13 +151,13 @@ async function run() {
   tmpSettings.showPanelLogin = true;
   fs.writeFileSync(tmpSettingsPath, JSON.stringify(tmpSettings, null, 2), "utf8");
 
-  // Ensure temp wood fixture starts with placeholder: true for the pricesFinal state-transition tests
+  // Ensure temp starter fixture starts with placeholder: true for the pricesFinal state-transition tests
   const tmpPlansPath = path.join(dataDir, "plans.json");
   const tmpPlans = JSON.parse(fs.readFileSync(tmpPlansPath, "utf8"));
-  const woodFixture = tmpPlans.find((p) => p && p.id === "wood");
-  if (woodFixture) {
-    woodFixture.placeholder = true;
-    woodFixture.confirmed = false;
+  const starterFixture = tmpPlans.find((p) => p && p.id === "starter");
+  if (starterFixture) {
+    starterFixture.placeholder = true;
+    starterFixture.confirmed = false;
   }
   fs.writeFileSync(tmpPlansPath, JSON.stringify(tmpPlans, null, 2), "utf8");
 
@@ -265,7 +264,7 @@ async function run() {
     {
       const r1 = await apiReq(`${baseUrl}/api/admin/catalog/plans`);
       assert.strictEqual(r1.status, 401);
-      const r2 = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const r2 = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody(),
         origin: baseUrl,
@@ -285,7 +284,7 @@ async function run() {
 
     // 2. Reject wrong Origin
     {
-      const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody(),
         origin: "https://evil.example.com",
@@ -298,14 +297,14 @@ async function run() {
 
     // 3. Reject unknown fields and id change
     {
-      const r1 = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const r1 = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody({ id: "hacked" }),
         origin: baseUrl,
         cookie: adminCookie,
       });
       assert.strictEqual(r1.status, 400);
-      const r2 = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const r2 = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody({ placeholder: false }),
         origin: baseUrl,
@@ -324,7 +323,7 @@ async function run() {
         { NPR: 0, INR: 100 },
         { NPR: 100, INR: null },
       ]) {
-        const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+        const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
           method: "PUT",
           body: validPlanBody({ prices: badPrices }),
           origin: baseUrl,
@@ -343,9 +342,9 @@ async function run() {
     // (d) Removing one price on disabled item restores placeholder=true
     {
       // (a) Name-only edit keeps placeholder=true
-      const rNameOnly = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const rNameOnly = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
-        body: validPlanBody({ name: "Wood Starter", prices: { NPR: 479, INR: 299 } }),
+        body: validPlanBody({ name: "Starter Plus", prices: { NPR: 320, INR: 199 } }),
         origin: baseUrl,
         cookie: adminCookie,
       });
@@ -355,7 +354,7 @@ async function run() {
       results.push("PASS: name-only edit keeps placeholder=true");
 
       // (b) pricesFinal=true with both prices clears placeholder
-      const rConfirm = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const rConfirm = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody({ prices: { NPR: 599, INR: 375 }, pricesFinal: true }),
         origin: baseUrl,
@@ -367,7 +366,7 @@ async function run() {
       results.push("PASS: pricesFinal=true with both prices clears placeholder");
 
       // (c) Changed price without pricesFinal sets placeholder=true
-      const rPriceChangedNoFinal = await apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+      const rPriceChangedNoFinal = await apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
         method: "PUT",
         body: validPlanBody({ prices: { NPR: 610, INR: 375 }, pricesFinal: false }),
         origin: baseUrl,
@@ -413,9 +412,9 @@ async function run() {
 
     // 6. Featured is exclusive
     {
-      const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/stone`, {
+      const r = await apiReq(`${baseUrl}/api/admin/catalog/plans/iron`, {
         method: "PUT",
-        body: validPlanBody({ name: "Stone", featured: true, ramGb: 4, vCores: 2, storageGb: 20, backups: 3 }),
+        body: validPlanBody({ name: "Iron", featured: true, ramGb: 6, vCores: 2, storageGb: 20, backups: 2 }),
         origin: baseUrl,
         cookie: adminCookie,
       });
@@ -423,22 +422,22 @@ async function run() {
       const plansRes = await apiReq(`${baseUrl}/api/admin/catalog/plans`, { cookie: adminCookie });
       const featuredPlans = plansRes.json.filter((p) => p.featured === true);
       assert.strictEqual(featuredPlans.length, 1);
-      assert.strictEqual(featuredPlans[0].id, "stone");
+      assert.strictEqual(featuredPlans[0].id, "iron");
       results.push("PASS: featured is exclusive across plans");
     }
 
     // 7. Two parallel saves do not corrupt the file & public /api/public/plans reflects changes
     {
       const [p1, p2] = await Promise.all([
-        apiReq(`${baseUrl}/api/admin/catalog/plans/wood`, {
+        apiReq(`${baseUrl}/api/admin/catalog/plans/starter`, {
           method: "PUT",
           body: validPlanBody({ prices: { NPR: 650, INR: 410 } }),
           origin: baseUrl,
           cookie: adminCookie,
         }),
-        apiReq(`${baseUrl}/api/admin/catalog/plans/diamond`, {
+        apiReq(`${baseUrl}/api/admin/catalog/plans/giant`, {
           method: "PUT",
-          body: validPlanBody({ name: "Diamond", ramGb: 8, vCores: 4, storageGb: 50, backups: 7, prices: { NPR: 2400, INR: 1500 } }),
+          body: validPlanBody({ name: "Giant", ramGb: 8, vCores: 2, storageGb: 30, backups: 3, prices: { NPR: 2400, INR: 1500 } }),
           origin: baseUrl,
           cookie: adminCookie,
         }),
@@ -447,15 +446,15 @@ async function run() {
       assert.strictEqual(p2.status, 200);
       const pubRes = await apiReq(`${baseUrl}/api/public/plans`);
       assert.strictEqual(pubRes.status, 200);
-      assert.strictEqual(pubRes.json.find((p) => p.id === "wood").prices.NPR, 650);
-      assert.strictEqual(pubRes.json.find((p) => p.id === "diamond").prices.INR, 1500);
+      assert.strictEqual(pubRes.json.find((p) => p.id === "starter").prices.NPR, 650);
+      assert.strictEqual(pubRes.json.find((p) => p.id === "giant").prices.INR, 1500);
       results.push("PASS: parallel saves safe and /api/public/plans reflects changes");
     }
 
     // 8. Audit entry written with changedFields, pricesFinal, and no price values
     {
       const entries = readAllRequestsSync(auditFile);
-      const catEntry = entries.find((e) => e.action === "catalog.update" && e.meta?.itemId === "wood" && e.meta?.pricesFinal === true);
+      const catEntry = entries.find((e) => e.action === "catalog.update" && e.meta?.itemId === "starter" && e.meta?.pricesFinal === true);
       assert.ok(catEntry, "Expected catalog.update audit entry with pricesFinal");
       assert.ok(Array.isArray(catEntry.meta.changedFields));
       const rawMeta = JSON.stringify(catEntry.meta);
@@ -544,8 +543,8 @@ async function run() {
       await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
       await new Promise((r) => setTimeout(r, 150));
 
-      // Click Edit on wood plan, update NPR to 777 and INR to 488, save
-      await evalJs("document.querySelector('.edit-item-btn[data-id=\"wood\"]').click()");
+      // Click Edit on starter plan, update NPR to 777 and INR to 488, save
+      await evalJs("document.querySelector('.edit-item-btn[data-id=\"starter\"]').click()");
       await evalJs(`(() => {
         document.getElementById('editPriceNpr').value = '777';
         document.getElementById('editPriceInr').value = '488';

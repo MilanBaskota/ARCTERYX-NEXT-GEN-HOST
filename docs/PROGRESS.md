@@ -33,6 +33,10 @@ Last updated: 2026-12-13
   - Removed `[TODO` and `"Draft seed"` markers across `public/`, `data/`, `lib/`, `scripts/`.
   - Aligned `settings.json` (`registrationStatus` / `footerCopyright` / `legalLastUpdated`), refreshed `deploy/arcteryx.env.example` & `.env.example`, rebuilt `public/sitemap.xml`, updated `README.md` & `docs/*.md`, verified all test suites and `check:launch`.
   - **Rate-limit fix:** Served static assets (`/css`, `/js`, `/img`, `/uploads`, `/fonts`, `/favicon*`, `/sitemap.xml`, `/robots.txt`) before all limiters; configured tiered per-minute limits via `settings.json` `rateLimits` (`globalPerMinute: 300`, `publicApiPerMinute: 120`, `adminApiPerMinute: 600` per staff session, `postPerMinute: 30`); relaxed global/public GET limiters in `NODE_ENV=development`; added `X-RateLimit-*` and `Retry-After` headers (`lib/security.js`, `server.js`, `scripts/test-rate-limits.js`).
+- **Stage 8 — Final Plan Lineup:**
+  - Replaced `data/plans.json` with 6 published tiers (`starter` 🌊, `iron` 🍒, `giant` ✨, `titan` 🎋, `omega` 🔥, `arcteryx` 🌀) + 2 disabled placeholders (`spark` 2 GB, `nova` 32 GB).
+  - Location set to `"India (INSG)"`; ARCTERYX ports set to `20`; `settings.json` `inrToNprRate: 1.6` (nearest 5) with per-plan admin override and admin-only `"NPR price is calculated"` note (`lib/adminCatalogRoute.js`, `admin/catalog.html`, `admin/js/catalog.js`).
+  - Plan cards, modal, comparison table, and request summary display the 7 spec rows in order with icons (`RAM`, `CPU`, `NVMe storage`, `Location`, `Ports`, `Backups`, `MySQL databases`), RAM filter/sort bar, client-side Plan Finder (general guidance), "Not sure which size?" box, and 4-step How It Works + truthful Features copy.
 
 ## Decisions Recorded
 
@@ -46,10 +50,11 @@ Last updated: 2026-12-13
 
 ## OWNER MUST CONFIRM
 
-1. **Plan & Add-on Prices:** Confirm/update final prices in Admin -> Plans & Add-ons for `wood` (currently test price `NPR 1 / INR 1`) and `stone`, `iron`, `diamond` (currently `placeholder: true`), plus add-ons.
-2. **Locations City:** Confirm the Indian city name for `data/locations.json` (currently `"India"`).
-3. **Setup Time After Payment:** Confirm exact typical setup time to display on `public/index.html` and `data/faq.json`.
-4. **Business Registration & Legal Review:** Confirm whether business registration is `"In progress"` or `"Registered"` (`data/settings.json`), set `legalLastUpdated` review date, confirm Mojang EULA wording (`public/legal/minecraft-notice.html`), and legal review of `public/legal/terms.html`.
-5. **Geyser / Bedrock & Panel Steps:** Confirm Geyser cross-play support (`public/java-vs-bedrock.html`) and any specific Pterodactyl first-login/plugin upload notes (`data/articles.json`).
-6. **MoradoSolution Game-Port DDoS Details:** Confirm written L3/L4 game-port DDoS mitigation scope from your VPS provider before claiming game-server DDoS protection.
-7. **Secrets Before Go-Live:** Rotate `ADMIN_JWT_SECRET`, `JWT_SECRET`, `REQUEST_SALT`, `TURNSTILE_SECRET_KEY`, and `DISCORD_WEBHOOK_URL` in production `.env`.
+1. **Disabled Placeholders & Offers:** Fill specs/prices for disabled placeholders (`spark`, `nova`) and set real `regularPrices` / `offer` details in **Admin -> Plans & Add-ons** if running promotions.
+2. **Capacity Exceeded Warning:** `data/private/capacity.json` currently records `sellableMB: 20480` (20 GB). Published plan `arcteryx` (24 GB = 24,576 MB) and disabled placeholder `nova` (32 GB = 32,768 MB) exceed this recorded VPS capacity — update `sellableMB` in **Admin -> Capacity** when capacity is expanded.
+3. **Payment Methods & Setup Time:** Populate `paymentMethods` and `setupTime` in `data/settings.json` (currently empty) so How It Works displays exact payment channels and setup duration.
+4. **Locations City:** Confirm the Indian city name for `data/locations.json` (currently `"India"`).
+5. **Business Registration & Legal Review:** Confirm whether business registration is `"In progress"` or `"Registered"` (`data/settings.json`), set `legalLastUpdated` review date, confirm Mojang EULA wording (`public/legal/minecraft-notice.html`), and legal review of `public/legal/terms.html`.
+6. **Geyser / Bedrock & Panel Steps:** Confirm Geyser cross-play support (`public/java-vs-bedrock.html`) and any specific Pterodactyl first-login/plugin upload notes (`data/articles.json`).
+7. **MoradoSolution Game-Port DDoS:** Confirm written L3/L4 game-port DDoS mitigation scope from your VPS provider before claiming game-server DDoS protection.
+8. **Secrets Before Go-Live:** Rotate `ADMIN_JWT_SECRET`, `JWT_SECRET`, `REQUEST_SALT`, `TURNSTILE_SECRET_KEY`, and `DISCORD_WEBHOOK_URL` in production `.env`.

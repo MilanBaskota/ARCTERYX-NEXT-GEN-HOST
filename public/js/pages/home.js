@@ -13,12 +13,12 @@ import { createPlanCard } from "../ui/planCard.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
 const FEATURE_ITEMS = [
-  { icon: "panel", title: "Pterodactyl panel", body: "Manage console logs, files, startup flags, and restarts from one web control panel." },
-  { icon: "editions", title: "Java and Bedrock", body: "Choose Java or Bedrock software during setup to match how your players connect." },
-  { icon: "plugins", title: "Plugin and mod support per plan", body: "Run Paper or Purpur plugins, or Fabric and Forge mods, based on your chosen software." },
-  { icon: "storage", title: "NVMe storage", body: "Every plan includes fast NVMe disk allocation from 10 GB to 50 GB." },
-  { icon: "backups", title: "Backups per plan", body: "Each plan comes with dedicated backup slots (2 to 7 slots) to protect your world." },
-  { icon: "support", title: "Support within 8h", body: "We reply within 8 hours at any time, and much faster during our business hours." },
+  { icon: "panel", title: "Pterodactyl control panel", body: "Manage console logs, files, backups, startup flags, and restarts from one web control panel." },
+  { icon: "storage", title: "NVMe storage", body: "Fast NVMe storage from 15 GB to 70 GB across our published plans." },
+  { icon: "backups", title: "Backups & MySQL", body: "Dedicated backup slots (2 to 6) and MySQL databases (1 to 4) included per plan." },
+  { icon: "globe", title: "Live status & real uptime", body: "Public status page tracking real uptime history with no fabricated SLA claims." },
+  { icon: "shield", title: "DDoS protection", body: "DDoS protection included by our hosting provider." },
+  { icon: "support", title: "Discord & ticket support", body: "We reply within 8 hours at any time, and faster during business hours." },
 ];
 
 let cachedPlans = [];
@@ -31,10 +31,10 @@ function initHeroTerminal() {
   if (!cmdEl || !fillEl || !statusEl) return;
 
   const commands = [
-    'create-server --plan="Wood"',
-    'create-server --plan="Stone"',
+    'create-server --plan="Starter"',
     'create-server --plan="Iron"',
-    'create-server --plan="Diamond"',
+    'create-server --plan="Giant"',
+    'create-server --plan="ARCTERYX"',
   ];
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -75,9 +75,9 @@ function renderPlansPreview() {
   if (!grid || !empty) return;
 
   grid.innerHTML = "";
-  const list = cachedPlans.slice(0, 4);
+  const list = cachedPlans.slice(0, 8);
   empty.hidden = list.length > 0;
-  list.forEach((plan) => grid.appendChild(createPlanCard(plan, { includeCurrency: false })));
+  list.forEach((plan) => grid.appendChild(createPlanCard(plan)));
 }
 
 // Render the 6 real feature cards from PROJECT_SPEC
@@ -198,7 +198,23 @@ async function initHomePage() {
   if (reviewsSection && featuresRes.status === "fulfilled") {
     reviewsSection.hidden = !featuresRes.value.reviews;
   }
-  if (settingsRes.status === "fulfilled") applySupportStrip(settingsRes.value);
+  if (settingsRes.status === "fulfilled") {
+    const s = settingsRes.value;
+    applySupportStrip(s);
+    const payEl = document.getElementById("homePaymentMethodsText");
+    if (payEl && Array.isArray(s.paymentMethods) && s.paymentMethods.length > 0) {
+      payEl.textContent = `Pay using ${s.paymentMethods.join(", ")}. Payment instructions are sent privately after we review your request.`;
+    }
+    const setupEl = document.getElementById("homeSetupTimeText");
+    if (setupEl && typeof s.setupTime === "string" && s.setupTime.trim()) {
+      setupEl.textContent = `We provision your server by hand (typical setup: ${s.setupTime.trim()}) and notify you when it is ready.`;
+    }
+    const discordEl = document.getElementById("homeHowDiscordLink");
+    if (discordEl && typeof s.discordUrl === "string" && /^https?:\/\//i.test(s.discordUrl.trim())) {
+      discordEl.setAttribute("href", s.discordUrl.trim());
+      discordEl.hidden = false;
+    }
+  }
 
   window.addEventListener("currencychange", renderPlansPreview);
 }
