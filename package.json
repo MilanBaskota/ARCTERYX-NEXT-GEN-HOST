@@ -52,6 +52,7 @@
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "better-sqlite3": "^11.5.0"
   }
 }

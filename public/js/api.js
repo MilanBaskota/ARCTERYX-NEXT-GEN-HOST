@@ -1,340 +1,133 @@
 /**
- * ARCTERYX | NEXT-GEN HOST — Data Access Layer (API Contract)
- *
- * This module is the ONLY file in the front end allowed to call fetch() for data.
- * Right now, public read functions load seed JSON through the local dev server
- * (/api/public/*). Later, when the Fastify + PostgreSQL + Pterodactyl billing
- * backend is connected, only this file needs to be updated to point at it.
- *
- * API CONTRACT (return shapes):
- *
- * - getFeatures(): Promise<{ trial: boolean, reviews: boolean }>
- * - getSettings(): Promise<{
- *     brandName: string,
- *     tagline: string,
- *     companyLegalName: string,
- *     registrationStatus: string,
- *     legalReviewed: boolean,
- *     turnstileSiteKey: string,
- *     siteUrl: string,
- *     location: string,
- *     nodeLocation: string,
- *     supportPromise: string,
- *     supportHours: string,
- *     email: string,
- *     discordUrl: string,
- *     statusPageUrl: string,
- *     qrCodeImage: string,
- *     socialLinks: Array<{ label: string, url: string, icon?: string }>,
- *     footerCtaText: string,
- *     footerCtaLabel: string,
- *     footerCtaLink: string,
- *     footerCopyright: string,
- *     footerNote: string
- *   }>
- * - getPlans(): Promise<Array<{
- *     id: string,
- *     name: string,
- *     ramGb: number,
- *     vCores: number,
- *     vCoreType: string,
- *     vCoreLabel: string,
- *     storageGb: number,
- *     storageType: string,
- *     backups: number,
- *     prices: { NPR: number | null, INR: number | null },
- *     billingCycle: "monthly" | "quarterly" | "annual",
- *     placeholder: boolean,
- *     confirmed: boolean,
- *     notes?: string
- *   }>>
- * - getAddons(): Promise<Array<{
- *     id: string,
- *     category: string,
- *     name: string,
- *     unit: string,
- *     prices: { NPR: number | null, INR: number | null },
- *     placeholder: boolean,
- *     confirmed: boolean
- *   }>>
- * - getAnnouncements(): Promise<Array<{
- *     id: string,
- *     title: string,
- *     body: string,
- *     severity?: "info" | "warning" | "maintenance",
- *     publishedAt: string
- *   }>>
- * - getFaq(): Promise<Array<{
- *     id: string,
- *     category: string,
- *     question: string,
- *     answer: string
- *   }>>
- * - getArticles(): Promise<Array<{
- *     id: string,
- *     slug: string,
- *     title: string,
- *     category: string,
- *     summary: string,
- *     updated: string,
- *     blocks: Array<{ type: "p"|"h2"|"ul"|"ol"|"code"|"note", text?: string, items?: string[] }>
- *   }>>
- * - getArticle(slug: string): Promise<object | null>
- * - getPosts(): Promise<Array<{
- *     id: string,
- *     slug: string,
- *     title: string,
- *     date: string,
- *     summary: string,
- *     blocks: Array<{ type: "p"|"h2"|"ul"|"ol"|"code"|"note", text?: string, items?: string[] }>
- *   }>>
- * - getPost(slug: string): Promise<object | null>
- * - getStatus(): Promise<{
- *     updated: string,
- *     components: Array<{ id: string, name: string, state: "operational"|"degraded"|"outage"|"maintenance" }>,
- *     incidents: Array<{ id: string, title: string, state: string, startedAt: string, resolvedAt: string|null, updates: Array<{ at: string, text: string }> }>,
- *     maintenance: Array<{ id: string, title: string, startsAt: string, endsAt: string, note: string }>
- *   }>
- * - createSupportRequest(payload: {
- *     name: string,
- *     email: string,
- *     category: string,
- *     serverName?: string,
- *     message: string,
- *     cfTurnstileToken?: string
- *   }): Promise<{ ok: boolean, reference?: string, error?: string }>
- * - getPopups(): Promise<Array<{
- *     id: string,
- *     tag?: string,
- *     title: string,
- *     message: string,
- *     image?: string,
- *     ctaLabel?: string,
- *     ctaLink?: string,
- *     frequency?: "everyLoad" | "oncePerSession" | "oncePerDay"
- *   }>>
- * - getSoftware(): Promise<Array<{
- *     id: string,
- *     name: string,
- *     edition: "java" | "bedrock",
- *     supportsPlugins: boolean,
- *     supportsMods: boolean,
- *     versions: string[],
- *     note?: string
- *   }>>
- * - getLocations(): Promise<Array<{
- *     id: string,
- *     cityCountry: string,
- *     note: string
- *   }>>
- * - createOrder(payload: {
- *     planId: string,
- *     addonIds?: string[],
- *     software: string,
- *     version: string,
- *     serverName: string,
- *     region: string,
- *     currency: "NPR" | "INR",
- *     couponCode?: string
- *   }): Promise<{ orderId: string, invoiceId: string, referenceCode: string, status: string }>
- * - listInvoices(): Promise<Array<{
- *     id: string,
- *     referenceCode: string,
- *     currency: "NPR" | "INR",
- *     amount: number,
- *     status: "unpaid" | "pending_verification" | "paid" | "cancelled",
- *     dueAt: string,
- *     createdAt: string
- *   }>>
- * - submitPaymentProof(invoiceId: string, payload: FormData | { referenceText: string }): Promise<{
- *     invoiceId: string,
- *     status: "pending_verification"
- *   }>
+ * ARCTERYX | NEXT-GEN HOST — API Client
+ * Centralized fetch wrapper with auth, error handling, and TypeScript-like JSDoc
  */
 
-const API_BASE = "";
+/**
+ * @typedef {Object} ApiResponse
+ * @property {boolean} ok
+ * @property {number} status
+ * @property {any} data
+ * @property {string} [error]
+ */
 
-async function requestJson(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
+/**
+ * @template T
+ * @param {string} path
+ * @param {RequestInit} [options]
+ * @returns {Promise<ApiResponse & { data: T }>}
+ */
+async function request(path, options = {}) {
+  const defaultOptions = {
+    headers: {
+      "Content-Type": "application/json",
+    },
     credentials: "include",
-    ...options,
-  });
+  };
 
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    const errObj = body && typeof body.error === "object" && body.error !== null ? body.error : null;
-    const message = errObj?.message || (typeof body.error === "string" ? body.error : "") || `Request failed (${res.status})`;
-    const err = new Error(message);
-    err.code = errObj?.code || "UNKNOWN_ERROR";
-    err.status = res.status;
-    err.details = errObj || body;
-    throw err;
+  const mergedOptions = {
+    ...defaultOptions,
+    ...options,
+    headers: {
+      ...defaultOptions.headers,
+      ...(options.headers || {}),
+    },
+  };
+
+  if (mergedOptions.body && typeof mergedOptions.body === "object") {
+    mergedOptions.body = JSON.stringify(mergedOptions.body);
   }
 
-  return res.json();
+  try {
+    const res = await fetch(path, mergedOptions);
+    const contentType = res.headers.get("content-type") || "";
+    let data = null;
+
+    if (contentType.includes("application/json")) {
+      data = await res.json();
+    } else {
+      data = await res.text();
+    }
+
+    return {
+      ok: res.ok,
+      status: res.status,
+      data,
+      error: res.ok ? null : (data?.error || data?.message || `HTTP ${res.status}`),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      data: null,
+      error: err.message || "Network error",
+    };
+  }
 }
 
-// Auth API below
+/** @type {import('./api.js').ApiClient} */
+export const api = {
+  /** @template T @param {string} path @returns {Promise<ApiResponse & { data: T }>} */
+  get: (path) => request(path, { method: "GET" }),
 
-export async function getFeatures() {
-  const data = await requestJson("/api/public/features");
-  return {
-    trial: Boolean(data && data.trial),
-    reviews: Boolean(data && data.reviews),
-    accounts: Boolean(data && data.accounts),
-    requests: Boolean(data && data.requests),
-    contact: Boolean(data && data.contact),
-  };
-}
+  /** @template T @param {string} path @param {any} body @returns {Promise<ApiResponse & { data: T }>} */
+  post: (path, body) => request(path, { method: "POST", body }),
 
-export async function getSettings() {
-  return requestJson("/api/public/settings");
-}
+  /** @template T @param {string} path @param {any} body @returns {Promise<ApiResponse & { data: T }>} */
+  put: (path, body) => request(path, { method: "PUT", body }),
 
-export async function getPlans() {
-  const data = await requestJson("/api/public/plans");
-  return Array.isArray(data) ? data : [];
-}
+  /** @template T @param {string} path @param {any} body @returns {Promise<ApiResponse & { data: T }>} */
+  patch: (path, body) => request(path, { method: "PATCH", body }),
 
-export async function getAddons() {
-  const data = await requestJson("/api/public/addons");
-  return Array.isArray(data) ? data : [];
-}
+  /** @template T @param {string} path @returns {Promise<ApiResponse & { data: T }>} */
+  delete: (path) => request(path, { method: "DELETE" }),
 
-export async function getAnnouncements() {
-  const data = await requestJson("/api/public/announcements");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getFaq() {
-  const data = await requestJson("/api/public/faq");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getArticles() {
-  const data = await requestJson("/api/public/articles");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getArticle(slug) {
-  const articles = await getArticles();
-  return articles.find((item) => item.slug === slug) || null;
-}
-
-export async function getArticleBySlug(slug) {
-  return getArticle(slug);
-}
-
-export async function getPosts() {
-  const data = await requestJson("/api/public/posts");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getPost(slug) {
-  const posts = await getPosts();
-  return posts.find((item) => item.slug === slug) || null;
-}
-
-export async function getStatus() {
-  return requestJson("/api/public/status");
-}
-
-export async function getUptime() {
-  return requestJson("/api/public/uptime");
-}
-
-export async function createSupportRequest(payload) {
-  return requestJson("/api/contact", {
+  /**
+   * Upload files with multipart/form-data
+   * @param {string} path
+   * @param {FormData} formData
+   * @returns {Promise<ApiResponse>}
+   */
+  upload: (path, formData) => request(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: formData,
+    headers: {}, // Let browser set Content-Type with boundary
+  }),
+};
+
+/**
+ * Helper to throw on error responses
+ * @template T
+ * @param {Promise<ApiResponse & { data: T }>} promise
+ * @returns {Promise<T>}
+ */
+export async function expectOk(promise) {
+  const res = await promise;
+  if (!res.ok) {
+    const err = new Error(res.error || `Request failed with status ${res.status}`);
+    err.status = res.status;
+    err.data = res.data;
+    throw err;
+  }
+  return res.data;
+}
+
+/**
+ * Create a query string from an object
+ * @param {Record<string, any>} params
+ * @returns {string}
+ */
+export function queryString(params) {
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      if (Array.isArray(value)) {
+        value.forEach(v => searchParams.append(key, v));
+      } else {
+        searchParams.set(key, value);
+      }
+    }
   });
-}
-
-export async function getPopups() {
-  const data = await requestJson("/api/public/site-popups");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getSoftware() {
-  const data = await requestJson("/api/public/software");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function getLocations() {
-  const data = await requestJson("/api/public/locations");
-  return Array.isArray(data) ? data : [];
-}
-
-export async function pingEdge() {
-  const start = performance.now();
-  const res = await fetch(`${API_BASE}/api/public/ping`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Ping failed (${res.status})`);
-  return performance.now() - start;
-}
-
-export async function submitArticleHelpful(slug, helpful) {
-  return requestJson("/api/public/articles/helpful", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ slug, helpful: Boolean(helpful) }),
-  });
-}
-
-// --- Auth API ---
-
-export async function register(payload) {
-  return requestJson("/api/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function login(payload) {
-  return requestJson("/api/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function logout() {
-  return requestJson("/api/auth/logout", {
-    method: "POST",
-  });
-}
-
-export async function getMe() {
-  return requestJson("/api/auth/me");
-}
-
-export async function resetWithCode(payload) {
-  return requestJson("/api/auth/reset-with-code", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function changePassword(payload) {
-  return requestJson("/api/auth/change-password", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-}
-
-export async function getMyRequests() {
-  return requestJson("/api/auth/requests");
-}
-
-// --- Early-Access Server Requests ---
-
-export async function createRequest(payload) {
-  return requestJson("/api/requests", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  const str = searchParams.toString();
+  return str ? `?${str}` : "";
 }

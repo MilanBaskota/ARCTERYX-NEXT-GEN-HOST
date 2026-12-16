@@ -24,6 +24,8 @@ const { createAdminPopupsRouter } = require("./lib/adminPopupsRoute");
 const { createAdminBackupRouter } = require("./lib/adminBackupRoute");
 const { createAdminStaffRouter } = require("./lib/adminStaffRoute");
 const { createAdminAuditRouter } = require("./lib/adminAuditRoute");
+const { createAccountApiRouter } = require("./lib/accountApiRoute");
+const { createAdminApiRouter } = require("./lib/adminApiRoute");
 const { PUBLIC_SETTINGS_KEYS } = require("./lib/publicSettings");
 const { verifyAdminSession, requireAdminSession } = require("./lib/adminSession");
 const {
@@ -468,6 +470,14 @@ app.use("/api/auth", (req, res, next) => {
   }
   return authRouter(req, res, next);
 });
+
+// Account API routes (customer-facing)
+const accountApiRouter = createAccountApiRouter();
+app.use("/api/account", verifyCustomerSession, accountApiRouter);
+
+// Admin API routes
+const adminApiRouter = createAdminApiRouter();
+app.use("/api/admin", requireAdminSession, adminApiRouter);
 
 // Block legacy mock order/server/mock paths with JSON 404
 app.use(["/api/orders", "/api/servers", "/api/mock"], (req, res) => {

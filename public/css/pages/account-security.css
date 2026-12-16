@@ -1,0 +1,72 @@
+/* ==========================================================================
+   ARCTERYX | NEXT-GEN HOST — Customer Security Page Styles
+   ========================================================================== */
+
+/* ---------- Password Strength ---------- */
+
+.password-strength { margin-top: var(--space-3); }
+
+.strength-bar {
+  height: 6px;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  transition: width var(--transition-base), background var(--transition-base);
+}
+
+.strength-fill.weak { width: 25%; background: var(--color-danger); }
+.strength-fill.fair { width: 50%; background: var(--color-warning); }
+.strength-fill.good { width: 75%; background: var(--color-info); }
+.strength-fill.strong { width: 100%; background: var(--color-success); }
+
+.strength-text { font-size: 0.78rem; color: var(--color-muted); margin-top: var(--space-1); }
+
+/* ---------- Session Items ---------- */
+
+.session-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.session-item.current { border-color: var(--color-brand); background: var(--color-brand-soft); }
+
+.session-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px; }
+
+.session-device { font-weight: 600; font-size: 0.9rem; color: var(--color-text); }
+.session-meta { font-size: 0.8rem; color: var(--color-muted); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
+.session-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+  font-family: var(--font-mono);
+}
+
+.session-actions { display: flex; gap: var(--space-2); flex-shrink: 0; }
+
+.session-actions .btn { padding: 6px 10px; font-size: 0.8rem; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .session-item { flex-direction: column; align-items: flex-start; }
+  .session-actions { width: 100%; justify-content: flex-end; }
+}

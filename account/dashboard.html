@@ -1,64 +1,437 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Customer Dashboard — ARCTERYX | NEXT-GEN HOST</title>
-  <meta name="description" content="Manage your ARCTERYX | NEXT-GEN HOST account, server requests, and panel access.">
+  <title>Dashboard — ARCTERYX | NEXT-GEN HOST</title>
+  <meta name="description" content="Your ARCTERYX hosting dashboard — servers, billing, support, and account overview.">
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/account-layout.css">
+  <link rel="stylesheet" href="/css/pages/account-dashboard.css">
 </head>
 <body>
-  <header id="siteHeader" class="primary-header"></header>
-
-  <main>
-    <section class="page-intro" data-reveal>
-      <div class="site-container">
-        <p class="eyebrow">Customer Dashboard</p>
-        <h1 id="dashboardWelcome">Welcome</h1>
-        <p class="lead">Track your server requests, open the game control panel, or manage your profile.</p>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <a href="/account/dashboard.html" class="brand-link" aria-label="ARCTERYX Dashboard">
+          <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="currentColor"/>
+            <path d="M8 12h16M8 16h12M8 20h8" stroke="var(--color-on-brand)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-text">ARCTERYX</span>
+        </a>
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
       </div>
-    </section>
 
-    <section class="section" data-reveal>
-      <div class="site-container grid grid-3">
-        <article class="card dash-card">
-          <h2>Game control panel</h2>
-          <p>Access your Pterodactyl server console, files, backups, and startup settings.</p>
-          <a href="#" id="openGamePanelBtn" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer" hidden>Open game panel</a>
-          <p class="muted-note" id="gamePanelUnavailable" hidden>Panel link is not configured yet.</p>
-        </article>
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <ul class="nav-list" role="list">
+          <li class="nav-section">
+            <span class="nav-section-title">Overview</span>
+            <li class="nav-item">
+              <a href="/account/dashboard.html" class="nav-link active" data-page="dashboard">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span class="nav-label">Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/account/servers.html" class="nav-link" data-page="servers">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="8" rx="2"/>
+                  <rect x="2" y="14" width="20" height="8" rx="2"/>
+                  <line x1="6" y1="6" x2="6.01" y2="6"/>
+                  <line x1="6" y1="18" x2="6.01" y2="18"/>
+                </svg>
+                <span class="nav-label">My Servers</span>
+                <span class="nav-badge" id="serversBadge" hidden>0</span>
+              </a>
+            </li>
+          </li>
 
-        <article class="card dash-card">
-          <h2>Request a server</h2>
-          <p>Submit a new server request with your preferred plan, software, and currency.</p>
-          <a href="/plans.html" class="btn btn-secondary btn-sm">View plans</a>
-        </article>
+          <li class="nav-section">
+            <span class="nav-section-title">Billing & Support</span>
+            <li class="nav-item">
+              <a href="/account/billing.html" class="nav-link" data-page="billing">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <span class="nav-label">Billing</span>
+                <span class="nav-badge warning" id="billingBadge" hidden>0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/account/support.html" class="nav-link" data-page="support">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span class="nav-label">Support</span>
+                <span class="nav-badge info" id="supportBadge" hidden>0</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/account/orders.html" class="nav-link" data-page="orders">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                <span class="nav-label">Order Tracker</span>
+              </a>
+            </li>
+          </li>
 
-        <article class="card dash-card">
-          <h2>Profile &amp; security</h2>
-          <p>View your account details or update your password.</p>
-          <a href="/account/profile.html" class="btn btn-secondary btn-sm">Open profile</a>
-        </article>
+          <li class="nav-section">
+            <span class="nav-section-title">Account</span>
+            <li class="nav-item">
+              <a href="/account/profile.html" class="nav-link" data-page="profile">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span class="nav-label">Profile</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/account/security.html" class="nav-link" data-page="security">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span class="nav-label">Security</span>
+              </a>
+            </li>
+          </li>
+
+          <li class="nav-section">
+            <span class="nav-section-title">Resources</span>
+            <li class="nav-item">
+              <a href="/getting-started.html" class="nav-link" data-page="getting-started">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span class="nav-label">Getting Started</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/knowledge-base.html" class="nav-link" data-page="knowledge-base" target="_blank" rel="noopener noreferrer">
+                <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span class="nav-label">Knowledge Base</span>
+              </a>
+            </li>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info" id="userInfo">
+          <div class="user-avatar" id="userAvatar"></div>
+          <div class="user-details">
+            <span class="user-name" id="userName">Loading…</span>
+            <span class="user-email" id="userEmail">Loading…</span>
+          </div>
+        </div>
+        <a href="/account/profile.html" class="btn btn-secondary btn-sm btn-block" id="profileLink">Account Settings</a>
       </div>
-    </section>
+    </aside>
 
-    <section class="section" data-reveal>
-      <div class="site-container">
-        <article class="card dash-card">
-          <h2>My requests</h2>
-          <p class="muted-note">Requests submitted using your account email address appear here.</p>
-          <div id="myRequestsList"></div>
-        </article>
-      </div>
-    </section>
-  </main>
+    <!-- Sidebar backdrop for mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
-  <footer id="siteFooter" class="site-footer"></footer>
+    <!-- Main content area -->
+    <div class="main-col">
+      <!-- Topbar -->
+      <header class="topbar" id="topbar" role="banner">
+        <div class="topbar-left">
+          <button class="topbar-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
 
-  <script type="module" src="/js/layout.js"></script>
-  <script type="module" src="/js/pages/dashboard.js"></script>
+        <div class="topbar-right">
+          <!-- Theme Toggle -->
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <!-- Notifications -->
+          <div class="dropdown" id="notificationsDropdown">
+            <button class="icon-btn relative" id="notificationsBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
+              <svg class="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+              </svg>
+              <span class="notification-dot" id="notificationDot" hidden></span>
+              <span class="notification-count" id="notificationCount" hidden>0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-lg" id="notificationsMenu" role="menu">
+              <div class="dropdown-header">
+                <h3>Notifications</h3>
+                <button class="btn btn-ghost btn-sm" id="markAllReadBtn">Mark all read</button>
+              </div>
+              <div class="notification-list" id="notificationList" role="list">
+                <div class="empty-state" style="padding: var(--space-6);">
+                  <p class="empty-state-text">No notifications yet</p>
+                </div>
+              </div>
+              <div class="dropdown-footer">
+                <a href="/account/notifications.html" class="btn btn-ghost btn-sm btn-block">View all notifications</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Menu -->
+          <div class="dropdown" id="userDropdown">
+            <button class="user-menu-btn" id="userMenuBtn" aria-label="User menu" aria-expanded="false" aria-haspopup="true">
+              <div class="user-menu-avatar" id="topbarUserAvatar"></div>
+              <span class="user-menu-name" id="topbarUserName">User</span>
+              <svg class="chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-user" id="userMenu" role="menu">
+              <div class="dropdown-user-header">
+                <div class="user-menu-avatar lg" id="dropdownUserAvatar"></div>
+                <div>
+                  <p class="user-menu-name" id="dropdownUserName">User</p>
+                  <p class="user-menu-email" id="dropdownUserEmail">user@example.com</p>
+                </div>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a href="/account/profile.html" class="dropdown-item" role="menuitem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                Profile
+              </a>
+              <a href="/account/security.html" class="dropdown-item" role="menuitem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Security
+              </a>
+              <a href="/account/billing.html" class="dropdown-item" role="menuitem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="1" x2="12" y2="23"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                Billing
+              </a>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item danger" id="signOutBtn" role="menuitem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Sign out
+              </button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item danger" id="signOutEverywhereBtn" role="menuitem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                Sign out everywhere
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="content" id="mainContent" role="main">
+        <!-- Announcements Banner -->
+        <section id="announcementsBanner" class="announcements-banner" hidden></section>
+
+        <!-- Stats Cards -->
+        <section class="section" aria-label="Overview stats">
+          <div class="site-container">
+            <div class="grid grid-4" id="statsGrid">
+              <!-- Stat cards rendered by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Server Cards + Quick Actions -->
+        <section class="section" aria-label="Servers and actions">
+          <div class="site-container">
+            <div class="section-header">
+              <div>
+                <h2>Your Servers</h2>
+                <p class="muted-note">Manage and access your game servers</p>
+              </div>
+              <a href="/account/servers.html" class="btn btn-secondary btn-sm">View All</a>
+            </div>
+
+            <div class="grid grid-3" id="serversGrid">
+              <!-- Server cards rendered by JS -->
+            </div>
+
+            <div id="noServersState" class="empty-state" hidden>
+              <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="8" rx="2"/>
+                <rect x="2" y="14" width="20" height="8" rx="2"/>
+              </svg>
+              <h3 class="empty-state-title">No servers yet</h3>
+              <p class="empty-state-text">Your first server is just a few clicks away. Choose a plan and deploy in minutes.</p>
+              <a href="/plans.html" class="btn btn-primary">Browse Plans</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Activity + Billing Summary -->
+        <section class="section section-alt" aria-label="Recent activity and billing">
+          <div class="site-container">
+            <div class="grid grid-2">
+              <!-- Recent Requests -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Recent Requests</h3>
+                    <p class="card-subtitle">Your latest server orders</p>
+                  </div>
+                  <a href="/account/requests.html" class="btn btn-ghost btn-sm">View All</a>
+                </div>
+                <div id="recentRequestsList">
+                  <div class="skeleton skeleton-card">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text" style="width: 80%;"></div>
+                  </div>
+                  <div class="skeleton skeleton-card">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text" style="width: 80%;"></div>
+                  </div>
+                  <div class="skeleton skeleton-card">
+                    <div class="skeleton-title"></div>
+                    <div class="skeleton-text"></div>
+                    <div class="skeleton-text" style="width: 80%;"></div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Billing Summary -->
+              <article class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">Billing Summary</h3>
+                    <p class="card-subtitle">Invoices and payments</p>
+                  </div>
+                  <a href="/account/billing.html" class="btn btn-ghost btn-sm">View All</a>
+                </div>
+                <div id="billingSummary">
+                  <div class="skeleton skeleton-card">
+                    <div class="skeleton-title" style="width: 60%;"></div>
+                    <div class="skeleton-text" style="width: 40%;"></div>
+                    <div class="skeleton-text" style="width: 40%;"></div>
+                  </div>
+                  <div class="skeleton skeleton-card">
+                    <div class="skeleton-title" style="width: 60%;"></div>
+                    <div class="skeleton-text" style="width: 40%;"></div>
+                    <div class="skeleton-text" style="width: 40%;"></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Links -->
+        <section class="section" aria-label="Quick links">
+          <div class="site-container">
+            <h2 class="section-header">Quick Links</h2>
+            <div class="grid grid-4" id="quickLinksGrid">
+              <a href="/plans.html" class="card quick-link-card">
+                <div class="quick-link-icon brand">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </div>
+                <h3>Browse Plans</h3>
+                <p>Compare hosting plans and pricing</p>
+              </a>
+              <a href="/account/support.html" class="card quick-link-card">
+                <div class="quick-link-icon accent">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01"/>
+                  </svg>
+                </div>
+                <h3>Open Ticket</h3>
+                <p>Get help from our support team</p>
+              </a>
+              <a href="/getting-started.html" class="card quick-link-card">
+                <div class="quick-link-icon success">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  </svg>
+                </div>
+                <h3>Getting Started</h3>
+                <p>Learn to connect and manage your server</p>
+              </a>
+              <a href="/knowledge-base.html" class="card quick-link-card" target="_blank" rel="noopener noreferrer">
+                <div class="quick-link-icon info">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                  </svg>
+                </div>
+                <h3>Knowledge Base</h3>
+                <p>Articles, guides, and FAQs</p>
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Region -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- Global Scripts -->
+  <script type="module" src="/js/account/layout.js"></script>
+  <script type="module" src="/js/account/dashboard.js"></script>
 </body>
 </html>

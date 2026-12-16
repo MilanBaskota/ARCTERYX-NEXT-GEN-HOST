@@ -1,0 +1,292 @@
+/* ==========================================================================
+   ARCTERYX | NEXT-GEN HOST — Admin Dashboard Styles
+   ========================================================================== */
+
+/* ---------- Dashboard Toolbar ---------- */
+
+.dashboard-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.page-lead { color: var(--color-text-secondary); font-size: 0.95rem; margin: var(--space-1) 0 0; }
+
+.action-row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+
+.muted-text { color: var(--color-muted); font-size: 0.85rem; }
+
+/* ---------- Alert ---------- */
+
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  flex-wrap: wrap;
+}
+
+.alert-danger { background: var(--color-danger-soft); border-color: var(--color-danger); color: var(--color-danger); }
+
+/* ---------- Attention Strip ---------- */
+
+.attention-strip {
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.attention-strip strong { color: var(--color-warning); }
+
+.attention-list { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.attention-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+}
+
+.attention-item .badge { flex-shrink: 0; }
+
+/* ---------- Stat Cards ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-md); }
+
+.stat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stat-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-alt);
+  color: var(--color-brand);
+}
+
+.stat-card.warning .stat-icon { background: var(--color-warning-soft); color: var(--color-warning); }
+.stat-card.danger .stat-icon { background: var(--color-danger-soft); color: var(--color-danger); }
+.stat-card.info .stat-icon { background: var(--color-info-soft); color: var(--color-info); }
+.stat-card.success .stat-icon { background: var(--color-success-soft); color: var(--color-success); }
+
+.stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.stat-trend.up { background: var(--color-success-soft); color: var(--color-success); }
+.stat-trend.down { background: var(--color-danger-soft); color: var(--color-danger); }
+.stat-trend.neutral { background: var(--color-surface-alt); color: var(--color-muted); }
+
+.stat-body { display: flex; flex-direction: column; gap: 2px; }
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+}
+
+.stat-label { font-size: 0.82rem; color: var(--color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.stat-sub { font-size: 0.8rem; color: var(--color-text-secondary); }
+
+/* ---------- Dash Split ---------- */
+
+.dash-split {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.dash-recent-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.panel-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.panel-head-row h2 { margin: 0; font-size: 1rem; }
+
+.btn-link {
+  font-size: 0.85rem;
+  color: var(--color-brand);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.btn-link:hover { text-decoration: underline; }
+
+/* ---------- Quick Actions ---------- */
+
+.quick-actions-list { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.quick-action-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+  text-align: left;
+  width: 100%;
+}
+
+.quick-action-btn:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  transform: translateX(4px);
+}
+
+.quick-action-btn .action-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.quick-action-btn.warning .action-icon { background: var(--color-warning); color: #fff; }
+.quick-action-btn.danger .action-icon { background: var(--color-danger); color: #fff; }
+.quick-action-btn.info .action-icon { background: var(--color-info); color: #fff; }
+
+/* ---------- Health Card ---------- */
+
+.health-list { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.health-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.health-item.ok { border-left: 3px solid var(--color-success); }
+.health-item.warn { border-left: 3px solid var(--color-warning); }
+.health-item.error { border-left: 3px solid var(--color-danger); }
+
+.health-label { font-weight: 500; font-size: 0.9rem; color: var(--color-text); }
+.health-value { font-family: var(--font-mono); font-size: 0.85rem; color: var(--color-text-secondary); }
+
+/* ---------- Card Grid ---------- */
+
+.card-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-5); }
+
+.editor-panel { margin-top: var(--space-6); }
+
+/* ---------- Recent Lists ---------- */
+
+.recent-list { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast);
+}
+
+.recent-item:hover { border-color: var(--color-border-strong); }
+
+.recent-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+
+.recent-title { font-weight: 600; font-size: 0.9rem; color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-meta { font-size: 0.78rem; color: var(--color-muted); display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+.recent-actions { display: flex; gap: var(--space-2); flex-shrink: 0; }
+
+.recent-actions .btn { padding: 6px 10px; font-size: 0.8rem; }
+
+/* ---------- Empty State ---------- */
+
+.empty-state-inline {
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1024x) {
+  .dash-split { grid-template-columns: 1fr; }
+  .quickActionsCard { order: -1; }
+}
+
+@media (max-width: 768px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-toolbar { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .panel-head-row { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+}
