@@ -98,7 +98,10 @@ export async function initAdminShell(pageTitle = "Dashboard", { subtitle = "" } 
   const menuBtn = document.getElementById("adminMenuBtn");
   const setSidebarOpen = (open) => {
     sidebar?.classList.toggle("is-open", open);
-    if (backdrop) backdrop.hidden = !open;
+    if (backdrop) {
+      backdrop.hidden = !open;
+      backdrop.classList.toggle("is-open", open);
+    }
     menuBtn?.setAttribute("aria-expanded", String(open));
   };
 

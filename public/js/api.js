@@ -131,3 +131,117 @@ export function queryString(params) {
   const str = searchParams.toString();
   return str ? `?${str}` : "";
 }
+
+// ============================================================================
+// Named Public & Auth API Helpers (used by public/js/pages/* and ui/*)
+// ============================================================================
+
+export function getFeatures() {
+  return expectOk(api.get("/api/public/features"));
+}
+
+export function getSettings() {
+  return expectOk(api.get("/api/public/settings"));
+}
+
+export function getPlans() {
+  return expectOk(api.get("/api/public/plans"));
+}
+
+export function getAddons() {
+  return expectOk(api.get("/api/public/addons"));
+}
+
+export function getFaq() {
+  return expectOk(api.get("/api/public/faq"));
+}
+
+export function getAnnouncements() {
+  return expectOk(api.get("/api/public/announcements"));
+}
+
+export function getArticles() {
+  return expectOk(api.get("/api/public/articles"));
+}
+
+export async function getArticle(slug) {
+  const articles = await getArticles();
+  const list = Array.isArray(articles) ? articles : [];
+  return list.find((a) => a && a.slug === slug) || null;
+}
+
+export function submitArticleHelpful(slug, helpful) {
+  return expectOk(api.post("/api/public/articles/helpful", { slug, helpful: Boolean(helpful) }));
+}
+
+export function getPosts() {
+  return expectOk(api.get("/api/public/posts"));
+}
+
+export async function getPost(slug) {
+  const posts = await getPosts();
+  const list = Array.isArray(posts) ? posts : [];
+  return list.find((p) => p && p.slug === slug) || null;
+}
+
+export function getSoftware() {
+  return expectOk(api.get("/api/public/software"));
+}
+
+export function getLocations() {
+  return expectOk(api.get("/api/public/locations"));
+}
+
+export async function pingEdge() {
+  const t0 = performance.now();
+  await fetch(`/api/public/ping?t=${Date.now()}`, { cache: "no-store" });
+  return Math.round(performance.now() - t0);
+}
+
+export function getStatus() {
+  return expectOk(api.get("/api/public/status"));
+}
+
+export function getUptime() {
+  return expectOk(api.get("/api/public/uptime"));
+}
+
+export function getPopups() {
+  return expectOk(api.get("/api/public/site-popups"));
+}
+
+export function createRequest(payload) {
+  return expectOk(api.post("/api/requests", payload));
+}
+
+export function createSupportRequest(payload) {
+  return expectOk(api.post("/api/contact", payload));
+}
+
+export function login(payload) {
+  return expectOk(api.post("/api/auth/login", payload));
+}
+
+export function register(payload) {
+  return expectOk(api.post("/api/auth/register", payload));
+}
+
+export function logout() {
+  return expectOk(api.post("/api/auth/logout", {}));
+}
+
+export function getMe() {
+  return expectOk(api.get("/api/auth/me"));
+}
+
+export function changePassword(payload) {
+  return expectOk(api.post("/api/auth/change-password", payload));
+}
+
+export function resetWithCode(payload) {
+  return expectOk(api.post("/api/auth/reset-with-code", payload));
+}
+
+export function getMyRequests() {
+  return expectOk(api.get("/api/auth/requests"));
+}

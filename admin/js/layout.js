@@ -292,9 +292,9 @@ function initGlobalSearch() {
 async function performSearch(query) {
   try {
     const res = await api.get(`/api/admin/search?q=${encodeURIComponent(query)}&limit=10`);
-    if (res.ok) {
-      const data = await res.json();
-      state.searchResults = data.results || [];
+    if (res.ok && res.data) {
+      const data = res.data;
+      state.searchResults = Array.isArray(data.results) ? data.results : [];
       renderSearchResults();
     }
   } catch (err) {
@@ -371,9 +371,9 @@ function hideSearchResults() {
 async function loadNotifications() {
   try {
     const res = await api.get("/api/admin/notifications");
-    if (res.ok) {
-      const data = await res.json();
-      state.notifications = data.notifications || [];
+    if (res.ok && res.data) {
+      const data = res.data;
+      state.notifications = Array.isArray(data.notifications) ? data.notifications : [];
       state.unreadCount = data.unreadCount || 0;
       renderNotifications();
       updateNotificationBadge();
@@ -388,7 +388,7 @@ function renderNotifications() {
   if (!list) return;
 
   if (state.notifications.length === 0) {
-    list.innerHTML = '<div class="empty-state" style="padding: var(--space-6);"><p class="empty-state-text">No notifications</p></div>';
+    list.innerHTML = '<div class="empty-state"><p class="empty-state-text">No notifications</p></div>';
     return;
   }
 
@@ -468,11 +468,11 @@ els.markAllReadBtn?.addEventListener("click", markAllNotificationsRead);
 async function loadUser() {
   try {
     const res = await api.get("/api/admin/me");
-    if (res.ok) {
-      state.user = await res.json();
+    if (res.ok && res.data) {
+      state.user = res.data;
       renderUser();
     } else if (res.status === 401) {
-      window.location.href = "/admin/login.html";
+      window.location.href = "/login.html";
     }
   } catch (err) {
     console.warn("Failed to load user:", err);
@@ -521,9 +521,8 @@ els.signOutBtn?.addEventListener("click", async () => {
 async function loadBadges() {
   try {
     const res = await api.get("/api/admin/dashboard/stats");
-    if (res.ok) {
-      const stats = await res.json();
-      updateBadges(stats);
+    if (res.ok && res.data) {
+      updateBadges(res.data);
     }
   } catch (err) {
     console.warn("Failed to load badges:", err);

@@ -1,94 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Admin Dashboard — ARCTERYX</title>
+  <title>Dashboard — ARCTERYX Admin</title>
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/admin/admin.css">
   <link rel="stylesheet" href="/admin/css/dashboard.css">
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="adminSidebar" role="navigation" aria-label="Admin navigation">
-      <div class="sidebar-brand">
-        <a href="/admin/index.html" class="brand-link" aria-label="ARCTERYX Admin">
-          <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="8" fill="currentColor"/>
-            <path d="M8 12h16M8 16h12M8 20h8" stroke="var(--color-on-brand)" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
-          <span class="brand-text">ARCTERYX Admin</span>
-        </a>
-        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
-      </div>
-
-      <nav class="sidebar-nav" aria-label="Admin sections">
-        <ul class="nav-list" role="list">
-          <li class="nav-section">
-            <span class="nav-section-title">Overview</span>
-            <li class="nav-item"><a href="/admin/index.html" class="nav-link active" data-page="dashboard"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-label">Dashboard</span></a></li>
-          </li>
-          <li class="nav-section">
-            <span class="nav-section-title">Operations</span>
-            <li class="nav-item"><a href="/admin/customers.html" class="nav-link" data-page="customers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="nav-label">Customers</span><span class="nav-badge" id="customersBadge" hidden>0</span></a></li>
-            <li class="nav-item"><a href="/admin/servers.html" class="nav-link" data-page="servers"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg><span class="nav-label">Servers</span><span class="nav-badge warning" id="serversBadge" hidden>0</span></a></li>
-            <li class="nav-item"><a href="/admin/requests.html" class="nav-link" data-page="requests"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span class="nav-label">Requests</span><span class="nav-badge info" id="requestsBadge" hidden>0</span></a></li>
-            <li class="nav-item"><a href="/admin/tickets.html" class="nav-link" data-page="tickets"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="nav-label">Tickets</span><span class="nav-badge danger" id="ticketsBadge" hidden>0</span></a></li>
-            <li class="nav-item"><a href="/admin/payments.html" class="nav-link" data-page="payments"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="nav-label">Payments</span><span class="nav-badge" id="paymentsBadge" hidden>0</span></a></li>
-            <li class="nav-item"><a href="/admin/renewals.html" class="nav-link" data-page="renewals"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span class="nav-label">Renewals</span><span class="nav-badge warning" id="renewalsBadge" hidden>0</span></a></li>
-          </li>
-          <li class="nav-section">
-            <span class="nav-section-title">Content & Catalog</span>
-            <li class="nav-item"><a href="/admin/catalog.html" class="nav-link" data-page="catalog"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg><span class="nav-label">Plans & Addons</span></a></li>
-            <li class="nav-item"><a href="/admin/content.html" class="nav-link" data-page="content"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span class="nav-label">Content</span></a></li>
-            <li class="nav-item"><a href="/admin/popups.html" class="nav-link" data-page="popups"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="nav-label">Popups</span></a></li>
-          </li>
-          <li class="nav-section">
-            <span class="nav-section-title">Analytics & Reports</span>
-            <li class="nav-item"><a href="/admin/reports.html" class="nav-link" data-page="reports"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span class="nav-label">Reports</span></a></li>
-            <li class="nav-item"><a href="/admin/incidents.html" class="nav-link" data-page="incidents"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span class="nav-label">Incidents</span></a></li>
-          </li>
-          <li class="nav-section">
-            <span class="nav-section-title">System</span>
-            <li class="nav-item"><a href="/admin/settings.html" class="nav-link" data-page="settings"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="nav-label">Settings</span></a></li>
-            <li class="nav-item"><a href="/admin/staff.html" class="nav-link" data-page="staff"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span class="nav-label">Staff</span></a></li>
-            <li class="nav-item"><a href="/admin/audit.html" class="nav-link" data-page="audit"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span class="nav-label">Audit Log</span></a></li>
-            <li class="nav-item"><a href="/admin/backup.html" class="nav-link" data-page="backup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><circle cx="8.5" cy="17.5" r="1.5"/><path d="M17 18v-4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4"/></svg><span class="nav-label">Backup</span></a></li>
-            <li class="nav-item"><a href="/admin/capacity.html" class="nav-link" data-page="capacity"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg><span class="nav-label">Capacity</span></a></li>
-            <li class="nav-item"><a href="/admin/health.html" class="nav-link" data-page="health"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span class="nav-label">System Health</span></a></li>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="user-info" id="userInfo"><div class="user-avatar" id="userAvatar"></div><div class="user-details"><span class="user-name" id="userName">Admin</span><span class="user-email" id="userEmail">admin@arcteryx.host</span></div></div>
-      </div>
-    </aside>
-
+    <aside class="sidebar" id="adminSidebar"></aside>
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
 
     <div class="main-col">
-      <header class="topbar" id="adminTopbar" role="banner">
-        <div class="topbar-left">
-          <button class="topbar-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
-          <h1 class="page-title" id="pageTitle">Dashboard</h1>
-        </div>
-        <div class="topbar-center">
-          <div class="search-box" id="globalSearch"><svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" class="search-input" id="searchInput" placeholder="Search customers, servers, tickets, payments… (Ctrl+K)" aria-label="Global search"><kbd class="search-shortcut" aria-hidden="true">⌘K</kbd></div>
-          <div class="search-results" id="searchResults" role="listbox" hidden></div>
-        </div>
-        <div class="topbar-right">
-          <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-          <div class="dropdown" id="notificationsDropdown"><button class="icon-btn relative" id="notificationsBtn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true"><svg class="icon-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="notification-dot" id="notificationDot" hidden></span><span class="notification-count" id="notificationCount" hidden>0</span></button><div class="dropdown-menu dropdown-menu-lg" id="notificationsMenu" role="menu"><div class="dropdown-header"><h3>Notifications</h3><button class="btn btn-ghost btn-sm" id="markAllReadBtn">Mark all read</button></div><div class="notification-list" id="notificationList" role="list"><div class="empty-state" style="padding: var(--space-6);"><p class="empty-state-text">No notifications</p></div></div><div class="dropdown-footer"><a href="/admin/notifications.html" class="btn btn-ghost btn-sm btn-block">View all</a></div></div></div>
-          <div class="dropdown" id="userDropdown"><button class="user-menu-btn" id="userMenuBtn" aria-label="User menu" aria-expanded="false" aria-haspopup="true"><div class="user-menu-avatar" id="topbarUserAvatar"></div><span class="user-menu-name" id="topbarUserName">Admin</span><svg class="chevron-down" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></button><div class="dropdown-menu dropdown-menu-user" id="userMenu" role="menu"><div class="dropdown-user-header"><div class="user-menu-avatar lg" id="dropdownUserAvatar"></div><div><p class="user-menu-name" id="dropdownUserName">Admin</p><p class="user-menu-email" id="dropdownUserEmail">admin@arcteryx.host</p></div></div><div class="dropdown-divider"></div><a href="/admin/profile.html" class="dropdown-item" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a><div class="dropdown-divider"></div><button type="button" class="dropdown-item danger" id="signOutBtn" role="menuitem"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</button></div></div>
-        </div>
-      </header>
+      <header class="topbar" id="adminTopbar"></header>
 
       <main class="content" id="mainContent" role="main">
         <div class="dashboard-toolbar">
@@ -145,7 +72,7 @@
           </aside>
         </section>
 
-        <section class="card-grid editor-panel">
+        <section class="card-grid">
           <article class="card" id="healthCard" hidden>
             <h2>Settings &amp; data health</h2>
             <div class="health-list" id="healthSummaryList"></div>
@@ -157,7 +84,6 @@
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-label="Notifications"></div>
 
-  <script type="module" src="/admin/js/layout.js"></script>
   <script type="module" src="/admin/js/index.js"></script>
 </body>
 </html>

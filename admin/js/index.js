@@ -1,30 +1,22 @@
 /**
  * ARCTERYX | NEXT-GEN HOST — Admin Dashboard Page Script
- * Loads and renders dashboard stats, recent items, quick actions, health checks
+ * Uses the unified shell.js sidebar/topbar and /api/admin/dashboard endpoint.
  */
 
-import { api, showToast, loadBadges } from "/admin/js/layout.js";
-
-// ============================================================================
-// State
-// ============================================================================
-
-const state = {
-  stats: null,
-  recentMessages: [],
-  recentRequests: [],
-  recentPayments: [],
-  health: null,
-};
-
-// ============================================================================
-// DOM Elements
-// ============================================================================
+import { adminFetch } from "./adminFetch.js";
+import { escapeHtml } from "./escape.js";
+import { initAdminShell, updateMessagesNavBadge, updateRequestsNavBadge } from "./shell.js";
 
 const els = {
-  statCardsGrid: document.getElementById("statCardsGrid"),
+  welcome: document.getElementById("dashboardWelcome"),
+  lastUpdated: document.getElementById("lastUpdatedText"),
+  refreshBtn: document.getElementById("refreshDashboardBtn"),
+  retryBtn: document.getElementById("retryDashboardBtn"),
+  errorBox: document.getElementById("dashboardErrorBox"),
+  errorText: document.getElementById("dashboardErrorText"),
   attentionStrip: document.getElementById("attentionStrip"),
   attentionList: document.getElementById("attentionList"),
+  statGrid: document.getElementById("statCardsGrid"),
   recentMessagesPanel: document.getElementById("recentMessagesPanel"),
   recentMessagesList: document.getElementById("recentMessagesList"),
   recentRequestsPanel: document.getElementById("recentRequestsPanel"),
@@ -33,429 +25,385 @@ const els = {
   recentPaymentsList: document.getElementById("recentPaymentsList"),
   quickActionsList: document.getElementById("quickActionsList"),
   healthCard: document.getElementById("healthCard"),
-  healthSummaryList: document.getElementById("healthSummaryList"),
-  lastUpdatedText: document.getElementById("lastUpdatedText"),
-  refreshDashboardBtn: document.getElementById("refreshDashboardBtn"),
-  retryDashboardBtn: document.getElementById("retryDashboardBtn"),
-  dashboardErrorBox: document.getElementById("dashboardErrorBox"),
-  dashboardErrorText: document.getElementById("dashboardErrorText"),
+  healthList: document.getElementById("healthSummaryList"),
 };
 
-// ============================================================================
-// Init
-// ============================================================================
+let currentUser = null;
+let permSet = new Set();
 
-async function init() {
-  els.refreshDashboardBtn?.addEventListener("click", loadDashboard);
-  els.retryDashboardBtn?.addEventListener("click", loadDashboard);
-  await loadDashboard();
+function formatMinor(minor, currency = "NPR") {
+  const value = Number(minor) || 0;
+  const symbol = currency === "INR" ? "₹" : currency === "USD" ? "$" : "NPR ";
+  return `${symbol}${(value / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 }
 
-async function loadDashboard() {
-  showLoading(true);
-  hideError();
-
-  try {
-    await Promise.all([
-      loadStats(),
-      loadRecentMessages(),
-      loadRecentRequests(),
-      loadRecentPayments(),
-      loadHealth(),
-    ]);
-    renderAll();
-    updateLastUpdated();
-  } catch (err) {
-    console.error("Dashboard load failed:", err);
-    showError("Failed to load dashboard. Please try again.");
-  } finally {
-    showLoading(false);
-  }
+function formatDateShort(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-function showLoading(show) {
-  // Could add loading skeletons here
-}
-
-function showError(message) {
-  if (els.dashboardErrorBox) {
-    els.dashboardErrorText.textContent = message;
-    els.dashboardErrorBox.hidden = false;
-  }
+function showError(msg) {
+  if (els.errorText) els.errorText.textContent = msg;
+  if (els.errorBox) els.errorBox.hidden = false;
 }
 
 function hideError() {
-  if (els.dashboardErrorBox) els.dashboardErrorBox.hidden = true;
+  if (els.errorBox) els.errorBox.hidden = true;
 }
 
-function updateLastUpdated() {
-  if (els.lastUpdatedText) {
-    els.lastUpdatedText.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
-  }
-}
-
-// ============================================================================
-// Data Loading
-// ============================================================================
-
-async function loadStats() {
-  try {
-    const res = await api.get("/api/admin/dashboard/stats");
-    if (res.ok) state.stats = await res.json();
-  } catch (err) {
-    console.warn("Failed to load stats:", err);
-  }
-}
-
-async function loadRecentMessages() {
-  try {
-    const res = await api.get("/api/admin/messages?limit=5&status=unread");
-    if (res.ok) {
-      const data = await res.json();
-      state.recentMessages = data.messages || [];
-    }
-  } catch (err) {
-    console.warn("Failed to load recent messages:", err);
-  }
-}
-
-async function loadRecentRequests() {
-  try {
-    const res = await api.get("/api/admin/requests?limit=5&status=pending");
-    if (res.ok) {
-      const data = await res.json();
-      state.recentRequests = data.requests || [];
-    }
-  } catch (err) {
-    console.warn("Failed to load recent requests:", err);
-  }
-}
-
-async function loadRecentPayments() {
-  try {
-    const res = await api.get("/api/admin/payments?limit=5&status=pending");
-    if (res.ok) {
-      const data = await res.json();
-      state.recentPayments = data.payments || [];
-    }
-  } catch (err) {
-    console.warn("Failed to load recent payments:", err);
-  }
-}
-
-async function loadHealth() {
-  try {
-    const res = await api.get("/api/admin/health");
-    if (res.ok) state.health = await res.json();
-  } catch (err) {
-    console.warn("Failed to load health:", err);
-  }
-}
-
-// ============================================================================
-// Renderers
-// ============================================================================
-
-function renderAll() {
-  renderStats();
-  renderAttentionStrip();
-  renderRecentMessages();
-  renderRecentRequests();
-  renderRecentPayments();
-  renderQuickActions();
-  renderHealth();
-  loadBadges(); // Update sidebar badges
-}
-
-function renderStats() {
-  const s = state.stats;
-  if (!s || !els.statCardsGrid) return;
-
-  const cards = [
-    {
-      label: "Total Customers",
-      value: s.totalCustomers ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`,
-      trend: s.customerTrend,
-      class: "",
-    },
-    {
-      label: "Active Servers",
-      value: s.activeServers ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>`,
-      trend: s.serverTrend,
-      class: "success",
-    },
-    {
-      label: "Pending Requests",
-      value: s.pendingRequests ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>`,
-      trend: s.requestTrend,
-      class: "info",
-    },
-    {
-      label: "Open Tickets",
-      value: s.openTickets ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-      trend: s.ticketTrend,
-      class: "danger",
-    },
-    {
-      label: "Pending Payments",
-      value: s.pendingPayments ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-      trend: s.paymentTrend,
-      class: "warning",
-    },
-    {
-      label: "Due Renewals",
-      value: s.dueRenewals ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`,
-      trend: s.renewalTrend,
-      class: "warning",
-    },
-    {
-      label: "Monthly Revenue (NPR)",
-      value: s.monthlyRevenueNPR ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-      trend: s.revenueTrendNPR,
-      class: "success",
-    },
-    {
-      label: "Monthly Revenue (INR)",
-      value: s.monthlyRevenueINR ?? 0,
-      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
-      trend: s.revenueTrendINR,
-      class: "success",
-    },
-  ];
-
-  els.statCardsGrid.innerHTML = cards.map(c => `
-    <article class="stat-card ${c.class}">
-      <div class="stat-header">
-        <div class="stat-icon">${c.icon}</div>
-        ${c.trend ? `<span class="stat-trend ${c.trend.direction}">${c.trend.value > 0 ? "+" : ""}${c.trend.value}%</span>` : ""}
-      </div>
-      <div class="stat-body">
-        <span class="stat-value">${formatNumber(c.value)}</span>
-        <span class="stat-label">${c.label}</span>
-      </div>
-    </article>
-  `).join("");
-}
-
-function renderAttentionStrip() {
+function renderAttention(data) {
   if (!els.attentionStrip || !els.attentionList) return;
-
   const items = [];
-  const s = state.stats;
 
-  if (s && s.dueRenewals > 0) {
-    items.push({ label: `${s.dueRenewals} server${s.dueRenewals !== 1 ? "s" : ""} due for renewal`, badge: "warning", badgeText: "Renewals", link: "/admin/renewals.html" });
-  }
-  if (s && s.overdueRenewals > 0) {
-    items.push({ label: `${s.overdueRenewals} server${s.overdueRenewals !== 1 ? "s" : ""} overdue`, badge: "danger", badgeText: "Overdue", link: "/admin/renewals.html" });
-  }
-  if (s && s.pendingPayments > 0) {
-    items.push({ label: `${s.pendingPayments} payment${s.pendingPayments !== 1 ? "s" : ""} awaiting verification`, badge: "warning", badgeText: "Payments", link: "/admin/payments.html" });
-  }
-  if (s && s.openTickets > 0) {
-    items.push({ label: `${s.openTickets} open support ticket${s.openTickets !== 1 ? "s" : ""}`, badge: "info", badgeText: "Tickets", link: "/admin/tickets.html" });
-  }
-  if (s && s.pendingRequests > 0) {
-    items.push({ label: `${s.pendingRequests} pending server request${s.pendingRequests !== 1 ? "s" : ""}`, badge: "info", badgeText: "Requests", link: "/admin/requests.html" });
+  const msgAbuse = Number(data?.messages?.openAbuseReports || 0);
+  if (msgAbuse > 0) {
+    items.push({
+      href: "/admin/messages.html",
+      badgeClass: "badge-danger",
+      badge: "Abuse",
+      text: `${msgAbuse} open abuse report${msgAbuse === 1 ? "" : "s"}`,
+    });
   }
 
-  if (items.length === 0) {
+  const reqNew = Number(data?.requests?.counts?.new || 0);
+  if (reqNew > 0) {
+    items.push({
+      href: "/admin/requests.html?status=new",
+      badgeClass: "badge-info",
+      badge: "Requests",
+      text: `${reqNew} new server request${reqNew === 1 ? "" : "s"}`,
+    });
+  }
+
+  const reqOverdue = Number(data?.requests?.overdueReply || 0);
+  if (reqOverdue > 0) {
+    items.push({
+      href: "/admin/requests.html?status=new",
+      badgeClass: "badge-warning",
+      badge: "Overdue",
+      text: `${reqOverdue} request${reqOverdue === 1 ? "" : "s"} overdue for reply`,
+    });
+  }
+
+  const msgNew = Number(data?.messages?.counts?.new || 0);
+  if (msgNew > 0) {
+    items.push({
+      href: "/admin/messages.html?status=new",
+      badgeClass: "badge-warning",
+      badge: "Messages",
+      text: `${msgNew} unread inquiry message${msgNew === 1 ? "" : "s"}`,
+    });
+  }
+
+  const dueSoon = Number(data?.renewals?.dueSoon || 0);
+  if (dueSoon > 0) {
+    items.push({
+      href: "/admin/renewals.html",
+      badgeClass: "badge-warning",
+      badge: "Renewals",
+      text: `${dueSoon} server${dueSoon === 1 ? "" : "s"} due for renewal soon`,
+    });
+  }
+
+  const overdueRenewals = Number(data?.renewals?.overdue || 0);
+  if (overdueRenewals > 0) {
+    items.push({
+      href: "/admin/renewals.html",
+      badgeClass: "badge-danger",
+      badge: "Overdue",
+      text: `${overdueRenewals} overdue server renewal${overdueRenewals === 1 ? "" : "s"}`,
+    });
+  }
+
+  if (!items.length) {
     els.attentionStrip.hidden = true;
+    els.attentionList.innerHTML = "";
     return;
   }
 
+  els.attentionList.innerHTML = items
+    .map(
+      (item) => `
+      <a href="${escapeHtml(item.href)}" class="attention-item">
+        <span class="badge ${escapeHtml(item.badgeClass)}">${escapeHtml(item.badge)}</span>
+        <span>${escapeHtml(item.text)}</span>
+      </a>`
+    )
+    .join("");
   els.attentionStrip.hidden = false;
-  els.attentionList.innerHTML = items.map(item => `
-    <a href="${item.link}" class="attention-item">
-      <span class="badge badge-${item.badge}">${item.badgeText}</span>
-      <span>${escapeHtml(item.label)}</span>
-    </a>
-  `).join("");
 }
 
-function renderRecentMessages() {
-  if (!els.recentMessagesPanel || !els.recentMessagesList) return;
+function renderStats(data) {
+  if (!els.statGrid) return;
+  const cards = [];
 
-  if (state.recentMessages.length === 0) {
+  if (data.requests?.counts) {
+    cards.push({
+      label: "New requests",
+      value: String(data.requests.counts.new || 0),
+      sub: `${data.requests.counts.all || 0} total`,
+      href: "/admin/requests.html?status=new",
+    });
+  }
+
+  if (data.messages?.counts) {
+    cards.push({
+      label: "Unread messages",
+      value: String(data.messages.counts.new || 0),
+      sub: `${data.messages.counts.all || 0} total`,
+      href: "/admin/messages.html?status=new",
+    });
+  }
+
+  if (data.customers) {
+    cards.push({
+      label: "Customers",
+      value: String(data.customers.total || 0),
+      sub: "Total accounts",
+      href: "/admin/customers.html",
+    });
+  }
+
+  if (data.servers) {
+    cards.push({
+      label: "Active servers",
+      value: String(data.servers.active || 0),
+      sub: `${data.servers.total || 0} total`,
+      href: "/admin/servers.html",
+    });
+  }
+
+  if (data.renewals?.available) {
+    cards.push({
+      label: "Due renewals",
+      value: String(data.renewals.dueSoon || 0),
+      sub: `${data.renewals.overdue || 0} overdue`,
+      href: "/admin/renewals.html",
+    });
+  }
+
+  if (data.capacity?.available) {
+    cards.push({
+      label: "RAM capacity",
+      value: `${data.capacity.percent || 0}%`,
+      sub: `${data.capacity.usedMB || 0} / ${data.capacity.sellableMB || 0} MB`,
+      href: "/admin/capacity.html",
+    });
+  }
+
+  if (data.payments?.available && data.payments.summary) {
+    const netNpr = data.payments.summary.NPR?.netMinor ?? data.payments.summary.netMinorByCurrency?.NPR ?? 0;
+    const netInr = data.payments.summary.INR?.netMinor ?? data.payments.summary.netMinorByCurrency?.INR ?? 0;
+    cards.push({
+      label: `Revenue (${data.payments.month || "month"})`,
+      value: formatMinor(netNpr, "NPR"),
+      sub: `${formatMinor(netInr, "INR")} INR`,
+      href: "/admin/payments.html",
+    });
+  }
+
+  if (data.catalog?.plans) {
+    cards.push({
+      label: "Plans enabled",
+      value: `${data.catalog.plans.enabled || 0} / ${data.catalog.plans.total || 0}`,
+      sub: `${data.catalog.plans.stillPlaceholder || 0} placeholder`,
+      href: "/admin/catalog.html",
+    });
+  }
+
+  els.statGrid.innerHTML = cards
+    .map(
+      (c) => `
+      <a href="${escapeHtml(c.href)}" class="stat-card">
+        <span class="stat-label">${escapeHtml(c.label)}</span>
+        <span class="stat-value">${escapeHtml(c.value)}</span>
+        <span class="muted-text">${escapeHtml(c.sub)}</span>
+      </a>`
+    )
+    .join("");
+}
+
+function renderRecentMessages(items) {
+  if (!els.recentMessagesPanel || !els.recentMessagesList) return;
+  if (!permSet.has("messages.read")) {
     els.recentMessagesPanel.hidden = true;
     return;
   }
-
   els.recentMessagesPanel.hidden = false;
-  els.recentMessagesList.innerHTML = state.recentMessages.map(msg => `
-    <div class="recent-item">
-      <div class="recent-info">
-        <span class="recent-title">${escapeHtml(msg.subject || "No subject")}</span>
-        <div class="recent-meta">
-          <span class="badge badge-info">${escapeHtml(msg.department || "General")}</span>
-          <span class="mono">${escapeHtml(msg.customerEmail || "Unknown")}</span>
-          <span>${formatRelativeTime(msg.createdAt)}</span>
-        </div>
-      </div>
-      <div class="recent-actions">
-        <a href="/admin/messages.html?id=${msg.id}" class="btn btn-secondary btn-sm">View</a>
-      </div>
-    </div>
-  `).join("");
+  if (!items.length) {
+    els.recentMessagesList.innerHTML = `<p class="muted-text">No messages yet.</p>`;
+    return;
+  }
+  els.recentMessagesList.innerHTML = items
+    .map(
+      (m) => `
+      <a href="/admin/messages.html" class="attention-item">
+        <span class="badge ${m.category === "Report abuse" ? "badge-danger" : "badge-info"}">${escapeHtml(m.reference || "MSG")}</span>
+        <span><strong>${escapeHtml(m.name || m.contact || "Sender")}</strong> &mdash; ${escapeHtml(m.subject || m.category || "Inquiry")}</span>
+        <span class="muted-text">${escapeHtml(formatDateShort(m.createdAt))}</span>
+      </a>`
+    )
+    .join("");
 }
 
-function renderRecentRequests() {
+function renderRecentRequests(items) {
   if (!els.recentRequestsPanel || !els.recentRequestsList) return;
-
-  if (state.recentRequests.length === 0) {
+  if (!permSet.has("requests.read")) {
     els.recentRequestsPanel.hidden = true;
     return;
   }
-
   els.recentRequestsPanel.hidden = false;
-  els.recentRequestsList.innerHTML = state.recentRequests.map(req => `
-    <div class="recent-item">
-      <div class="recent-info">
-        <span class="recent-title">${escapeHtml(req.reference)} — ${escapeHtml(req.planName)}</span>
-        <div class="recent-meta">
-          <span class="mono">${escapeHtml(req.contact)}</span>
-          <span>${escapeHtml(req.currency)} ${formatPrice(req.quotedPrice)}</span>
-          <span>${formatRelativeTime(req.createdAt)}</span>
-        </div>
-      </div>
-      <div class="recent-actions">
-        <a href="/admin/requests.html?id=${req.id}" class="btn btn-secondary btn-sm">Review</a>
-      </div>
-    </div>
-  `).join("");
+  if (!items.length) {
+    els.recentRequestsList.innerHTML = `<p class="muted-text">No requests yet.</p>`;
+    return;
+  }
+  els.recentRequestsList.innerHTML = items
+    .map(
+      (r) => `
+      <a href="/admin/requests.html" class="attention-item">
+        <span class="badge badge-info">${escapeHtml(r.reference || "ARC")}</span>
+        <span><strong>${escapeHtml(r.name || r.contact || "Customer")}</strong> &mdash; ${escapeHtml(r.planName || r.planId || "Plan")}</span>
+        <span class="muted-text">${escapeHtml(formatDateShort(r.createdAt))}</span>
+      </a>`
+    )
+    .join("");
 }
 
-function renderRecentPayments() {
+function renderRecentPayments(items) {
   if (!els.recentPaymentsPanel || !els.recentPaymentsList) return;
-
-  if (state.recentPayments.length === 0) {
+  if (!permSet.has("payments.read")) {
     els.recentPaymentsPanel.hidden = true;
     return;
   }
-
   els.recentPaymentsPanel.hidden = false;
-  els.recentPaymentsList.innerHTML = state.recentPayments.map(pay => `
-    <div class="recent-item">
-      <div class="recent-info">
-        <span class="recent-title">${escapeHtml(pay.id)} — ${formatCurrency(pay.amountMinor, pay.currency)}</span>
-        <div class="recent-meta">
-          <span>${escapeHtml(pay.method)}</span>
-          <span class="mono">${escapeHtml(pay.requestReference || "—")}</span>
-          <span>${formatRelativeTime(pay.createdAt)}</span>
-        </div>
-      </div>
-      <div class="recent-actions">
-        <a href="/admin/payments.html?id=${pay.id}" class="btn btn-secondary btn-sm">Verify</a>
-      </div>
-    </div>
-  `).join("");
+  if (!items.length) {
+    els.recentPaymentsList.innerHTML = `<p class="muted-text">No payments recorded yet.</p>`;
+    return;
+  }
+  els.recentPaymentsList.innerHTML = items
+    .map(
+      (p) => `
+      <a href="/admin/payments.html" class="attention-item">
+        <span class="badge badge-success">${escapeHtml(p.id || "PAY")}</span>
+        <span><strong>${escapeHtml(p.method || "Payment")}</strong> &mdash; ${escapeHtml(formatMinor(p.amountMinor, p.currency))}</span>
+        <span class="muted-text">${escapeHtml(p.receivedOn || formatDateShort(p.createdAt))}</span>
+      </a>`
+    )
+    .join("");
 }
 
 function renderQuickActions() {
   if (!els.quickActionsList) return;
-
   const actions = [
-    { label: "Create Customer", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`, url: "/admin/customers.html?new=1", class: "" },
-    { label: "Create Server", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="12" y1="6" x2="12" y2="10"/><line x1="12" y1="18" x2="12" y2="22"/></svg>`, url: "/admin/servers.html?new=1", class: "" },
-    { label: "Record Payment", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/><line x1="12" y1="8" x2="12" y2="12"/></svg>`, url: "/admin/payments.html?new=1", class: "" },
-    { label: "Send Announcement", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="12" y1="8" x2="12" y2="12"/></svg>`, url: "/admin/content.html?announcement=1", class: "" },
-    { label: "Check Capacity", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg>`, url: "/admin/capacity.html", class: "" },
-    { label: "Run Backup", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21v-2a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v2"/><circle cx="8.5" cy="17.5" r="1.5"/></svg>`, url: "/admin/backup.html?run=1", class: "warning" },
-    { label: "View Audit Log", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>`, url: "/admin/audit.html", class: "info" },
-  ];
+    { label: "View new requests", href: "/admin/requests.html?status=new", perm: "requests.read" },
+    { label: "Open messages inbox", href: "/admin/messages.html", perm: "messages.read" },
+    { label: "Record payment", href: "/admin/payments.html", perm: "payments.write" },
+    { label: "Manage plans & add-ons", href: "/admin/catalog.html", perm: "catalog.read" },
+    { label: "Manage site popups", href: "/admin/popups.html", perm: "popups.read" },
+    { label: "Edit FAQ & content", href: "/admin/content.html", perm: "content.read" },
+    { label: "Download backup", href: "/admin/backup.html", perm: "backups.export" },
+    { label: "Manage staff & roles", href: "/admin/staff.html", perm: "staff.read" },
+  ].filter((a) => !a.perm || permSet.has(a.perm));
 
-  els.quickActionsList.innerHTML = actions.map(action => `
-    <button class="quick-action-btn ${action.class}" onclick="window.location.href='${action.url}'">
-      <div class="action-icon">${action.icon}</div>
-      <span>${action.label}</span>
-    </button>
-  `).join("");
+  els.quickActionsList.innerHTML = actions
+    .map((a) => `<a href="${escapeHtml(a.href)}" class="btn btn-secondary btn-sm btn-block">${escapeHtml(a.label)}</a>`)
+    .join("");
 }
 
-function renderHealth() {
-  if (!els.healthCard || !els.healthSummaryList || !state.health) return;
-
-  const h = state.health;
-  const checks = [
-    { key: "database", label: "Database Connection", ok: h.database },
-    { key: "diskSpace", label: "Disk Space", ok: h.diskSpace },
-    { key: "backupAge", label: "Recent Backup", ok: h.backupAge },
-    { key: "turnstile", label: "Turnstile Config", ok: h.turnstile },
-    { key: "discordWebhook", label: "Discord Webhook", ok: h.discordWebhook },
-    { key: "smtp", label: "SMTP Config", ok: h.smtp },
-  ];
-
-  const hasIssues = checks.some(c => !c.ok);
-
-  if (!hasIssues) {
+function renderHealth(data) {
+  if (!els.healthCard || !els.healthList) return;
+  const rows = [];
+  if (data.dataHealth) {
+    rows.push({
+      label: "Private data folder writable",
+      ok: data.dataHealth.privateFolderWritable === true,
+    });
+    if (typeof data.dataHealth.requestsCorruptLines === "number") {
+      rows.push({
+        label: `Requests log integrity (${data.dataHealth.requestsCorruptLines} corrupt lines)`,
+        ok: data.dataHealth.requestsCorruptLines === 0,
+      });
+    }
+    if (typeof data.dataHealth.messagesCorruptLines === "number") {
+      rows.push({
+        label: `Messages log integrity (${data.dataHealth.messagesCorruptLines} corrupt lines)`,
+        ok: data.dataHealth.messagesCorruptLines === 0,
+      });
+    }
+  }
+  if (data.settingsHealth) {
+    rows.push({ label: "Support email configured", ok: data.settingsHealth.emailSet === true });
+    rows.push({ label: "Discord link configured", ok: data.settingsHealth.discordSet === true });
+    rows.push({ label: "Turnstile configured", ok: data.settingsHealth.turnstileConfigured === true });
+    rows.push({ label: "Search indexing enabled", ok: data.settingsHealth.indexing === true });
+  }
+  if (!rows.length) {
     els.healthCard.hidden = true;
     return;
   }
-
+  els.healthList.innerHTML = rows
+    .map(
+      (r) => `
+      <div class="attention-item">
+        <span class="badge ${r.ok ? "badge-success" : "badge-warning"}">${r.ok ? "OK" : "Check"}</span>
+        <span>${escapeHtml(r.label)}</span>
+      </div>`
+    )
+    .join("");
   els.healthCard.hidden = false;
-  els.healthSummaryList.innerHTML = checks.map(check => `
-    <div class="health-item ${check.ok ? "ok" : "error"}">
-      <span class="health-label">${escapeHtml(check.label)}</span>
-      <span class="health-value">${check.ok ? "OK" : "Needs Attention"}</span>
-    </div>
-  `).join("");
 }
 
-// ============================================================================
-// Helpers
-// ============================================================================
+async function loadDashboard() {
+  hideError();
+  try {
+    const data = await adminFetch("/api/admin/dashboard", { method: "GET" });
 
-function formatNumber(num) {
-  if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
-  if (num >= 1000) return (num / 1000).toFixed(1) + "K";
-  return String(num);
+    if (data?.requests?.counts) updateRequestsNavBadge(data.requests.counts.new);
+    if (data?.messages?.counts) updateMessagesNavBadge(data.messages.counts.new);
+
+    renderAttention(data);
+    renderStats(data);
+    renderQuickActions();
+    renderHealth(data);
+
+    const [msgRes, reqRes, payRes] = await Promise.all([
+      permSet.has("messages.read")
+        ? adminFetch("/api/admin/messages?limit=5", { method: "GET" }, { redirectOn401: false }).catch(() => null)
+        : Promise.resolve(null),
+      permSet.has("requests.read")
+        ? adminFetch("/api/admin/requests?limit=5", { method: "GET" }, { redirectOn401: false }).catch(() => null)
+        : Promise.resolve(null),
+      permSet.has("payments.read")
+        ? adminFetch("/api/admin/payments?limit=5", { method: "GET" }, { redirectOn401: false }).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
+    renderRecentMessages(Array.isArray(msgRes?.items) ? msgRes.items : []);
+    renderRecentRequests(Array.isArray(reqRes?.items) ? reqRes.items : []);
+    renderRecentPayments(Array.isArray(payRes?.items) ? payRes.items : []);
+
+    if (els.lastUpdated) {
+      els.lastUpdated.textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
+    }
+  } catch (err) {
+    showError(err?.message || "Failed to load dashboard.");
+  }
 }
 
-function formatPrice(minor) {
-  return (minor / 100).toFixed(2);
+async function init() {
+  currentUser = await initAdminShell("Dashboard", { subtitle: "Operations overview" });
+  if (!currentUser || currentUser.forbidden) return;
+
+  permSet = new Set(Array.isArray(currentUser.permissions) ? currentUser.permissions : []);
+  if (els.welcome && currentUser.email) {
+    els.welcome.textContent = `Welcome back, ${currentUser.email}`;
+  }
+
+  els.refreshBtn?.addEventListener("click", loadDashboard);
+  els.retryBtn?.addEventListener("click", loadDashboard);
+  await loadDashboard();
 }
 
-function formatCurrency(minor, currency) {
-  const symbols = { NPR: "₨", INR: "₹", USD: "$" };
-  const symbol = symbols[currency] || currency;
-  return `${symbol}${(minor / 100).toLocaleString()}`;
-}
-
-function formatRelativeTime(iso) {
-  const date = new Date(iso);
-  const now = new Date();
-  const diffMs = now - date;
-  const diffSec = Math.floor(diffMs / 1000);
-  const diffMin = Math.floor(diffSec / 60);
-  const diffHour = Math.floor(diffMin / 60);
-  const diffDay = Math.floor(diffHour / 24);
-
-  if (diffSec < 60) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
-  if (diffHour < 24) return `${diffHour}h ago`;
-  if (diffDay < 7) return `${diffDay}d ago`;
-  return date.toLocaleDateString();
-}
-
-function escapeHtml(str) {
-  if (!str) return "";
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
-
-// ============================================================================
-// Init
-// ============================================================================
-
-document.addEventListener("DOMContentLoaded", init);
+init();

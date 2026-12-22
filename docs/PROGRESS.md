@@ -1,6 +1,36 @@
 # ARCTERYX | NEXT-GEN HOST — Implementation Progress
 
-Last updated: 2026-12-13
+Last updated: 2026-12-20
+
+## Repair Log (2026-12-20)
+
+- **Step 1 — Backend Session & Routing Fixes:**
+  - `lib/adminSession.js`: exported `issueFullSession` / `clearFullSession` aliases, changed default cookie name from `arcteryx_admin_session` to `arcteryx_admin` and `path` from `/admin` to `/`, made `verifyAdminSession` synchronous with `roles`/`permissions`/`staffId`, fixed `requireAdminSession` to check `req.originalUrl` for `/api/` (returns `401` JSON instead of redirect), added `allowMustChangePassword` (`403` `PASSWORD_CHANGE_REQUIRED`).
+  - `server.js`: mounted `/api/account` with `isAccountsEnabled()` + `requireCustomerSession()` (was passing non-middleware `verifyCustomerSession`); mounted `createAdminApiRouter()` before the `/api/admin` 404 catch-all and removed duplicate broken mount.
+  - `lib/accountApiRoute.js`: replaced `findCustomerByAccountId` (which fell back to `customers[0]`) with `findCustomerForAccount` + `getCustomerIdsForAccount`; updated `/requests`, `/servers`, `/stats`, `/billing/summary`, `/invoices`, `/payments` to match both account UUID and `CUS-XXXXXX` ID (and email for `/requests`); guarded `req.body` in `PUT /me`.
+  - Verified: `test:requests`, `test:contact`, `test:admin`, `test:customer-auth`, `test:admin-popups`, `test:deploy-config`, `test:public-6a`, `test:stage-6b`, `test:rate-limits` all pass.
+
+- **Step 2 — Admin CSS & CSP Fixes:**
+  - Removed blocked Google Fonts `@import url("https://fonts.googleapis.com/...")` from `admin/admin.css` and `public/css/base.css` (violated `style-src 'self'` CSP).
+  - Removed redundant `/css/base.css` and Google Fonts `<link>` tags from `admin/index.html` and `admin/layout.html`.
+  - Rebuilt `admin/admin.css` with complete base resets (`box-sizing`, `[hidden] { display: none !important; }`), responsive mobile grid (`grid-template-columns: minmax(0, 1fr)` under `1024px` to eliminate 375px horizontal overflow), and shared classes supporting **both** `shell.js` (`.is-open`, `.is-active`, `.sidebar-group`, `.mobile-menu-btn`, `.avatar-circle`, `.role-badge`, `.user-dropdown`) and `layout.js`/`index.html` (`.open`, `.active`, `.topbar-menu-btn`, `.search-box`, `.dropdown-menu`), plus buttons, tables, tabs, badges, alerts, forms, modals, toasts, login card, and pagination.
+
+- **Step 3 — Restored `public/js/api.js` Exports & Fixed Dashboard `res.json()` Bug:**
+  - `public/js/api.js`: restored all 26 missing named exports (`getFeatures`, `getSettings`, `getPlans`, `getAddons`, `getFaq`, `getAnnouncements`, `getArticles`, `getArticle`, `submitArticleHelpful`, `getPosts`, `getPost`, `getSoftware`, `getLocations`, `pingEdge`, `getStatus`, `getUptime`, `getPopups`, `createRequest`, `createSupportRequest`, `login`, `register`, `logout`, `getMe`, `changePassword`, `resetWithCode`, `getMyRequests`) on top of the `api`/`expectOk`/`queryString` wrapper so all public pages load without ES module import errors.
+  - `admin/js/index.js` & `admin/js/layout.js`: replaced all 9 broken `await res.json()` calls on `api.get()` responses with `res.data` (since `public/js/api.js` returns `{ ok, status, data, error }`, not a `Response` object), added array guards (`res.data.items || res.data.* || []`), and updated unauthenticated redirect in `layout.js` to `/login.html`.
+
+- **Step 4 — Admin CSP Inline Style Cleanup & Verification:**
+  - Removed inline `style="padding: var(--space-6);"` from `admin/index.html`, `admin/layout.html`, and `admin/js/layout.js` (violated `style-src 'self'` CSP).
+  - Re-ran Playwright admin UI suites: `375px` horizontal overflow failures in `test:admin-pages` and `test:admin-catalog` are resolved; `test:admin-catalog` and `test:admin-requests` passed all functional assertions (only remaining console noise is from intentional XSS test payloads / missing test-harness `/api/admin/*` mounts in older test scripts).
+  - All 9 backend/API suites pass (`test:requests`, `test:contact`, `test:admin`, `test:customer-auth`, `test:admin-popups`, `test:deploy-config`, `test:public-6a`, `test:stage-6b`, `test:rate-limits`).
+
+- **Step 5 — Unified Admin Sidebar & Dashboard (`shell.js`):**
+  - Root cause of sidebar changing across pages: `admin/index.html` + `admin/js/index.js` were using the old `layout.js` prototype with a hardcoded sidebar containing dead links (`tickets.html`, `reports.html`, `incidents.html`, `health.html`), while the other 15 admin pages used `admin/js/shell.js` + `admin/js/nav.js`.
+  - Unified `admin/index.html` to use the exact same `shell.js` `<aside class="sidebar" id="adminSidebar">` + `<header class="topbar" id="adminTopbar">` skeleton as all other admin pages and removed `<script src="/admin/js/layout.js">`.
+  - Rewrote `admin/js/index.js` to call `initAdminShell("Dashboard")` and `adminFetch("/api/admin/dashboard")`, rendering permission-aware stat cards, attention strip, recent messages/requests/payments, quick actions, and data/settings health checks, plus updating live sidebar badges.
+  - Updated `admin/js/shell.js` so `backdrop.classList.toggle("is-open", open)` keeps the mobile drawer backdrop visible when open.
+  - Verified passing after unification (all with zero console errors and zero 375px horizontal overflow): `test:admin-pages` (6/6), `test:admin-dashboard` (4/4), `test:admin-messages` (8/8), `test:admin-payments` (6/6), `test:admin-servers` (6/6), `test:admin-content` (4/4), `test:backup` (3/3), `test:admin-roles` (3/3).
+  - Note for future agents: **All 16 admin pages now use `admin/js/shell.js` + `admin/js/nav.js` + `admin/admin.css`.** Do NOT re-introduce `admin/js/layout.js` or `admin/layout.html` into admin pages.
 
 ## Completed Stages
 

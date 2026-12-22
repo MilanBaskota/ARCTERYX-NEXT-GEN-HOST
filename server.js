@@ -9,7 +9,7 @@ const cookieParser = require("cookie-parser");
 const { createRequestsRouter } = require("./lib/requestsRoute");
 const { createContactRouter } = require("./lib/contactRoute");
 const { createAuthRouter } = require("./lib/authRoute");
-const { verifyCustomerSession } = require("./lib/customerSession");
+const { verifyCustomerSession, requireCustomerSession } = require("./lib/customerSession");
 const { createAdminAuthRouter } = require("./lib/adminAuthRoute");
 const { createAdminCatalogRouter } = require("./lib/adminCatalogRoute");
 const { createAdminRequestsRouter } = require("./lib/adminRequestsRoute");
@@ -307,6 +307,7 @@ app.use("/api/admin/popups", requireAdminSession(), createAdminPopupsRouter({ is
 app.use("/api/admin/backup", requireAdminSession(), createAdminBackupRouter({ isProd: IS_PROD }));
 app.use("/api/admin/staff", requireAdminSession(), createAdminStaffRouter({ isProd: IS_PROD }));
 app.use("/api/admin/audit", requireAdminSession(), createAdminAuditRouter({ isProd: IS_PROD }));
+app.use("/api/admin", requireAdminSession(), createAdminApiRouter());
 app.use("/api/admin", requireAdminSession(), (req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
@@ -473,11 +474,13 @@ app.use("/api/auth", (req, res, next) => {
 
 // Account API routes (customer-facing)
 const accountApiRouter = createAccountApiRouter();
-app.use("/api/account", verifyCustomerSession, accountApiRouter);
-
-// Admin API routes
-const adminApiRouter = createAdminApiRouter();
-app.use("/api/admin", requireAdminSession, adminApiRouter);
+app.use("/api/account", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (!isAccountsEnabled()) {
+    return res.status(404).json({ error: "API route not found" });
+  }
+  return next();
+}, requireCustomerSession(), accountApiRouter);
 
 // Block legacy mock order/server/mock paths with JSON 404
 app.use(["/api/orders", "/api/servers", "/api/mock"], (req, res) => {
