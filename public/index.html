@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ARCTERYX | NEXT-GEN HOST — Minecraft Server Hosting</title>
   <meta name="description" content="Minecraft server hosting for Java and Bedrock players in Nepal, India, and globally, powered by Pterodactyl with transparent NPR and INR pricing.">
-  <link rel="icon" href="/favicon.svg">
+  <link rel="icon" href="/img/brand/favicon.png">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages/home.css">
 </head>
@@ -27,127 +27,9 @@
         </div>
 
         <div class="hero-visual">
-          <figure class="iso-scene" aria-label="Isometric illustration of a Minecraft server rack assembling block by block">
-            <svg id="heroRackSvg" class="iso-rack-svg" viewBox="0 0 360 280" role="img" aria-labelledby="heroRackTitle">
-              <title id="heroRackTitle">Server rack built block by block</title>
-              <!-- Ground shadow -->
-              <polygon class="iso-shadow" points="180,148 306,211 180,274 54,211" />
-
-              <!-- Layer 1: Back row of 3x3 stone baseplate -->
-              <g class="iso-block iso-step-1">
-                <!-- (0,0) back -->
-                <polygon class="iso-base-top" points="180,136 222,157 180,178 138,157" />
-                <polygon class="iso-base-left" points="138,157 180,178 180,192 138,171" />
-                <polygon class="iso-base-right" points="222,157 180,178 180,192 222,171" />
-                <!-- (0,1) back-left -->
-                <polygon class="iso-base-top-alt" points="138,157 180,178 138,199 96,178" />
-                <polygon class="iso-base-left" points="96,178 138,199 138,213 96,192" />
-                <polygon class="iso-base-right" points="180,178 138,199 138,213 180,192" />
-                <!-- (1,0) back-right -->
-                <polygon class="iso-base-top-alt" points="222,157 264,178 222,199 180,178" />
-                <polygon class="iso-base-left" points="180,178 222,199 222,213 180,192" />
-                <polygon class="iso-base-right" points="264,178 222,199 222,213 264,192" />
-              </g>
-
-              <!-- Layer 2: Middle row of 3x3 stone baseplate -->
-              <g class="iso-block iso-step-2">
-                <!-- (0,2) far-left -->
-                <polygon class="iso-base-top" points="96,178 138,199 96,220 54,199" />
-                <polygon class="iso-base-left" points="54,199 96,220 96,234 54,213" />
-                <polygon class="iso-base-right" points="138,199 96,220 96,234 138,213" />
-                <!-- (1,1) center -->
-                <polygon class="iso-base-top" points="180,178 222,199 180,220 138,199" />
-                <polygon class="iso-base-left" points="138,199 180,220 180,234 138,213" />
-                <polygon class="iso-base-right" points="222,199 180,220 180,234 222,213" />
-                <!-- (2,0) far-right -->
-                <polygon class="iso-base-top" points="264,178 306,199 264,220 222,199" />
-                <polygon class="iso-base-left" points="222,199 264,220 264,234 222,213" />
-                <polygon class="iso-base-right" points="306,199 264,220 264,234 306,213" />
-              </g>
-
-              <!-- Layer 3: Front row of 3x3 stone baseplate -->
-              <g class="iso-block iso-step-3">
-                <!-- (1,2) front-left -->
-                <polygon class="iso-base-top-alt" points="138,199 180,220 138,241 96,220" />
-                <polygon class="iso-base-left" points="96,220 138,241 138,255 96,234" />
-                <polygon class="iso-base-right" points="180,220 138,241 138,255 180,234" />
-                <!-- (2,1) front-right -->
-                <polygon class="iso-base-top-alt" points="222,199 264,220 222,241 180,220" />
-                <polygon class="iso-base-left" points="180,220 222,241 222,255 180,234" />
-                <polygon class="iso-base-right" points="264,220 222,241 222,255 264,234" />
-                <!-- (2,2) front corner -->
-                <polygon class="iso-base-top" points="180,220 222,241 180,262 138,241" />
-                <polygon class="iso-base-left" points="138,241 180,262 180,276 138,255" />
-                <polygon class="iso-base-right" points="222,241 180,262 180,276 222,255" />
-              </g>
-
-              <!-- Side teal supply block sitting on tile (0,2) -->
-              <g class="iso-block iso-step-4">
-                <polygon class="iso-crate-top" points="96,158 124,172 96,186 68,172" />
-                <polygon class="iso-crate-left" points="68,172 96,186 96,214 68,200" />
-                <polygon class="iso-crate-right" points="124,172 96,186 96,214 124,200" />
-                <line class="iso-detail-line" x1="74" y1="186" x2="90" y2="194" />
-                <line class="iso-detail-line" x1="102" y1="194" x2="118" y2="186" />
-              </g>
-
-              <!-- Rack Unit 1 (Bottom Storage & Power chassis) -->
-              <g class="iso-block iso-step-5">
-                <polygon class="iso-chassis-top" points="180,138 232,164 180,190 128,164" />
-                <polygon class="iso-chassis-left" points="128,164 180,190 180,220 128,194" />
-                <polygon class="iso-chassis-right" points="232,164 180,190 180,220 232,194" />
-                <!-- Drive bays (left face) -->
-                <polygon class="iso-slot" points="135,174 161,187 161,193 135,180" />
-                <polygon class="iso-slot" points="135,184 161,197 161,203 135,190" />
-                <!-- Exact isometric LED quads (no skewY origin bug) -->
-                <polygon class="iso-led-brand" points="166,189.5 172,192.5 172,198.5 166,195.5" />
-                <polygon class="iso-led-ok" points="166,199.5 172,202.5 172,208.5 166,205.5" />
-                <!-- Side vents (right face) -->
-                <line class="iso-vent" x1="190" y1="197" x2="222" y2="181" />
-                <line class="iso-vent" x1="190" y1="204" x2="222" y2="188" />
-                <line class="iso-vent" x1="190" y1="211" x2="222" y2="195" />
-              </g>
-
-              <!-- Rack Unit 2 (Middle Compute chassis) -->
-              <g class="iso-block iso-step-6">
-                <polygon class="iso-chassis-top" points="180,106 232,132 180,158 128,132" />
-                <polygon class="iso-chassis-left" points="128,132 180,158 180,188 128,162" />
-                <polygon class="iso-chassis-right" points="232,132 180,158 180,188 232,162" />
-                <polygon class="iso-slot" points="135,142 161,155 161,161 135,148" />
-                <polygon class="iso-slot" points="135,152 161,165 161,171 135,158" />
-                <polygon class="iso-led-brand" points="166,157.5 172,160.5 172,166.5 166,163.5" />
-                <polygon class="iso-led-accent" points="166,167.5 172,170.5 172,176.5 166,173.5" />
-                <line class="iso-vent" x1="190" y1="165" x2="222" y2="149" />
-                <line class="iso-vent" x1="190" y1="172" x2="222" y2="156" />
-                <line class="iso-vent" x1="190" y1="179" x2="222" y2="163" />
-              </g>
-
-              <!-- Rack Unit 3 (Top Branded Cap chassis) -->
-              <g class="iso-block iso-step-7">
-                <polygon class="iso-cap-top" points="180,74 232,100 180,126 128,100" />
-                <polygon class="iso-cap-left" points="128,100 180,126 180,156 128,130" />
-                <polygon class="iso-cap-right" points="232,100 180,126 180,156 232,130" />
-                <polygon class="iso-slot" points="135,110 161,123 161,129 135,116" />
-                <polygon class="iso-led-ok" points="166,125.5 172,128.5 172,134.5 166,131.5" />
-                <polygon class="iso-stripe" points="188,132 224,114 224,120 188,138" />
-              </g>
-
-              <!-- Top Relay Node Block & Antenna -->
-              <g class="iso-block iso-step-8">
-                <polygon class="iso-relay-top" points="180,46 202,57 180,68 158,57" />
-                <polygon class="iso-relay-left" points="158,57 180,68 180,88 158,77" />
-                <polygon class="iso-relay-right" points="202,57 180,68 180,88 202,77" />
-                <rect class="iso-antenna" x="178" y="28" width="4" height="22" />
-                <rect class="iso-led-brand" x="175" y="22" width="10" height="8" rx="1" />
-              </g>
-
-              <!-- Accent node cube sitting on tile (2,0) -->
-              <g class="iso-block iso-step-9">
-                <polygon class="iso-node-top" points="264,166 284,176 264,186 244,176" />
-                <polygon class="iso-node-left" points="244,176 264,186 264,206 244,196" />
-                <polygon class="iso-node-right" points="284,176 264,186 264,206 284,196" />
-              </g>
-            </svg>
-          </figure>
+          <figure class="logo-rack" aria-label="ARCTERYX server logo">
+<svg viewBox="0 -60 360 530" aria-hidden="true"><defs><linearGradient id="rkG" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="340" y2="450"><stop offset="0" stop-color="#ffa12b"/><stop offset=".3" stop-color="#ff4d8d"/><stop offset=".55" stop-color="#ee35e0"/><stop offset=".78" stop-color="#7a3cf0"/><stop offset="1" stop-color="#4fd0ff"/></linearGradient></defs><g class="rk-unit rk-1"><path d="M16 120V30Q16 16 30 16H330Q344 16 344 30V120" class="rk-frame"/><rect x="112" y="65" width="132" height="16" rx="8" class="rk-bar"/><circle cx="286" cy="73" r="9" class="rk-led"/></g><g class="rk-unit rk-2"><path d="M16 270V180Q16 166 30 166H330Q344 166 344 180V270" class="rk-frame"/><rect x="112" y="215" width="132" height="16" rx="8" class="rk-bar"/><circle cx="286" cy="223" r="9" class="rk-led"/></g><g class="rk-unit rk-3"><rect x="16" y="316" width="328" height="112" rx="14" class="rk-frame"/><rect x="112" y="365" width="132" height="16" rx="8" class="rk-bar"/><circle cx="286" cy="373" r="9" class="rk-led"/></g><g class="rk-hat"><path d="M10 22C30-60 130-70 150-22L162 4L128-6L140 20Z" fill="#d51f2f"/><rect x="0" y="10" width="160" height="26" rx="13" fill="#fff"/><circle cx="164" cy="8" r="16" fill="#fff"/></g></svg>
+</figure>
         </div>
       </div>
     </section>

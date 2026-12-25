@@ -162,3 +162,12 @@ html[data-theme="light"] ::selection {
   background: var(--color-brand-soft);
   color: var(--color-brand);
 }
+/* Logo theme: sunset orange to pink, violet and sky blue on deep plum */
+:root{--color-brand:#ff4fa3;--color-brand-hover:#ff72b6;--color-brand-soft:rgba(255,79,163,.14);--color-on-brand:#16031f;--color-primary:#ff4fa3;
+--color-accent:#ffa12b;--color-accent-hover:#ffb65c;--color-accent-soft:rgba(255,161,43,.14);--color-on-accent:#1d0d00;
+--color-bg:#08051a;--color-surface:#110c28;--color-surface-alt:#181136;--color-surface-hover:#221847;--color-text:#f5f1ff;--color-text-secondary:#b9b0d6;--color-muted:#8a80ab;
+--color-border:#2b2054;--color-border-strong:#3d2e70;--color-border-focus:#4fd0ff;--shadow-glow:0 8px 30px rgba(238,53,224,.22);
+--brand-gradient:linear-gradient(100deg,#ffa12b,#ff4d8d 40%,#ee35e0 65%,#8f6bff)}
+html[data-theme="light"]{--color-brand:#b5127a;--color-brand-hover:#930d62;--color-brand-soft:rgba(181,18,122,.1);--color-on-brand:#fff;--color-primary:#b5127a;--color-accent:#b85a00;
+--color-bg:#faf7ff;--color-surface:#fff;--color-surface-alt:#f1ebfc;--color-surface-hover:#e8defa;--color-text:#1b1033;--color-text-secondary:#53476f;--color-border:#e0d5f5;--color-border-strong:#cbbbec;--color-border-focus:#6a3df0;
+--brand-gradient:linear-gradient(100deg,#c25e00,#c4175f 45%,#9a14a8 70%,#5b2fd6)}

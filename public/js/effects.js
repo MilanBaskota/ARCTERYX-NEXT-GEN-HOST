@@ -57,6 +57,8 @@ async function init() {
   let choice = "auto";
   try { choice = (await getSettings()).seasonalEffect || "auto"; } catch { /* keep auto */ }
   const kind = choice === "auto" ? autoEffect() : choice;
+  const holiday = kind === "snow" || (choice === "auto" && kind === "confetti");
+  if (holiday) document.documentElement.dataset.season = "xmas";
   let off = false;
   try { off = localStorage.getItem(KEY) === "1"; } catch { /* storage blocked */ }
   const stop = off ? null : run(kind);

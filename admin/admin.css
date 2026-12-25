@@ -1374,3 +1374,6 @@ textarea {
 .quick input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px}
 .quick a{display:block;padding:9px 10px;border-radius:8px;color:inherit}
 .quick a:hover,.quick a:focus{background:var(--color-brand-soft)}
+
+.sidebar-brand::before{content:"";flex:none;display:inline-block;width:34px;height:34px;margin-right:8px;vertical-align:middle;border-radius:8px;background:url("/img/brand/logo.webp") center/cover}
+.content .btn-primary{background:var(--brand-gradient);border-color:transparent;color:var(--color-on-brand)}

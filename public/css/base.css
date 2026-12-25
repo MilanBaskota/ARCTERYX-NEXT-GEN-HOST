@@ -720,3 +720,30 @@ a:hover { color: var(--color-brand-hover); text-decoration: underline; }
 .btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
 .fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:250}
 .fx-off{position:fixed;left:12px;bottom:12px;z-index:260}
+
+/* Logo theme */
+body{background:radial-gradient(900px 500px at 85% 0,rgba(238,53,224,.13),transparent 70%),radial-gradient(800px 500px at 0 30%,rgba(79,208,255,.08),transparent 70%),var(--color-bg)}
+.hero-section{background:url("/img/brand/skyline.svg") bottom repeat-x,linear-gradient(160deg,var(--color-surface),var(--color-bg))}
+.hero-section .text-accent{background:var(--brand-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section-alt{background:color-mix(in srgb,var(--color-surface) 70%,transparent)}
+.btn-primary,.btn-primary:hover:not(:disabled){background:var(--brand-gradient);border-color:transparent;color:var(--color-on-brand)}
+.btn-primary:hover:not(:disabled){filter:brightness(1.1)}
+.brand-wordmark{display:flex;align-items:center;gap:10px}
+.brand-logo{border-radius:10px;transition:transform .25s}.brand-wordmark:hover .brand-logo{transform:rotate(-6deg) scale(1.08)}
+.brand-logo--xmas,[data-season=xmas] .brand-logo--base,.rk-hat{display:none}
+[data-season=xmas] .brand-logo--xmas,[data-season=xmas] .rk-hat{display:inline}
+@media(max-width:420px){.brand-wordmark span{font-size:12px}}
+.logo-rack{margin:0 auto;max-width:340px;width:80%}.logo-rack svg{display:block;width:100%;overflow:visible}
+.rk-frame{fill:none;stroke:url(#rkG);stroke-width:32;stroke-linejoin:round}
+.rk-bar{fill:#ffb52e}.rk-led{fill:#ee35e0;animation:rk-blink 2.4s ease-in-out infinite}
+.rk-unit{animation:rk-drop .6s cubic-bezier(.3,1.4,.5,1) both;transition:transform .2s}
+.rk-unit:hover{transform:translateX(10px)}
+.rk-3{animation-delay:.1s}.rk-2{animation-delay:.3s}.rk-1,.rk-hat{animation-delay:.5s}
+.rk-hat{animation:rk-drop .7s .9s both}
+.rk-2 .rk-led{animation-delay:.8s}.rk-3 .rk-led{animation-delay:1.6s}
+@keyframes rk-drop{from{opacity:0;transform:translateY(-60px)}}
+@keyframes rk-blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.rk-unit,.rk-hat,.rk-led{animation:none}}
+
+main .hero-section{background:url("/img/brand/skyline.svg") bottom repeat-x,linear-gradient(160deg,var(--color-surface),var(--color-bg))}
+main .logo-rack{max-width:270px;width:70%}

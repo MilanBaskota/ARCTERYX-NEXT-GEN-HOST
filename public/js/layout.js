@@ -151,7 +151,7 @@ function renderHeader(targetEl) {
   targetEl.className = "primary-header";
   targetEl.innerHTML = `
     <div class="header-inner">
-      <a href="/index.html" class="brand-wordmark">${BRAND_WORDMARK}</a>
+      <a href="/index.html" class="brand-wordmark"><img class="brand-logo brand-logo--base" src="/img/brand/logo.webp" alt="" width="40" height="40"><img class="brand-logo brand-logo--xmas" src="/img/brand/logo-xmas.webp" alt="" width="40" height="40"><span>${BRAND_WORDMARK}</span></a>
       <nav class="primary-navigation" aria-label="Primary navigation">
         <ul class="nav-list">${desktopLinks}</ul>
       </nav>
