@@ -216,7 +216,6 @@ async function initHomePage() {
     }
   }
 
-  window.addEventListener("currencychange", renderPlansPreview);
 }
 
 initHomePage();

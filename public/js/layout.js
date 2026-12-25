@@ -1,3 +1,4 @@
+import "./effects.js";
 /**
  * Shared Site Layout (Header + Footer + Mobile Menu + Currency Toggle)
  *

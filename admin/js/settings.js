@@ -21,6 +21,7 @@ function applySettings(s) {
   document.getElementById("setPanelUrl").value = s.panelUrl || "";
   document.getElementById("setLegalReviewed").checked = s.legalReviewed === true;
   document.getElementById("setShowPanelLogin").checked = s.showPanelLogin === true;
+  document.getElementById("setSeasonalEffect").value = s.seasonalEffect || "auto";
   initialIndexing = s.indexing === true;
   indexingCheckbox.checked = initialIndexing;
   indexingConfirmWrap.hidden = true;
@@ -54,6 +55,7 @@ function bindEvents() {
       email: document.getElementById("setEmail").value.trim(),
       discordUrl: document.getElementById("setDiscordUrl").value.trim(),
       panelUrl: document.getElementById("setPanelUrl").value.trim(),
+      seasonalEffect: document.getElementById("setSeasonalEffect").value,
       legalReviewed: document.getElementById("setLegalReviewed").checked,
       showPanelLogin: document.getElementById("setShowPanelLogin").checked,
       indexing: indexingCheckbox.checked,

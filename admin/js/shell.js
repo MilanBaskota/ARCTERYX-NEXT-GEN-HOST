@@ -201,3 +201,37 @@ export function updateRequestsNavBadge(count) {
 export function updateMessagesNavBadge(count) {
   setNavBadge("navMessagesBadge", count);
 }
+
+// Ctrl+K (or Cmd+K): jump to any admin page you can see in the menu.
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "k") return;
+  e.preventDefault();
+  if (document.querySelector("dialog.quick")) return;
+  const links = new Map();
+  document.querySelectorAll('aside a[href], nav a[href]').forEach((a) => {
+    const name = a.textContent.trim();
+    if (name) links.set(a.href, name);
+  });
+  const box = document.createElement("dialog");
+  box.className = "quick";
+  const input = document.createElement("input");
+  input.placeholder = "Go to page…";
+  input.setAttribute("aria-label", "Go to page");
+  const list = document.createElement("div");
+  for (const [href, name] of links) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = name;
+    list.append(a);
+  }
+  input.addEventListener("input", () => {
+    for (const a of list.children) a.hidden = !a.textContent.toLowerCase().includes(input.value.toLowerCase());
+  });
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") [...list.children].find((a) => !a.hidden)?.click();
+  });
+  box.addEventListener("close", () => box.remove());
+  box.append(input, list);
+  document.body.append(box);
+  box.showModal();
+});

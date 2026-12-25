@@ -1359,3 +1359,18 @@ textarea {
     display: none;
   }
 }
+
+/* Refresh: clearer cards, fields, tables and quick search */
+.content{animation:adm-in .25s ease}
+@keyframes adm-in{from{opacity:0;transform:translateY(8px)}}
+.content .card{border-radius:14px;border:1px solid var(--color-border);box-shadow:var(--shadow-sm)}
+.content input:not([type=checkbox]):not([type=radio]),.content select,.content textarea{min-height:42px;border-radius:10px}
+.content input:focus,.content select:focus,.content textarea:focus{border-color:var(--color-brand);box-shadow:0 0 0 3px var(--color-brand-soft)}
+.content .btn{min-height:38px;border-radius:10px;transition:transform .12s,filter .12s}
+.content .btn:hover{filter:brightness(1.12)}.content .btn:active{transform:scale(.97)}
+.content tbody tr:hover{background:var(--color-surface-hover)}
+.quick{width:min(440px,92vw);padding:12px;border:1px solid var(--color-border-strong);border-radius:14px;background:var(--color-surface);color:var(--color-text)}
+.quick::backdrop{background:rgba(0,0,0,.6)}
+.quick input{width:100%;box-sizing:border-box;padding:10px;margin-bottom:8px}
+.quick a{display:block;padding:9px 10px;border-radius:8px;color:inherit}
+.quick a:hover,.quick a:focus{background:var(--color-brand-soft)}

@@ -44,7 +44,7 @@ export function createPlanCard(plan) {
   card.className = isPopular ? "card plan-card plan-card--featured" : "card plan-card";
   card.tabIndex = 0;
 
-  const badgeMarkup = isPopular ? `<span class="badge badge-brand">Most popular</span>` : "";
+  const badgeMarkup = isPopular ? `<span class="badge badge-brand">${plan.popular ? "Most popular" : "Recommended"}</span>` : "";
   const iconMarkup = plan.icon ? `<span class="plan-emoji" aria-hidden="true">${escapeHtml(plan.icon)}</span> ` : "";
   const entries = getPlanSpecEntries(plan);
   const primarySpecs = entries.slice(0, 4);
