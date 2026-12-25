@@ -11,10 +11,7 @@ const COLORS = {
 };
 
 // Add dates here: [month, day] ranges. Tihar moves every year, so pick "Lights" by hand.
-function autoEffect(now = new Date()) {
-  const m = now.getMonth() + 1, d = now.getDate();
-  if ((m === 12 && d === 31) || (m === 1 && d <= 2)) return "confetti";
-  if ((m === 12 && d >= 10) || (m === 1 && d <= 7)) return "snow";
+function autoEffect() {
   return "off";
 }
 
@@ -54,11 +51,11 @@ function run(kind, ms) {
 }
 
 async function init() {
-  let choice = "auto";
-  try { choice = (await getSettings()).seasonalEffect || "auto"; } catch { /* keep auto */ }
-  const kind = choice === "auto" ? autoEffect() : choice;
-  const holiday = kind === "snow" || (choice === "auto" && kind === "confetti");
-  if (holiday) document.documentElement.dataset.season = "xmas";
+  let choice = "off";
+  try { choice = (await getSettings()).seasonalEffect || "off"; } catch { /* keep off */ }
+  const rawKind = choice === "auto" ? autoEffect() : choice;
+  const kind = rawKind === "snow" ? "off" : rawKind;
+  if (kind === "off") return;
   let off = false;
   try { off = localStorage.getItem(KEY) === "1"; } catch { /* storage blocked */ }
   const stop = off ? null : run(kind);

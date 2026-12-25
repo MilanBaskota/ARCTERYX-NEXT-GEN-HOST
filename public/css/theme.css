@@ -35,8 +35,8 @@ html .hero-center{max-width:860px;text-align:center}
 .hero-facts li{padding:8px 14px;border:1px solid var(--color-border-strong);border-radius:999px;background:var(--color-surface);color:var(--color-text-secondary);font-size:14px}
 .hero-center>*{animation:th-rise .55s ease both}
 .hero-center>:nth-child(3){animation-delay:.1s}.hero-center>:nth-child(n+4){animation-delay:.2s}
-html .card{transition:transform .2s,border-color .2s,box-shadow .2s}
-html .plan-card:hover,html .plan-card:focus-within,html .feature-card:hover{transform:translateY(-4px);border-color:var(--color-brand);box-shadow:var(--shadow-glow)}
+html .card{position:relative;z-index:1;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+html .plan-card:hover,html .plan-card:focus-within,html .feature-card:hover,html .step-card:hover{transform:scale(1.04) translateY(-4px);z-index:20;border-color:var(--color-brand);box-shadow:0 20px 48px rgba(0,0,0,.45),var(--shadow-glow)}
 html .plan-card--featured{border-color:var(--color-brand)}
 html .plan-ram-fill,html .terminal-progress-fill{background:var(--brand-gradient)}
 @keyframes th-rise{from{opacity:0;transform:translateY(14px)}}

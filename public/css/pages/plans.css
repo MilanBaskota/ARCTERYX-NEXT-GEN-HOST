@@ -234,9 +234,11 @@
   color: var(--color-text-secondary);
 }
 
-/* ---------- Stage 5: Hover-Expand Plan Cards, Discounts & Plan Modal ---------- */
+/* ---------- Stage 5: Pop-Out Plan Cards, Discounts & Plan Modal ---------- */
 
 .plan-card {
+  position: relative;
+  z-index: 1;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -244,22 +246,13 @@
 .plan-card:hover,
 .plan-card:focus-within,
 .plan-card.is-expanded {
-  transform: translateY(-2px);
+  transform: scale(1.04) translateY(-4px);
+  z-index: 20;
   border-color: var(--color-brand);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), var(--shadow-glow);
 }
 
 .plan-card-extra {
-  max-height: 0;
-  opacity: 0;
-  overflow: hidden;
-  transition: max-height 0.25s ease, opacity 0.2s ease;
-}
-
-.plan-card:hover .plan-card-extra,
-.plan-card:focus-within .plan-card-extra,
-.plan-card.is-expanded .plan-card-extra {
-  max-height: 360px;
   opacity: 1;
 }
 

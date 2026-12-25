@@ -474,7 +474,6 @@ export async function initLayout() {
 
   renderHeader(headerEl);
   renderFooter(footerEl);
-  renderEarlyAccessBanner();
   bindHeaderBehaviours(headerEl);
   bindFooterBehaviours();
   updateBoundPrices(document);
