@@ -7,7 +7,10 @@ html:root{--color-brand:#ff4fa3;--color-brand-hover:#ff72b6;--color-brand-soft:r
 html:root[data-theme="light"]{--color-brand:#b5127a;--color-brand-hover:#930d62;--color-brand-soft:rgba(181,18,122,.1);--color-on-brand:#fff;--color-primary:#b5127a;--color-primary-hover:#930d62;--color-accent:#a85200;--color-on-accent:#fff;
 --color-bg:#faf7ff;--color-surface:#fff;--color-surface-alt:#f1ebfc;--color-surface-hover:#e8defa;--color-text:#1b1033;--color-text-secondary:#53476f;--color-border:#e0d5f5;--color-border-strong:#cbbbec;--color-border-focus:#6a3df0;
 --brand-gradient:linear-gradient(100deg,#a85200,#c4175f 45%,#9a14a8 70%,#5b2fd6)}
-html body{background:radial-gradient(900px 500px at 85% 0,rgba(238,53,224,.13),transparent 70%),radial-gradient(800px 500px at 0 30%,rgba(79,208,255,.08),transparent 70%),var(--color-bg);color:var(--color-text)}
+html body{background:var(--color-bg);color:var(--color-text);position:relative;overflow-x:hidden}
+html body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 82% 12%,rgba(238,53,224,.12),transparent 70%),radial-gradient(820px 520px at 14% 38%,rgba(79,208,255,.075),transparent 70%),radial-gradient(700px 460px at 55% 88%,rgba(143,107,255,.06),transparent 70%);will-change:transform;animation:th-ambient-drift 28s ease-in-out infinite alternate}
+html:root[data-theme="light"] body::before{background:radial-gradient(900px 520px at 82% 12%,rgba(181,18,122,.07),transparent 70%),radial-gradient(820px 520px at 14% 38%,rgba(106,61,240,.055),transparent 70%),radial-gradient(700px 460px at 55% 88%,rgba(168,82,0,.04),transparent 70%)}
+@keyframes th-ambient-drift{0%{transform:translate3d(-1.5%,-1%,0) scale(1)}50%{transform:translate3d(1.5%,1.2%,0) scale(1.03)}100%{transform:translate3d(-0.8%,1.6%,0) scale(1.01)}}
 html .hero-section{background:url("/img/brand/skyline.svg") bottom repeat-x,linear-gradient(160deg,var(--color-surface),var(--color-bg))}
 html .hero-section .text-accent{background:var(--brand-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
 html .eyebrow{color:var(--color-brand)}
@@ -40,7 +43,7 @@ html .plan-card:hover,html .plan-card:focus-within,html .feature-card:hover,html
 html .plan-card--featured{border-color:var(--color-brand)}
 html .plan-ram-fill,html .terminal-progress-fill{background:var(--brand-gradient)}
 @keyframes th-rise{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){.hero-center>*{animation:none}html .card{transition:none}}
+@media(prefers-reduced-motion:reduce){.hero-center>*{animation:none}html .card{transition:none}html body::before{animation:none}}
 
 /* Customer pages: former inline styles */
 html .u1.u1{padding: var(--space-6)}

@@ -871,9 +871,52 @@ body.has-demo-banner {
   margin-bottom: 4px;
 }
 
-.plan-modal-head h2 {
+.plan-modal-head h2,
+.plan-modal-title-lg {
   margin: 0;
-  font-size: 1.45rem;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.plan-modal-price-hero .plan-price-amount {
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.plan-modal-price-hero .plan-price-cycle {
+  font-size: 1rem;
+  color: var(--color-muted);
+  margin-left: 4px;
+}
+
+.plan-card .plan-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.plan-card .plan-price-amount {
+  font-size: 1.95rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.plan-card .plan-price-cycle {
+  font-size: 0.92rem;
+  color: var(--color-muted);
+}
+
+.req-addons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .plan-modal-body {
@@ -1024,6 +1067,23 @@ body.has-demo-banner {
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
+}
+
+.plan-modal-cta {
+  padding-top: var(--space-1);
+}
+
+.plan-modal-request-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.plan-modal-request-step[hidden],
+.plan-modal-cta[hidden] {
+  display: none;
 }
 
 .plan-modal-actions {

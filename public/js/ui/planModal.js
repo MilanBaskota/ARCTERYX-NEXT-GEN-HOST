@@ -1,16 +1,14 @@
 /**
- * Plan Details & Inline POST Request Modal (CSP-safe)
+ * Plan Details Popup (CSP-safe)
+ * Shows big plan name, big price, all specs, and a Request Server button
+ * that redirects to /request.html (with plan + currency saved in sessionStorage)
+ * where the customer chooses optional add-ons and submits their request.
  */
 
-import { createRequest, getAddons, getSettings, getSoftware } from "../api.js";
 import { formatPrice, getCurrency } from "../currency.js";
 import { escapeHtml } from "./escape.js";
+import { orderUrl, savePendingPlanSelection } from "./orderLink.js";
 import { buildPlanSpecRowsHtml, getPlanSpecEntries } from "./planCard.js";
-
-let cachedAddons = null;
-let cachedSoftware = null;
-let cachedSettings = null;
-let modalTurnstileRendered = false;
 
 function formatCountdown(endsAt) {
   if (!endsAt) return "";
@@ -52,45 +50,8 @@ export function buildPlanPriceHtml(plan, currency) {
   `;
 }
 
-async function ensureModalData() {
-  const tasks = [];
-  if (!cachedAddons) tasks.push(getAddons().then((d) => { cachedAddons = d; }).catch(() => { cachedAddons = []; }));
-  if (!cachedSoftware) tasks.push(getSoftware().then((d) => { cachedSoftware = d; }).catch(() => { cachedSoftware = []; }));
-  if (!cachedSettings) tasks.push(getSettings().then((d) => { cachedSettings = d; }).catch(() => { cachedSettings = {}; }));
-  if (tasks.length) await Promise.all(tasks);
-}
-
-function initModalTurnstile(container, siteKey) {
-  if (!container || !siteKey) return;
-  container.hidden = false;
-  const render = () => {
-    if (!modalTurnstileRendered && window.turnstile && typeof window.turnstile.render === "function") {
-      window.turnstile.render(container, { sitekey: siteKey });
-      modalTurnstileRendered = true;
-    } else if (modalTurnstileRendered && window.turnstile && typeof window.turnstile.reset === "function") {
-      window.turnstile.reset();
-    }
-  };
-  if (window.turnstile) {
-    render();
-    return;
-  }
-  const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
-  if (existing) {
-    existing.addEventListener("load", render, { once: true });
-    return;
-  }
-  const s = document.createElement("script");
-  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
-  s.async = true;
-  s.defer = true;
-  s.onload = render;
-  document.head.appendChild(s);
-}
-
 export async function openPlanPopup(plan) {
   if (!plan) return;
-  await ensureModalData();
 
   let overlay = document.getElementById("planDetailOverlay");
   if (!overlay) {
@@ -105,100 +66,30 @@ export async function openPlanPopup(plan) {
   }
 
   const currency = getCurrency();
-  const renderedAt = Date.now();
   const lastFocused = document.activeElement;
-  const addons = (cachedAddons || []).filter((a) => a && a.enabled !== false);
-  const software = cachedSoftware || [];
-
-  const addonsHtml = addons.length
-    ? `<div class="plan-modal-addons">
-        <p class="plan-modal-subhead">Optional add-ons</p>
-        ${addons.map((a) => `
-          <label class="plan-addon-check">
-            <input type="checkbox" name="modalAddon" value="${escapeHtml(a.id)}">
-            <span>${escapeHtml(a.name)} (${escapeHtml(formatPrice(a.prices, currency))}/mo)</span>
-          </label>
-        `).join("")}
-      </div>`
-    : "";
-
-  const swOptions = software.map((s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join("");
 
   overlay.innerHTML = `
     <div class="modal-card plan-popup-modal">
       <div class="plan-modal-head">
         <div>
           <p class="eyebrow">Plan Details</p>
-          <h2 id="planModalTitle">${escapeHtml(plan.name)}</h2>
+          <h2 id="planModalTitle" class="plan-modal-title-lg">${escapeHtml(plan.name)}</h2>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" id="planModalCloseBtn" aria-label="Close">Close</button>
       </div>
       <div class="plan-modal-body">
-        ${buildPlanPriceHtml(plan, currency)}
+        <div class="plan-modal-price-hero">
+          ${buildPlanPriceHtml(plan, currency)}
+        </div>
         <dl class="plan-specs">
           ${buildPlanSpecRowsHtml(getPlanSpecEntries(plan))}
         </dl>
-        ${addonsHtml}
-
-        <div class="status-banner status-banner--success" id="planModalSuccess" role="status" hidden></div>
-        <div class="status-banner status-banner--error" id="planModalError" role="alert" hidden></div>
-
-        <form id="planModalRequestForm" class="plan-modal-form" novalidate>
-          <div class="hp-field" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-          <div class="plan-modal-grid">
-            <div class="form-field">
-              <label for="pmName">Your name</label>
-              <input type="text" id="pmName" required maxlength="80">
-            </div>
-            <div class="form-field">
-              <label for="pmMethod">Contact method</label>
-              <select id="pmMethod">
-                <option value="Discord">Discord</option>
-                <option value="Email">Email</option>
-                <option value="WhatsApp">WhatsApp</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="pmContact">Contact (username, email, or phone)</label>
-              <input type="text" id="pmContact" required maxlength="120">
-            </div>
-            <div class="form-field">
-              <label for="pmCountry">Country</label>
-              <select id="pmCountry">
-                <option value="Nepal">Nepal</option>
-                <option value="India">India</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="pmSoftware">Server software</label>
-              <select id="pmSoftware">${swOptions}</select>
-            </div>
-            <div class="form-field">
-              <label for="pmServerName">Server name</label>
-              <input type="text" id="pmServerName" required maxlength="40" placeholder="my-smp">
-            </div>
-          </div>
-          <div class="form-field">
-            <label for="pmNotes">Notes (optional)</label>
-            <textarea id="pmNotes" rows="2" maxlength="1000"></textarea>
-          </div>
-          <label class="checkbox-field">
-            <input type="checkbox" id="pmAgreeTerms" required>
-            <span>I agree to the <a href="/legal/terms.html" target="_blank" rel="noopener noreferrer" class="inline-link">Terms of Service</a>.</span>
-          </label>
-          <div id="planModalTurnstile" class="turnstile-box" hidden></div>
-          <div class="plan-modal-actions">
-            <button type="submit" class="btn btn-primary" id="pmSubmitBtn">Request this plan</button>
-          </div>
-        </form>
+        <div class="plan-modal-cta">
+          <a href="${orderUrl()}" class="btn btn-primary btn-block btn-lg" id="planModalRequestLink">Request Server</a>
+        </div>
       </div>
     </div>
   `;
-
-  modalTurnstileRendered = false;
-  const siteKey = typeof cachedSettings?.turnstileSiteKey === "string" ? cachedSettings.turnstileSiteKey.trim() : "";
-  initModalTurnstile(document.getElementById("planModalTurnstile"), siteKey);
 
   const close = () => {
     overlay.classList.remove("open");
@@ -211,62 +102,17 @@ export async function openPlanPopup(plan) {
   };
 
   document.getElementById("planModalCloseBtn")?.addEventListener("click", close);
+  document.getElementById("planModalRequestLink")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    savePendingPlanSelection(plan.id, currency);
+    window.location.href = `/${orderUrl()}`;
+  });
   overlay.onclick = (e) => {
     if (e.target === overlay) close();
   };
   document.addEventListener("keydown", onKeyDown);
 
-  const formEl = document.getElementById("planModalRequestForm");
-  const errEl = document.getElementById("planModalError");
-  const okEl = document.getElementById("planModalSuccess");
-  const subBtn = document.getElementById("pmSubmitBtn");
-
-  formEl?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    errEl.hidden = true;
-    okEl.hidden = true;
-
-    const selectedAddons = Array.from(overlay.querySelectorAll("input[name='modalAddon']:checked")).map((cb) => cb.value);
-    const notesText = document.getElementById("pmNotes").value.trim();
-    const combinedNotes = selectedAddons.length
-      ? `${notesText ? `${notesText}\n` : ""}Selected add-ons: ${selectedAddons.join(", ")}`
-      : notesText;
-
-    const turnstileInput = overlay.querySelector('input[name="cf-turnstile-response"]');
-    const payload = {
-      name: document.getElementById("pmName").value.trim(),
-      contactMethod: document.getElementById("pmMethod").value,
-      contact: document.getElementById("pmContact").value.trim(),
-      country: document.getElementById("pmCountry").value,
-      planId: plan.id,
-      currency,
-      software: document.getElementById("pmSoftware").value || "paper",
-      version: "Latest stable",
-      serverName: document.getElementById("pmServerName").value.trim(),
-      notes: combinedNotes,
-      agreeTerms: document.getElementById("pmAgreeTerms").checked,
-      website: formEl.querySelector('input[name="website"]')?.value || "",
-      renderedAt,
-      ...(turnstileInput?.value ? { cfTurnstileToken: turnstileInput.value.trim() } : {}),
-    };
-
-    subBtn.disabled = true;
-    subBtn.textContent = "Submitting...";
-    try {
-      const res = await createRequest(payload);
-      formEl.hidden = true;
-      okEl.textContent = `Request submitted! Reference code: ${res.reference}. Save this code — we will send payment instructions privately.`;
-      okEl.hidden = false;
-    } catch (err) {
-      errEl.textContent = err.message || "Could not submit request. Please check your details.";
-      errEl.hidden = false;
-    } finally {
-      subBtn.disabled = false;
-      subBtn.textContent = "Request this plan";
-    }
-  });
-
   overlay.classList.add("open");
   overlay.setAttribute("aria-hidden", "false");
-  document.getElementById("planModalCloseBtn")?.focus();
+  document.getElementById("planModalRequestLink")?.focus();
 }

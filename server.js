@@ -536,8 +536,10 @@ app.use("/account", async (req, res, next) => {
 app.use(
   express.static(PUBLIC_DIR, {
     setHeaders(res, filePath) {
-      if (/\.(css|js|png|jpe?g|webp|svg|woff2?)$/i.test(filePath)) {
+      if (/\.(png|jpe?g|webp|svg|woff2?)$/i.test(filePath)) {
         res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      } else if (/\.(css|js)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
       }
     },
   })

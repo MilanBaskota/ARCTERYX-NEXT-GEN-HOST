@@ -4,7 +4,7 @@
  * validates inputs client-side, submits via createRequest(), and renders the reference view.
  */
 
-import { createRequest, getPlans, getSettings, getSoftware } from "../api.js";
+import { createRequest, getAddons, getPlans, getSettings, getSoftware } from "../api.js";
 import { formatPrice, getCurrency, setCurrency } from "../currency.js";
 import { escapeHtml } from "../ui/escape.js";
 import { consumePendingPlanSelection } from "../ui/orderLink.js";
@@ -21,6 +21,7 @@ const CONTACT_HINTS = {
 };
 
 let plansList = [];
+let addonsList = [];
 let softwareList = [];
 let cachedSettings = null;
 
@@ -182,10 +183,52 @@ function updateSummary() {
   }
   if (swEl) swEl.textContent = sw ? `${sw.name} (${version})` : "—";
   if (priceEl) {
-    const amount = plan && plan.prices ? plan.prices[currency] : null;
-    priceEl.textContent = typeof amount === "number" ? `${formatPrice(plan.prices, currency)} / month` : "—";
+    const baseAmount = plan && plan.prices ? plan.prices[currency] : null;
+    const selectedAddons = getSelectedAddons();
+    const addonsTotal = selectedAddons.reduce((sum, a) => {
+      const p = a && a.prices ? Number(a.prices[currency]) : 0;
+      return sum + (Number.isFinite(p) ? p : 0);
+    }, 0);
+    if (typeof baseAmount === "number") {
+      const totalObj = { [currency]: baseAmount + addonsTotal };
+      priceEl.textContent = selectedAddons.length
+        ? `${formatPrice(totalObj, currency)} / month (incl. ${selectedAddons.length} add-on${selectedAddons.length === 1 ? "" : "s"})`
+        : `${formatPrice(plan.prices, currency)} / month`;
+    } else {
+      priceEl.textContent = "—";
+    }
   }
   updateRequestProgress();
+}
+
+function getSelectedAddons() {
+  const checked = Array.from(document.querySelectorAll("input[name='reqAddon']:checked")).map((cb) => cb.value);
+  return addonsList.filter((a) => a && checked.includes(a.id));
+}
+
+function populateAddons() {
+  const wrap = document.getElementById("reqAddonsWrap");
+  const list = document.getElementById("reqAddonsList");
+  if (!wrap || !list) return;
+  const enabled = addonsList.filter((a) => a && a.enabled !== false);
+  if (!enabled.length) {
+    wrap.hidden = true;
+    return;
+  }
+  const currency = document.getElementById("reqCurrency")?.value || getCurrency();
+  const prevChecked = new Set(Array.from(list.querySelectorAll("input[name='reqAddon']:checked")).map((cb) => cb.value));
+  list.innerHTML = enabled
+    .map((a) => `
+      <label class="plan-addon-check">
+        <input type="checkbox" name="reqAddon" value="${escapeHtml(a.id)}"${prevChecked.has(a.id) ? " checked" : ""}>
+        <span>${escapeHtml(a.name)} <strong>(${escapeHtml(formatPrice(a.prices, currency))}/mo)</strong></span>
+      </label>
+    `)
+    .join("");
+  list.querySelectorAll("input[name='reqAddon']").forEach((cb) => {
+    cb.addEventListener("change", updateSummary);
+  });
+  wrap.hidden = false;
 }
 
 function updateContactHint() {
@@ -395,6 +438,12 @@ function bindEvents() {
 
     if (!validateClientForm()) return;
 
+    const selectedAddons = getSelectedAddons();
+    const rawNotes = notesEl.value.trim();
+    const combinedNotes = selectedAddons.length
+      ? `${rawNotes ? `${rawNotes}\n` : ""}Selected add-ons: ${selectedAddons.map((a) => a.name || a.id).join(", ")}`
+      : rawNotes;
+
     const turnstileInput = form.querySelector('input[name="cf-turnstile-response"]');
     const payload = {
       website: document.getElementById("reqWebsite")?.value || "",
@@ -409,7 +458,7 @@ function bindEvents() {
       softwareId: softwareEl.value,
       version: versionEl.value.trim() || "Latest stable",
       serverName: document.getElementById("reqServerName").value.trim(),
-      notes: notesEl.value.trim(),
+      notes: combinedNotes,
       agreeTerms: document.getElementById("reqAgreeTerms").checked,
       cfTurnstileToken: turnstileInput ? turnstileInput.value : "",
     };
@@ -470,17 +519,25 @@ async function init() {
       const next = setCurrency(btn.getAttribute("data-currency-btn"));
       if (currencyEl) currencyEl.value = next;
       syncReqCurrencyBtns();
+      populateAddons();
       updateSummary();
     });
   });
   syncReqCurrencyBtns();
 
   try {
-    const [plans, software, settings] = await Promise.all([getPlans(), getSoftware(), getSettings()]);
+    const [plans, addons, software, settings] = await Promise.all([
+      getPlans(),
+      getAddons().catch(() => []),
+      getSoftware(),
+      getSettings(),
+    ]);
     plansList = plans;
+    addonsList = Array.isArray(addons) ? addons : [];
     softwareList = software;
     cachedSettings = settings || null;
     populatePlans(plansList, queryPlan);
+    populateAddons();
     populateSoftware(softwareList);
     initTurnstileIfConfigured(settings?.turnstileSiteKey);
   } catch {
