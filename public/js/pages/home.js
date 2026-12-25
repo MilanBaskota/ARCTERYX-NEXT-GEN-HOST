@@ -23,20 +23,11 @@ const FEATURE_ITEMS = [
 
 let cachedPlans = [];
 
-// Assemble the isometric server rack block-by-block once, then leave it still
+// Hero isometric rack animates via pure CSS @keyframes (no JS dependency)
 function initHeroRack() {
   const svg = document.getElementById("heroRackSvg");
   if (!svg) return;
-
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) {
-    svg.classList.add("is-built");
-    return;
-  }
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => svg.classList.add("is-built"));
-  });
+  svg.classList.add("is-built");
 }
 
 // Render up to 4 plan cards using the shared planCard helper

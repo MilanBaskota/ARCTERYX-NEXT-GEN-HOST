@@ -112,27 +112,31 @@ html[data-theme="light"] .iso-cap-right { fill: #475569; stroke: #1e293b; }
   stroke-width: 2;
 }
 
-/* One-shot block assembly animation */
+/* One-shot pure CSS block assembly animation (runs even without JS) */
+@keyframes iso-drop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .iso-block {
-  opacity: 0;
-  transform: translateY(-18px);
-  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  animation: iso-drop-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.iso-rack-svg.is-built .iso-block {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.iso-rack-svg.is-built .iso-step-1 { transition-delay: 0.04s; }
-.iso-rack-svg.is-built .iso-step-2 { transition-delay: 0.12s; }
-.iso-rack-svg.is-built .iso-step-3 { transition-delay: 0.20s; }
-.iso-rack-svg.is-built .iso-step-4 { transition-delay: 0.32s; }
-.iso-rack-svg.is-built .iso-step-5 { transition-delay: 0.42s; }
-.iso-rack-svg.is-built .iso-step-6 { transition-delay: 0.56s; }
-.iso-rack-svg.is-built .iso-step-7 { transition-delay: 0.70s; }
-.iso-rack-svg.is-built .iso-step-8 { transition-delay: 0.84s; }
-.iso-rack-svg.is-built .iso-step-9 { transition-delay: 0.96s; }
+.iso-step-1 { animation-delay: 0.04s; }
+.iso-step-2 { animation-delay: 0.14s; }
+.iso-step-3 { animation-delay: 0.24s; }
+.iso-step-4 { animation-delay: 0.36s; }
+.iso-step-5 { animation-delay: 0.48s; }
+.iso-step-6 { animation-delay: 0.62s; }
+.iso-step-7 { animation-delay: 0.76s; }
+.iso-step-8 { animation-delay: 0.90s; }
+.iso-step-9 { animation-delay: 1.02s; }
 
 /* Steps & Features */
 .steps-grid {
@@ -204,8 +208,8 @@ html[data-theme="light"] .iso-cap-right { fill: #475569; stroke: #1e293b; }
 
 @media (prefers-reduced-motion: reduce) {
   .iso-block {
+    animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-    transition: none !important;
   }
 }

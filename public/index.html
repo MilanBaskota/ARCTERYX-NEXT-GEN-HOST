@@ -30,118 +30,121 @@
           <figure class="iso-scene" aria-label="Isometric illustration of a Minecraft server rack assembling block by block">
             <svg id="heroRackSvg" class="iso-rack-svg" viewBox="0 0 360 280" role="img" aria-labelledby="heroRackTitle">
               <title id="heroRackTitle">Server rack built block by block</title>
-              <!-- Ground shadow polygon -->
-              <polygon class="iso-shadow" points="180,256 64,198 180,140 296,198" />
+              <!-- Ground shadow -->
+              <polygon class="iso-shadow" points="180,148 306,211 180,274 54,211" />
 
-              <!-- Layer 0: Baseplate (3x3 isometric stone tiles) -->
+              <!-- Layer 1: Back row of 3x3 stone baseplate -->
               <g class="iso-block iso-step-1">
-                <!-- Back tile (0,0) -->
-                <polygon class="iso-base-top" points="180,136 220,156 180,176 140,156" />
-                <polygon class="iso-base-left" points="140,156 180,176 180,190 140,170" />
-                <polygon class="iso-base-right" points="220,156 180,176 180,190 220,170" />
-                <!-- Left-back tile -->
-                <polygon class="iso-base-top" points="140,156 180,176 140,196 100,176" />
-                <polygon class="iso-base-left" points="100,176 140,196 140,210 100,190" />
-                <polygon class="iso-base-right" points="180,176 140,196 140,210 180,190" />
-                <!-- Right-back tile -->
-                <polygon class="iso-base-top" points="220,156 260,176 220,196 180,176" />
-                <polygon class="iso-base-left" points="180,176 220,196 220,210 180,190" />
-                <polygon class="iso-base-right" points="260,176 220,196 220,210 260,190" />
+                <!-- (0,0) back -->
+                <polygon class="iso-base-top" points="180,136 222,157 180,178 138,157" />
+                <polygon class="iso-base-left" points="138,157 180,178 180,192 138,171" />
+                <polygon class="iso-base-right" points="222,157 180,178 180,192 222,171" />
+                <!-- (0,1) back-left -->
+                <polygon class="iso-base-top-alt" points="138,157 180,178 138,199 96,178" />
+                <polygon class="iso-base-left" points="96,178 138,199 138,213 96,192" />
+                <polygon class="iso-base-right" points="180,178 138,199 138,213 180,192" />
+                <!-- (1,0) back-right -->
+                <polygon class="iso-base-top-alt" points="222,157 264,178 222,199 180,178" />
+                <polygon class="iso-base-left" points="180,178 222,199 222,213 180,192" />
+                <polygon class="iso-base-right" points="264,178 222,199 222,213 264,192" />
               </g>
+
+              <!-- Layer 2: Middle row of 3x3 stone baseplate -->
               <g class="iso-block iso-step-2">
-                <!-- Front-left tile -->
-                <polygon class="iso-base-top-alt" points="100,176 140,196 100,216 60,196" />
-                <polygon class="iso-base-left" points="60,196 100,216 100,230 60,210" />
-                <polygon class="iso-base-right" points="140,196 100,216 100,230 140,210" />
-                <!-- Center tile -->
-                <polygon class="iso-base-top" points="180,176 220,196 180,216 140,196" />
-                <polygon class="iso-base-left" points="140,196 180,216 180,230 140,210" />
-                <polygon class="iso-base-right" points="220,196 180,216 180,230 220,210" />
-                <!-- Front-right tile -->
-                <polygon class="iso-base-top-alt" points="260,176 300,196 260,216 220,196" />
-                <polygon class="iso-base-left" points="220,196 260,216 260,230 220,210" />
-                <polygon class="iso-base-right" points="300,196 260,216 260,230 300,210" />
+                <!-- (0,2) far-left -->
+                <polygon class="iso-base-top" points="96,178 138,199 96,220 54,199" />
+                <polygon class="iso-base-left" points="54,199 96,220 96,234 54,213" />
+                <polygon class="iso-base-right" points="138,199 96,220 96,234 138,213" />
+                <!-- (1,1) center -->
+                <polygon class="iso-base-top" points="180,178 222,199 180,220 138,199" />
+                <polygon class="iso-base-left" points="138,199 180,220 180,234 138,213" />
+                <polygon class="iso-base-right" points="222,199 180,220 180,234 222,213" />
+                <!-- (2,0) far-right -->
+                <polygon class="iso-base-top" points="264,178 306,199 264,220 222,199" />
+                <polygon class="iso-base-left" points="222,199 264,220 264,234 222,213" />
+                <polygon class="iso-base-right" points="306,199 264,220 264,234 306,213" />
               </g>
+
+              <!-- Layer 3: Front row of 3x3 stone baseplate -->
               <g class="iso-block iso-step-3">
-                <!-- Front-center-left -->
-                <polygon class="iso-base-top" points="140,196 180,216 140,236 100,216" />
-                <polygon class="iso-base-left" points="100,216 140,236 140,250 100,230" />
-                <polygon class="iso-base-right" points="180,216 140,236 140,250 180,230" />
-                <!-- Front-center-right -->
-                <polygon class="iso-base-top" points="220,196 260,216 220,236 180,216" />
-                <polygon class="iso-base-left" points="180,216 220,236 220,250 180,230" />
-                <polygon class="iso-base-right" points="260,216 220,236 220,250 260,230" />
-                <!-- Front corner -->
-                <polygon class="iso-base-top-alt" points="180,216 220,236 180,256 140,236" />
-                <polygon class="iso-base-left" points="140,236 180,256 180,270 140,250" />
-                <polygon class="iso-base-right" points="220,236 180,256 180,270 220,250" />
+                <!-- (1,2) front-left -->
+                <polygon class="iso-base-top-alt" points="138,199 180,220 138,241 96,220" />
+                <polygon class="iso-base-left" points="96,220 138,241 138,255 96,234" />
+                <polygon class="iso-base-right" points="180,220 138,241 138,255 180,234" />
+                <!-- (2,1) front-right -->
+                <polygon class="iso-base-top-alt" points="222,199 264,220 222,241 180,220" />
+                <polygon class="iso-base-left" points="180,220 222,241 222,255 180,234" />
+                <polygon class="iso-base-right" points="264,220 222,241 222,255 264,234" />
+                <!-- (2,2) front corner -->
+                <polygon class="iso-base-top" points="180,220 222,241 180,262 138,241" />
+                <polygon class="iso-base-left" points="138,241 180,262 180,276 138,255" />
+                <polygon class="iso-base-right" points="222,241 180,262 180,276 222,255" />
               </g>
 
-              <!-- Side Accent Grass/Moss Supply Block -->
+              <!-- Side teal supply block sitting on tile (0,2) -->
               <g class="iso-block iso-step-4">
-                <polygon class="iso-crate-top" points="100,148 128,162 100,176 72,162" />
-                <polygon class="iso-crate-left" points="72,162 100,176 100,204 72,190" />
-                <polygon class="iso-crate-right" points="128,162 100,176 100,204 128,190" />
-                <line class="iso-detail-line" x1="78" y1="176" x2="94" y2="184" />
-                <line class="iso-detail-line" x1="106" y1="184" x2="122" y2="176" />
+                <polygon class="iso-crate-top" points="96,158 124,172 96,186 68,172" />
+                <polygon class="iso-crate-left" points="68,172 96,186 96,214 68,200" />
+                <polygon class="iso-crate-right" points="124,172 96,186 96,214 124,200" />
+                <line class="iso-detail-line" x1="74" y1="186" x2="90" y2="194" />
+                <line class="iso-detail-line" x1="102" y1="194" x2="118" y2="186" />
               </g>
 
-              <!-- Rack Unit 1 (Bottom Power & Storage chassis) -->
+              <!-- Rack Unit 1 (Bottom Storage & Power chassis) -->
               <g class="iso-block iso-step-5">
-                <polygon class="iso-chassis-top" points="180,142 232,168 180,194 128,168" />
-                <polygon class="iso-chassis-left" points="128,168 180,194 180,224 128,198" />
-                <polygon class="iso-chassis-right" points="232,168 180,194 180,224 232,198" />
-                <!-- Drive bay slots on left face -->
-                <polygon class="iso-slot" points="135,179 160,191.5 160,197.5 135,185" />
-                <polygon class="iso-slot" points="135,188 160,200.5 160,206.5 135,194" />
-                <!-- Status LED squares -->
-                <rect class="iso-led-brand" x="166" y="196" width="5" height="5" transform="skewY(26)" />
-                <rect class="iso-led-ok" x="166" y="205" width="5" height="5" transform="skewY(26)" />
-                <!-- Side vent slats -->
-                <line class="iso-vent" x1="190" y1="201" x2="222" y2="185" />
-                <line class="iso-vent" x1="190" y1="208" x2="222" y2="192" />
-                <line class="iso-vent" x1="190" y1="215" x2="222" y2="199" />
+                <polygon class="iso-chassis-top" points="180,138 232,164 180,190 128,164" />
+                <polygon class="iso-chassis-left" points="128,164 180,190 180,220 128,194" />
+                <polygon class="iso-chassis-right" points="232,164 180,190 180,220 232,194" />
+                <!-- Drive bays (left face) -->
+                <polygon class="iso-slot" points="135,174 161,187 161,193 135,180" />
+                <polygon class="iso-slot" points="135,184 161,197 161,203 135,190" />
+                <!-- Exact isometric LED quads (no skewY origin bug) -->
+                <polygon class="iso-led-brand" points="166,189.5 172,192.5 172,198.5 166,195.5" />
+                <polygon class="iso-led-ok" points="166,199.5 172,202.5 172,208.5 166,205.5" />
+                <!-- Side vents (right face) -->
+                <line class="iso-vent" x1="190" y1="197" x2="222" y2="181" />
+                <line class="iso-vent" x1="190" y1="204" x2="222" y2="188" />
+                <line class="iso-vent" x1="190" y1="211" x2="222" y2="195" />
               </g>
 
-              <!-- Rack Unit 2 (Middle Compute Block) -->
+              <!-- Rack Unit 2 (Middle Compute chassis) -->
               <g class="iso-block iso-step-6">
-                <polygon class="iso-chassis-top" points="180,110 232,136 180,162 128,136" />
-                <polygon class="iso-chassis-left" points="128,136 180,162 180,192 128,166" />
-                <polygon class="iso-chassis-right" points="232,136 180,162 180,192 232,166" />
-                <polygon class="iso-slot" points="135,147 160,159.5 160,165.5 135,153" />
-                <polygon class="iso-slot" points="135,156 160,168.5 160,174.5 135,162" />
-                <rect class="iso-led-brand" x="166" y="164" width="5" height="5" transform="skewY(26)" />
-                <rect class="iso-led-accent" x="166" y="173" width="5" height="5" transform="skewY(26)" />
-                <line class="iso-vent" x1="190" y1="169" x2="222" y2="153" />
-                <line class="iso-vent" x1="190" y1="176" x2="222" y2="160" />
-                <line class="iso-vent" x1="190" y1="183" x2="222" y2="167" />
+                <polygon class="iso-chassis-top" points="180,106 232,132 180,158 128,132" />
+                <polygon class="iso-chassis-left" points="128,132 180,158 180,188 128,162" />
+                <polygon class="iso-chassis-right" points="232,132 180,158 180,188 232,162" />
+                <polygon class="iso-slot" points="135,142 161,155 161,161 135,148" />
+                <polygon class="iso-slot" points="135,152 161,165 161,171 135,158" />
+                <polygon class="iso-led-brand" points="166,157.5 172,160.5 172,166.5 166,163.5" />
+                <polygon class="iso-led-accent" points="166,167.5 172,170.5 172,176.5 166,173.5" />
+                <line class="iso-vent" x1="190" y1="165" x2="222" y2="149" />
+                <line class="iso-vent" x1="190" y1="172" x2="222" y2="156" />
+                <line class="iso-vent" x1="190" y1="179" x2="222" y2="163" />
               </g>
 
-              <!-- Rack Unit 3 (Top Branded Cap Block) -->
+              <!-- Rack Unit 3 (Top Branded Cap chassis) -->
               <g class="iso-block iso-step-7">
-                <polygon class="iso-cap-top" points="180,78 232,104 180,130 128,104" />
-                <polygon class="iso-cap-left" points="128,104 180,130 180,160 128,134" />
-                <polygon class="iso-cap-right" points="232,104 180,130 180,160 232,134" />
-                <polygon class="iso-slot" points="135,115 160,127.5 160,133.5 135,121" />
-                <rect class="iso-led-ok" x="166" y="132" width="5" height="5" transform="skewY(26)" />
-                <polygon class="iso-stripe" points="188,136 224,118 224,124 188,142" />
+                <polygon class="iso-cap-top" points="180,74 232,100 180,126 128,100" />
+                <polygon class="iso-cap-left" points="128,100 180,126 180,156 128,130" />
+                <polygon class="iso-cap-right" points="232,100 180,126 180,156 232,130" />
+                <polygon class="iso-slot" points="135,110 161,123 161,129 135,116" />
+                <polygon class="iso-led-ok" points="166,125.5 172,128.5 172,134.5 166,131.5" />
+                <polygon class="iso-stripe" points="188,132 224,114 224,120 188,138" />
               </g>
 
-              <!-- Top Relay Node Block (Brand cube) -->
+              <!-- Top Relay Node Block & Antenna -->
               <g class="iso-block iso-step-8">
-                <polygon class="iso-relay-top" points="180,48 202,59 180,70 158,59" />
-                <polygon class="iso-relay-left" points="158,59 180,70 180,92 158,81" />
-                <polygon class="iso-relay-right" points="202,59 180,70 180,92 202,81" />
-                <!-- Antenna post -->
-                <rect class="iso-antenna" x="178" y="30" width="4" height="24" />
-                <rect class="iso-led-brand" x="176" y="24" width="8" height="8" rx="1" />
+                <polygon class="iso-relay-top" points="180,46 202,57 180,68 158,57" />
+                <polygon class="iso-relay-left" points="158,57 180,68 180,88 158,77" />
+                <polygon class="iso-relay-right" points="202,57 180,68 180,88 202,77" />
+                <rect class="iso-antenna" x="178" y="28" width="4" height="22" />
+                <rect class="iso-led-brand" x="175" y="22" width="10" height="8" rx="1" />
               </g>
 
-              <!-- Small floating copper/accent cable block on right -->
+              <!-- Accent node cube sitting on tile (2,0) -->
               <g class="iso-block iso-step-9">
-                <polygon class="iso-node-top" points="258,154 278,164 258,174 238,164" />
-                <polygon class="iso-node-left" points="238,164 258,174 258,194 238,184" />
-                <polygon class="iso-node-right" points="278,164 258,174 258,194 278,184" />
+                <polygon class="iso-node-top" points="264,166 284,176 264,186 244,176" />
+                <polygon class="iso-node-left" points="244,176 264,186 264,206 244,196" />
+                <polygon class="iso-node-right" points="284,176 264,186 264,206 284,196" />
               </g>
             </svg>
           </figure>
