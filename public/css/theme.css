@@ -1,0 +1,30 @@
+/* ARCTERYX logo theme. Loaded last on every page. Edit colours here. */
+html:root{--color-brand:#ff4fa3;--color-brand-hover:#ff72b6;--color-brand-soft:rgba(255,79,163,.14);--color-on-brand:#16031f;--color-primary:#ff4fa3;--color-primary-hover:#ff72b6;--color-primary-soft:rgba(255,79,163,.14);
+--color-accent:#ffa12b;--color-accent-hover:#ffb65c;--color-accent-soft:rgba(255,161,43,.14);--color-on-accent:#1d0d00;
+--color-bg:#08051a;--color-surface:#110c28;--color-surface-alt:#181136;--color-surface-hover:#221847;--color-text:#f5f1ff;--color-text-secondary:#b9b0d6;--color-muted:#8a80ab;
+--color-border:#2b2054;--color-border-strong:#3d2e70;--color-border-focus:#4fd0ff;--shadow-glow:0 8px 30px rgba(238,53,224,.22);
+--brand-gradient:linear-gradient(100deg,#ffa12b,#ff4d8d 40%,#ee35e0 65%,#8f6bff)}
+html:root[data-theme="light"]{--color-brand:#b5127a;--color-brand-hover:#930d62;--color-brand-soft:rgba(181,18,122,.1);--color-on-brand:#fff;--color-primary:#b5127a;--color-primary-hover:#930d62;--color-accent:#a85200;--color-on-accent:#fff;
+--color-bg:#faf7ff;--color-surface:#fff;--color-surface-alt:#f1ebfc;--color-surface-hover:#e8defa;--color-text:#1b1033;--color-text-secondary:#53476f;--color-border:#e0d5f5;--color-border-strong:#cbbbec;--color-border-focus:#6a3df0;
+--brand-gradient:linear-gradient(100deg,#a85200,#c4175f 45%,#9a14a8 70%,#5b2fd6)}
+html body{background:radial-gradient(900px 500px at 85% 0,rgba(238,53,224,.13),transparent 70%),radial-gradient(800px 500px at 0 30%,rgba(79,208,255,.08),transparent 70%),var(--color-bg);color:var(--color-text)}
+html .hero-section{background:url("/img/brand/skyline.svg") bottom repeat-x,linear-gradient(160deg,var(--color-surface),var(--color-bg))}
+html .hero-section .text-accent{background:var(--brand-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
+html .eyebrow{color:var(--color-brand)}
+html .btn-primary,html .btn-primary:hover:not(:disabled),html .currency-btn.is-active{background:var(--brand-gradient);border-color:transparent;color:var(--color-on-brand)}
+html .btn-primary:hover:not(:disabled){filter:brightness(1.1)}
+html .nav-list .active,html [aria-current="page"]{box-shadow:inset 0 -2px 0 var(--color-brand)}
+html .brand-wordmark,html .brand-link{display:flex;align-items:center;gap:10px}
+html .brand-wordmark::before,html .sidebar-brand::before{content:"";flex:none;width:38px;height:38px;border-radius:10px;background:url("/img/brand/logo.webp") center/cover}
+html .brand-wordmark:has(img)::before,html .brand-icon{display:none}
+html[data-season="xmas"] .brand-wordmark::before,html[data-season="xmas"] .sidebar-brand::before{background-image:url("/img/brand/logo-xmas.webp")}
+.brand-logo{border-radius:10px}.brand-logo--xmas,[data-season="xmas"] .brand-logo--base,.rk-hat{display:none}
+[data-season="xmas"] .brand-logo--xmas,[data-season="xmas"] .rk-hat{display:inline}
+html .logo-rack{margin:0 auto;max-width:270px;width:70%}.logo-rack svg{display:block;width:100%;overflow:visible}
+.rk-frame{fill:none;stroke:url(#rkG);stroke-width:32;stroke-linejoin:round}
+.rk-bar{fill:#ffb52e}.rk-led{fill:#ee35e0;animation:rk-blink 2.4s ease-in-out infinite}
+.rk-unit{animation:rk-drop .6s cubic-bezier(.3,1.4,.5,1) both;transition:transform .2s}.rk-unit:hover{transform:translateX(10px)}
+.rk-3{animation-delay:.1s}.rk-2{animation-delay:.3s}.rk-1{animation-delay:.5s}.rk-hat{animation:rk-drop .7s .9s both}
+@keyframes rk-drop{from{opacity:0;transform:translateY(-60px)}}
+@keyframes rk-blink{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.rk-unit,.rk-hat,.rk-led{animation:none}}
