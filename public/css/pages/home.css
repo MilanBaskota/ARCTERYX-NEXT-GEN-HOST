@@ -27,129 +27,112 @@
 .hero-visual {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-}
-
-/* Terminal Card (ported from SMART hero pattern) */
-.terminal-card {
-  background: #111827;
-  color: #e5e7eb;
-  border-radius: var(--radius-lg);
-  border: 1px solid #1f2937;
-  box-shadow: var(--shadow-lg);
-  overflow: hidden;
-  font-family: var(--font-mono);
-}
-
-.terminal-titlebar {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  background: #1f2937;
+  justify-content: center;
 }
 
-.terminal-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-}
-
-.dot-red {
-  background: #ef4444;
-}
-
-.dot-yellow {
-  background: #f59e0b;
-}
-
-.dot-green {
-  background: #22c55e;
-}
-
-.terminal-title {
-  margin-left: 6px;
-  font-size: 0.78rem;
-  color: #9ca3af;
-}
-
-.terminal-body {
-  padding: var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.terminal-cmd {
-  font-size: 0.92rem;
-  min-height: 1.5em;
-  word-break: break-word;
-}
-
-.terminal-prompt {
-  color: #4ade80;
-  margin-right: 8px;
-}
-
-.terminal-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  background: #facc15;
-  vertical-align: text-bottom;
-  animation: terminal-blink 1s step-end infinite;
-}
-
-@keyframes terminal-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-.terminal-output {
+/* Isometric Block Server Rack Scene */
+.iso-scene {
   margin: 0;
-  font-size: 0.88rem;
-  color: #cbd5e1;
-}
-
-.terminal-progress-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.terminal-progress-track {
-  flex: 1;
-  height: 8px;
-  background: #1f2937;
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-
-.terminal-progress-fill {
-  height: 100%;
   width: 100%;
-  background: #facc15;
-  border-radius: var(--radius-pill);
-  transition: width 0.5s ease;
+  max-width: 390px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.terminal-status-label {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #4ade80;
+.iso-rack-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
 }
 
-.terminal-caption {
-  margin: 0;
-  text-align: right;
-  font-size: 0.76rem;
-  color: var(--color-muted);
+.iso-shadow {
+  fill: rgba(0, 0, 0, 0.24);
 }
+
+html[data-theme="light"] .iso-shadow {
+  fill: rgba(15, 23, 42, 0.12);
+}
+
+.iso-base-top { fill: #253445; stroke: #1a2633; stroke-width: 1; }
+.iso-base-top-alt { fill: #2b3c50; stroke: #1a2633; stroke-width: 1; }
+.iso-base-left { fill: #18222e; stroke: #111820; stroke-width: 1; }
+.iso-base-right { fill: #1f2c3b; stroke: #111820; stroke-width: 1; }
+
+html[data-theme="light"] .iso-base-top { fill: #cbd5e1; stroke: #b6c2d2; }
+html[data-theme="light"] .iso-base-top-alt { fill: #d8e0e8; stroke: #b6c2d2; }
+html[data-theme="light"] .iso-base-left { fill: #94a3b8; stroke: #7d8da3; }
+html[data-theme="light"] .iso-base-right { fill: #adb9c8; stroke: #7d8da3; }
+
+.iso-crate-top { fill: #1f8f78; stroke: #156656; stroke-width: 1; }
+.iso-crate-left { fill: #146353; stroke: #0f4c40; stroke-width: 1; }
+.iso-crate-right { fill: #197966; stroke: #0f4c40; stroke-width: 1; }
+
+.iso-chassis-top { fill: #33465c; stroke: #1c2836; stroke-width: 1; }
+.iso-chassis-left { fill: #1e2a38; stroke: #141d26; stroke-width: 1; }
+.iso-chassis-right { fill: #273749; stroke: #141d26; stroke-width: 1; }
+
+html[data-theme="light"] .iso-chassis-top { fill: #475569; stroke: #334155; }
+html[data-theme="light"] .iso-chassis-left { fill: #1e293b; stroke: #0f172a; }
+html[data-theme="light"] .iso-chassis-right { fill: #334155; stroke: #0f172a; }
+
+.iso-cap-top { fill: #3f556e; stroke: #1c2836; stroke-width: 1; }
+.iso-cap-left { fill: #233142; stroke: #141d26; stroke-width: 1; }
+.iso-cap-right { fill: #2f4156; stroke: #141d26; stroke-width: 1; }
+
+html[data-theme="light"] .iso-cap-top { fill: #64748b; stroke: #334155; }
+html[data-theme="light"] .iso-cap-left { fill: #334155; stroke: #1e293b; }
+html[data-theme="light"] .iso-cap-right { fill: #475569; stroke: #1e293b; }
+
+.iso-relay-top { fill: #00e0b4; stroke: #009c7e; stroke-width: 1; }
+.iso-relay-left { fill: #009c7e; stroke: #00755e; stroke-width: 1; }
+.iso-relay-right { fill: #00bc98; stroke: #00755e; stroke-width: 1; }
+
+.iso-node-top { fill: #ff8555; stroke: #cc5224; stroke-width: 1; }
+.iso-node-left { fill: #cc5224; stroke: #a64019; stroke-width: 1; }
+.iso-node-right { fill: #e86230; stroke: #a64019; stroke-width: 1; }
+
+.iso-slot { fill: #0f161f; }
+.iso-stripe { fill: var(--color-brand); }
+.iso-led-brand { fill: var(--color-brand); }
+.iso-led-ok { fill: var(--color-success); }
+.iso-led-accent { fill: var(--color-accent); }
+.iso-antenna { fill: #64748b; }
+
+.iso-vent {
+  stroke: #0f161f;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.iso-detail-line {
+  stroke: rgba(0, 0, 0, 0.25);
+  stroke-width: 2;
+}
+
+/* One-shot block assembly animation */
+.iso-block {
+  opacity: 0;
+  transform: translateY(-18px);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.iso-rack-svg.is-built .iso-block {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.iso-rack-svg.is-built .iso-step-1 { transition-delay: 0.04s; }
+.iso-rack-svg.is-built .iso-step-2 { transition-delay: 0.12s; }
+.iso-rack-svg.is-built .iso-step-3 { transition-delay: 0.20s; }
+.iso-rack-svg.is-built .iso-step-4 { transition-delay: 0.32s; }
+.iso-rack-svg.is-built .iso-step-5 { transition-delay: 0.42s; }
+.iso-rack-svg.is-built .iso-step-6 { transition-delay: 0.56s; }
+.iso-rack-svg.is-built .iso-step-7 { transition-delay: 0.70s; }
+.iso-rack-svg.is-built .iso-step-8 { transition-delay: 0.84s; }
+.iso-rack-svg.is-built .iso-step-9 { transition-delay: 0.96s; }
 
 /* Steps & Features */
 .steps-grid {
@@ -220,12 +203,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .terminal-cursor {
-    animation: none;
-    opacity: 1;
-  }
-
-  .terminal-progress-fill {
-    transition: none;
+  .iso-block {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

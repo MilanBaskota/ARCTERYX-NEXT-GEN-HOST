@@ -10,4 +10,70 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  align-items: center;
+  text-align: center;
+}
+
+.not-found-card .btn-group {
+  justify-content: center;
+}
+
+.void-scene {
+  margin: 0;
+  width: 100%;
+  max-width: 320px;
+}
+
+.void-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.void-top { fill: #2b3c50; stroke: #17212c; stroke-width: 1; }
+.void-top-alt { fill: #33465c; stroke: #17212c; stroke-width: 1; }
+.void-left { fill: #17212c; stroke: #0f161f; stroke-width: 1; }
+.void-right { fill: #202d3c; stroke: #0f161f; stroke-width: 1; }
+
+html[data-theme="light"] .void-top { fill: #cbd5e1; stroke: #94a3b8; }
+html[data-theme="light"] .void-top-alt { fill: #dce4ec; stroke: #94a3b8; }
+html[data-theme="light"] .void-left { fill: #64748b; stroke: #475569; }
+html[data-theme="light"] .void-right { fill: #94a3b8; stroke: #475569; }
+
+.void-cube-top { fill: #3f556e; stroke: #17212c; stroke-width: 1; }
+.void-cube-left { fill: #1e2a38; stroke: #0f161f; stroke-width: 1; }
+.void-cube-right { fill: #2c3e52; stroke: #0f161f; stroke-width: 1; }
+
+html[data-theme="light"] .void-cube-top { fill: #94a3b8; stroke: #64748b; }
+html[data-theme="light"] .void-cube-left { fill: #475569; stroke: #334155; }
+html[data-theme="light"] .void-cube-right { fill: #64748b; stroke: #334155; }
+
+.void-brand-top { fill: #00e0b4; stroke: #009c7e; stroke-width: 1; }
+.void-brand-left { fill: #009c7e; stroke: #00755e; stroke-width: 1; }
+.void-brand-right { fill: #00bc98; stroke: #00755e; stroke-width: 1; }
+
+.void-dust { fill: var(--color-muted); opacity: 0.65; }
+.void-dust-accent { fill: var(--color-accent); opacity: 0.85; }
+
+.void-drop {
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.void-svg.is-ready .void-drop {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.void-svg.is-ready .void-drop-1 { transition-delay: 0.08s; }
+.void-svg.is-ready .void-drop-2 { transition-delay: 0.22s; }
+.void-svg.is-ready .void-drop-3 { transition-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .void-drop {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }

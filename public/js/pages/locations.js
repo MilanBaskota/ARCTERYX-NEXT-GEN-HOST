@@ -32,6 +32,14 @@ function renderLocations(items) {
     .join("");
 }
 
+function barsForLatency(ms) {
+  if (!Number.isFinite(ms)) return 0;
+  if (ms <= 50) return 4;
+  if (ms <= 100) return 3;
+  if (ms <= 180) return 2;
+  return 1;
+}
+
 async function runPingTest() {
   const btn = document.getElementById("pingTestBtn");
   const box = document.getElementById("pingResultsBox");
@@ -40,17 +48,26 @@ async function runPingTest() {
   const bestEl = document.getElementById("pingBest");
   const avgEl = document.getElementById("pingAvg");
   const jitterEl = document.getElementById("pingJitter");
+  const signalWrap = document.getElementById("pingSignalWrap");
+  const liveMsEl = document.getElementById("pingLiveMs");
 
   btn.disabled = true;
   btn.textContent = "Testing (0/10)...";
   badge.hidden = true;
+  if (signalWrap) signalWrap.setAttribute("data-signal-bars", "0");
+  if (liveMsEl) liveMsEl.textContent = "";
 
   const samples = [];
   try {
     for (let i = 0; i < 10; i += 1) {
       btn.textContent = `Testing (${i + 1}/10)...`;
       const ms = await pingEdge();
-      if (i > 0) samples.push(ms); // discard first sample (connection setup)
+      if (i > 0) {
+        samples.push(ms); // discard first sample (connection setup)
+        const runningAvg = samples.reduce((a, b) => a + b, 0) / samples.length;
+        if (signalWrap) signalWrap.setAttribute("data-signal-bars", String(barsForLatency(runningAvg)));
+        if (liveMsEl) liveMsEl.textContent = `${ms.toFixed(0)} ms`;
+      }
     }
 
     const best = Math.min(...samples);
@@ -66,12 +83,17 @@ async function runPingTest() {
     jitterEl.textContent = `${jitter.toFixed(1)} ms`;
     box.hidden = false;
 
+    if (signalWrap) signalWrap.setAttribute("data-signal-bars", String(barsForLatency(avg)));
+    if (liveMsEl) liveMsEl.textContent = `${avg.toFixed(0)} ms`;
+
     const rating = rateLatency(avg);
     badge.textContent = rating.label;
     badge.className = `badge ${rating.cls}`.trim();
     badge.hidden = false;
     note.textContent = "Measured latency to the ARCTERYX network edge; in-game ping depends on your ISP.";
   } catch {
+    if (signalWrap) signalWrap.setAttribute("data-signal-bars", "0");
+    if (liveMsEl) liveMsEl.textContent = "";
     note.textContent = "Could not complete ping test right now. Please try again in a moment.";
   } finally {
     btn.disabled = false;

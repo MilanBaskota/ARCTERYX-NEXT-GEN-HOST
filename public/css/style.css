@@ -189,7 +189,10 @@ button {
 
 .primary-btn:hover {
   background: var(--color-brand-hover);
-  transform: translateY(-1px);
+}
+
+.primary-btn:active:not(:disabled) {
+  transform: translateY(2px);
 }
 
 /* Hamburger button */
@@ -826,16 +829,153 @@ body.has-demo-banner {
   padding: var(--space-1);
 }
 
-/* Scroll Reveal */
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
-}
-
+/* Scroll Reveal (kept static so sections don't fade-up on every scroll) */
+.reveal-on-scroll,
 .reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+}
+
+/* Plan Card RAM Meter (GPU transform scaleX, CSP-safe discrete steps) */
+.plan-ram-meter {
+  margin: var(--space-2) 0 var(--space-3);
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.2s ease, opacity 0.18s ease;
+}
+
+.plan-card:hover .plan-ram-meter,
+.plan-card:focus-within .plan-ram-meter,
+.plan-card.is-expanded .plan-ram-meter {
+  max-height: 44px;
+  opacity: 1;
+}
+
+.plan-ram-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+
+.plan-ram-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.plan-ram-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-brand);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.plan-card:hover .plan-ram-fill[data-ram-step="5"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="5"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="5"] { transform: scaleX(0.05); }
+.plan-card:hover .plan-ram-fill[data-ram-step="10"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="10"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="10"] { transform: scaleX(0.10); }
+.plan-card:hover .plan-ram-fill[data-ram-step="15"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="15"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="15"] { transform: scaleX(0.15); }
+.plan-card:hover .plan-ram-fill[data-ram-step="20"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="20"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="20"] { transform: scaleX(0.20); }
+.plan-card:hover .plan-ram-fill[data-ram-step="25"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="25"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="25"] { transform: scaleX(0.25); }
+.plan-card:hover .plan-ram-fill[data-ram-step="30"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="30"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="30"] { transform: scaleX(0.30); }
+.plan-card:hover .plan-ram-fill[data-ram-step="35"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="35"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="35"] { transform: scaleX(0.35); }
+.plan-card:hover .plan-ram-fill[data-ram-step="40"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="40"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="40"] { transform: scaleX(0.40); }
+.plan-card:hover .plan-ram-fill[data-ram-step="45"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="45"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="45"] { transform: scaleX(0.45); }
+.plan-card:hover .plan-ram-fill[data-ram-step="50"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="50"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="50"] { transform: scaleX(0.50); }
+.plan-card:hover .plan-ram-fill[data-ram-step="55"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="55"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="55"] { transform: scaleX(0.55); }
+.plan-card:hover .plan-ram-fill[data-ram-step="60"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="60"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="60"] { transform: scaleX(0.60); }
+.plan-card:hover .plan-ram-fill[data-ram-step="65"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="65"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="65"] { transform: scaleX(0.65); }
+.plan-card:hover .plan-ram-fill[data-ram-step="70"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="70"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="70"] { transform: scaleX(0.70); }
+.plan-card:hover .plan-ram-fill[data-ram-step="75"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="75"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="75"] { transform: scaleX(0.75); }
+.plan-card:hover .plan-ram-fill[data-ram-step="80"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="80"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="80"] { transform: scaleX(0.80); }
+.plan-card:hover .plan-ram-fill[data-ram-step="85"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="85"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="85"] { transform: scaleX(0.85); }
+.plan-card:hover .plan-ram-fill[data-ram-step="90"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="90"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="90"] { transform: scaleX(0.90); }
+.plan-card:hover .plan-ram-fill[data-ram-step="95"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="95"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="95"] { transform: scaleX(0.95); }
+.plan-card:hover .plan-ram-fill[data-ram-step="100"],
+.plan-card:focus-within .plan-ram-fill[data-ram-step="100"],
+.plan-card.is-expanded .plan-ram-fill[data-ram-step="100"] { transform: scaleX(1); }
+
+/* Currency switch quick price roll */
+.plan-price-amount,
+.summary-price,
+.addon-price,
+[data-price-npr],
+[data-price-inr],
+[data-prices] {
+  display: inline-block;
+}
+
+.is-price-rolling {
+  animation: price-roll 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes price-roll {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-ram-meter,
+  .plan-ram-fill {
+    transition: none;
+  }
+
+  .is-price-rolling {
+    animation: none;
+  }
 }
 
 /* Empty State */

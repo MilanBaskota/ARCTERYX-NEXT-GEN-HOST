@@ -43,6 +43,15 @@
           <p>Measure real round-trip latency from your browser to our network edge (10 samples, first connection setup discarded).</p>
           <div class="ping-action-row">
             <button type="button" class="btn btn-primary" id="pingTestBtn">Test your ping</button>
+            <div class="ping-signal-wrap" id="pingSignalWrap" data-signal-bars="0" aria-live="polite">
+              <svg class="ping-signal-svg" viewBox="0 0 36 24" aria-hidden="true">
+                <rect class="sig-bar sig-bar-1" x="2" y="16" width="6" height="6" rx="1" />
+                <rect class="sig-bar sig-bar-2" x="10.5" y="11.5" width="6" height="10.5" rx="1" />
+                <rect class="sig-bar sig-bar-3" x="19" y="7" width="6" height="15" rx="1" />
+                <rect class="sig-bar sig-bar-4" x="27.5" y="2" width="6" height="20" rx="1" />
+              </svg>
+              <span class="ping-live-ms mono" id="pingLiveMs"></span>
+            </div>
             <span class="badge" id="pingRatingBadge" hidden></span>
           </div>
           <div class="ping-results" id="pingResultsBox" hidden>

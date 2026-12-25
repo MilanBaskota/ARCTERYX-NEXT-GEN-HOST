@@ -114,6 +114,41 @@ function populateSoftware(software) {
   if (bedrockGroup.children.length > 0) select.appendChild(bedrockGroup);
 }
 
+function updateRequestProgress(forceComplete = false) {
+  const wrap = document.getElementById("reqProgress");
+  if (!wrap) return;
+
+  const name = (document.getElementById("reqName")?.value || "").trim();
+  const method = document.getElementById("reqContactMethod")?.value || "Discord";
+  const contact = (document.getElementById("reqContact")?.value || "").trim();
+  const country = document.getElementById("reqCountry")?.value || "Nepal";
+  const countryOther = (document.getElementById("reqCountryOther")?.value || "").trim();
+  const contactValid = contact.length >= 3 && (method !== "Email" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact));
+  const countryValid = country !== "Other" || countryOther.length >= 2;
+  const step1 = forceComplete || (name.length >= 2 && contactValid && countryValid);
+
+  const plan = Boolean(document.getElementById("reqPlan")?.value);
+  const currency = Boolean(document.getElementById("reqCurrency")?.value);
+  const step2 = forceComplete || (plan && currency);
+
+  const software = Boolean(document.getElementById("reqSoftware")?.value);
+  const serverName = (document.getElementById("reqServerName")?.value || "").trim();
+  const step3 = forceComplete || (software && /^[a-zA-Z0-9-]{3,32}$/.test(serverName));
+
+  const step4 = forceComplete || Boolean(document.getElementById("reqAgreeTerms")?.checked);
+
+  const states = [step1, step2, step3, step4];
+  const doneCount = states.filter(Boolean).length;
+  wrap.setAttribute("data-progress", String(doneCount));
+
+  states.forEach((done, idx) => {
+    const li = wrap.querySelector(`.req-step[data-step="${idx + 1}"]`);
+    if (li) {
+      li.classList.toggle("is-done", done);
+    }
+  });
+}
+
 function updateSummary() {
   const planId = document.getElementById("reqPlan")?.value || "";
   const currency = document.getElementById("reqCurrency")?.value || getCurrency();
@@ -150,6 +185,7 @@ function updateSummary() {
     const amount = plan && plan.prices ? plan.prices[currency] : null;
     priceEl.textContent = typeof amount === "number" ? `${formatPrice(plan.prices, currency)} / month` : "—";
   }
+  updateRequestProgress();
 }
 
 function updateContactHint() {
@@ -258,6 +294,7 @@ function showSuccessView(reference, contactMethod) {
 
   if (errorBox) errorBox.hidden = true;
   if (form) form.hidden = true;
+  updateRequestProgress(true);
   if (refEl) refEl.textContent = reference;
   if (contactEl) {
     const discordUrl = String(cachedSettings?.discordUrl || "").trim();
@@ -326,6 +363,13 @@ function bindEvents() {
     if (counterEl) {
       counterEl.textContent = `${notesEl.value.length} / ${MAX_NOTES_LEN}`;
     }
+  });
+
+  ["reqName", "reqContact", "reqCountryOther", "reqServerName"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => updateRequestProgress());
+  });
+  ["reqContactMethod", "reqCountry", "reqPlan", "reqCurrency", "reqSoftware", "reqAgreeTerms"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("change", () => updateRequestProgress());
   });
 
   copyBtn?.addEventListener("click", async () => {

@@ -72,8 +72,9 @@ function renderPlanCards() {
   }
 
   empty.hidden = true;
+  const maxRam = Math.max(1, ...cachedPlans.map((p) => Number(p.ramGb) || 0));
   list.forEach((plan) => {
-    grid.appendChild(createPlanCard(plan));
+    grid.appendChild(createPlanCard(plan, maxRam));
   });
 }
 

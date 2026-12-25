@@ -87,6 +87,66 @@
   color: var(--color-muted);
 }
 
+.ping-signal-wrap {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ping-signal-svg {
+  width: 36px;
+  height: 24px;
+  display: block;
+}
+
+.sig-bar {
+  fill: var(--color-border-strong);
+  opacity: 0.45;
+  transform-origin: center bottom;
+  transform: scaleY(0.85);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, fill 0.2s ease;
+}
+
+.ping-signal-wrap[data-signal-bars="1"] .sig-bar-1 {
+  fill: var(--color-danger);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.ping-signal-wrap[data-signal-bars="2"] .sig-bar-1,
+.ping-signal-wrap[data-signal-bars="2"] .sig-bar-2 {
+  fill: var(--color-warning);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.ping-signal-wrap[data-signal-bars="3"] .sig-bar-1,
+.ping-signal-wrap[data-signal-bars="3"] .sig-bar-2,
+.ping-signal-wrap[data-signal-bars="3"] .sig-bar-3 {
+  fill: var(--color-brand);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.ping-signal-wrap[data-signal-bars="4"] .sig-bar {
+  fill: var(--color-success);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.ping-live-ms {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text);
+  min-width: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sig-bar {
+    transition: none;
+  }
+}
+
 .ping-metric strong {
   font-size: 1.2rem;
 }

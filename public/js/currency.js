@@ -11,6 +11,27 @@ const SUPPORTED_CURRENCIES = ["NPR", "INR"];
 const DEFAULT_CURRENCY = "NPR";
 
 let memoryCurrency = null;
+let lastSwitchAt = 0;
+
+function isReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+export function isCurrencyRolling() {
+  return !isReducedMotion() && lastSwitchAt > 0 && Date.now() - lastSwitchAt < 350;
+}
+
+function triggerPriceRoll(root = document) {
+  if (isReducedMotion()) return;
+  const targets = root.querySelectorAll(
+    ".plan-price-amount, .summary-price, .addon-price, [data-price-npr], [data-price-inr], [data-prices]"
+  );
+  targets.forEach((el) => {
+    el.classList.remove("is-price-rolling");
+    void el.offsetWidth;
+    el.classList.add("is-price-rolling");
+  });
+}
 
 function readStoredCurrency() {
   try {
@@ -47,7 +68,9 @@ export function setCurrency(nextCurrency) {
   writeStoredCurrency(normalized);
 
   if (prev !== normalized) {
+    lastSwitchAt = Date.now();
     updateBoundPrices(document);
+    triggerPriceRoll(document);
     window.dispatchEvent(
       new CustomEvent("currencychange", {
         detail: { currency: normalized, previous: prev },

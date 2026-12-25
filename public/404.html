@@ -16,11 +16,46 @@
     <section class="section" data-reveal>
       <div class="site-container not-found-wrap">
         <div class="card not-found-card">
-          <p class="eyebrow">404</p>
-          <h1>Page not found</h1>
-          <p class="lead">The page you are looking for does not exist or may have moved.</p>
+          <figure class="void-scene" aria-label="Block illustration of falling below a floating ledge into the void">
+            <svg id="voidSvg" class="void-svg" viewBox="0 0 320 190" role="img" aria-labelledby="voidTitle">
+              <title id="voidTitle">You fell into the void</title>
+              <!-- Broken floating ledge -->
+              <g class="void-ledge">
+                <polygon class="void-top" points="116,28 156,48 116,68 76,48" />
+                <polygon class="void-left" points="76,48 116,68 116,92 76,72" />
+                <polygon class="void-right" points="156,48 116,68 116,92 156,72" />
+
+                <polygon class="void-top-alt" points="156,48 196,68 156,88 116,68" />
+                <polygon class="void-left" points="116,68 156,88 156,110 116,90" />
+                <polygon class="void-right" points="196,68 156,88 156,110 196,90" />
+              </g>
+
+              <!-- Falling detached cube blocks -->
+              <g class="void-drop void-drop-1">
+                <polygon class="void-cube-top" points="212,92 232,102 212,112 192,102" />
+                <polygon class="void-cube-left" points="192,102 212,112 212,130 192,120" />
+                <polygon class="void-cube-right" points="232,102 212,112 212,130 232,120" />
+              </g>
+
+              <g class="void-drop void-drop-2">
+                <polygon class="void-brand-top" points="160,124 176,132 160,140 144,132" />
+                <polygon class="void-brand-left" points="144,132 160,140 160,156 144,148" />
+                <polygon class="void-brand-right" points="176,132 160,140 160,156 176,148" />
+              </g>
+
+              <g class="void-drop void-drop-3">
+                <rect class="void-dust" x="122" y="138" width="6" height="6" />
+                <rect class="void-dust" x="190" y="148" width="5" height="5" />
+                <rect class="void-dust-accent" x="172" y="164" width="6" height="6" />
+                <rect class="void-dust" x="148" y="170" width="4" height="4" />
+              </g>
+            </svg>
+          </figure>
+          <p class="eyebrow">404 &middot; Y = -64</p>
+          <h1>You fell into the void</h1>
+          <p class="lead">The page you tried to reach does not exist or may have moved.</p>
           <div class="btn-group">
-            <a href="/index.html" class="btn btn-primary">Go to Home</a>
+            <a href="/index.html" class="btn btn-primary">Back to spawn (Home)</a>
             <a href="/plans.html" class="btn btn-secondary">View Plans</a>
             <a href="/knowledge-base.html" class="btn btn-secondary">Knowledge Base</a>
             <a href="/contact.html" class="btn btn-secondary">Contact Support</a>

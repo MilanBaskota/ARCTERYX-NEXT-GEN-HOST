@@ -3,7 +3,7 @@
  * Used by both index.html (plans preview) and plans.html (full plans grid).
  */
 
-import { getCurrency } from "../currency.js";
+import { getCurrency, isCurrencyRolling } from "../currency.js";
 import { escapeHtml } from "./escape.js";
 import { ICONS } from "./icons.js";
 import { orderUrl, savePendingPlanSelection } from "./orderLink.js";
@@ -37,7 +37,15 @@ export function buildPlanSpecRowsHtml(entries) {
     .join("");
 }
 
-export function createPlanCard(plan) {
+function computeRamStep(ramGb, maxRamGb) {
+  const ram = Math.max(0, Number(ramGb) || 0);
+  const max = Math.max(ram, Number(maxRamGb) || 16);
+  if (max <= 0 || ram <= 0) return 5;
+  const pct = Math.round(((ram / max) * 100) / 5) * 5;
+  return Math.max(5, Math.min(100, pct));
+}
+
+export function createPlanCard(plan, maxRamGb = 16) {
   const currency = getCurrency();
   const isPopular = Boolean(plan.popular || plan.featured);
   const card = document.createElement("article");
@@ -45,19 +53,30 @@ export function createPlanCard(plan) {
   card.tabIndex = 0;
 
   const badgeMarkup = isPopular ? `<span class="badge badge-brand">${plan.popular ? "Most popular" : "Recommended"}</span>` : "";
-  const iconMarkup = plan.icon ? `<span class="plan-emoji" aria-hidden="true">${escapeHtml(plan.icon)}</span> ` : "";
   const entries = getPlanSpecEntries(plan);
   const primarySpecs = entries.slice(0, 4);
   const extraSpecs = entries.slice(4);
+  const ramVal = Number(plan.ramGb) || 0;
+  const ramStep = computeRamStep(ramVal, maxRamGb);
+  const ramLabel = ramVal > 0 ? `${ramVal} GB / ${Math.max(ramVal, Number(maxRamGb) || ramVal)} GB max` : "—";
 
   card.innerHTML = `
     <div class="plan-card-head">
       <div>
-        <h3 class="plan-name">${iconMarkup}${escapeHtml(plan.name)}</h3>
+        <h3 class="plan-name">${escapeHtml(plan.name)}</h3>
       </div>
       ${badgeMarkup}
     </div>
     ${buildPlanPriceHtml(plan, currency)}
+    <div class="plan-ram-meter" aria-hidden="true">
+      <div class="plan-ram-label">
+        <span>RAM allocation</span>
+        <span>${escapeHtml(ramLabel)}</span>
+      </div>
+      <div class="plan-ram-track">
+        <span class="plan-ram-fill" data-ram-step="${ramStep}"></span>
+      </div>
+    </div>
     <dl class="plan-specs">
       ${buildPlanSpecRowsHtml(primarySpecs)}
     </dl>
@@ -70,6 +89,10 @@ export function createPlanCard(plan) {
       <a href="${orderUrl()}" class="btn btn-primary btn-block" data-request-plan>Request this plan</a>
     </div>
   `;
+
+  if (isCurrencyRolling()) {
+    card.querySelectorAll(".plan-price-amount").forEach((el) => el.classList.add("is-price-rolling"));
+  }
 
   const reqBtn = card.querySelector("[data-request-plan]");
   if (reqBtn) {

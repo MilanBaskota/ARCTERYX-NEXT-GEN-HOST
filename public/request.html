@@ -29,6 +29,30 @@
 
         <div class="request-grid">
           <div class="card">
+            <div class="req-progress" id="reqProgress" data-progress="0" aria-label="Request form progress">
+              <div class="req-progress-track" aria-hidden="true">
+                <span class="req-progress-fill" id="reqProgressFill"></span>
+              </div>
+              <ol class="req-progress-steps">
+                <li class="req-step" data-step="1">
+                  <span class="req-step-dot" aria-hidden="true">1</span>
+                  <span class="req-step-label">You</span>
+                </li>
+                <li class="req-step" data-step="2">
+                  <span class="req-step-dot" aria-hidden="true">2</span>
+                  <span class="req-step-label">Plan</span>
+                </li>
+                <li class="req-step" data-step="3">
+                  <span class="req-step-dot" aria-hidden="true">3</span>
+                  <span class="req-step-label">Server</span>
+                </li>
+                <li class="req-step" data-step="4">
+                  <span class="req-step-dot" aria-hidden="true">4</span>
+                  <span class="req-step-label">Confirm</span>
+                </li>
+              </ol>
+            </div>
+
             <div class="status-banner status-banner--error" id="requestErrorBox" role="alert" hidden></div>
 
             <form id="serverRequestForm" class="request-form" novalidate>

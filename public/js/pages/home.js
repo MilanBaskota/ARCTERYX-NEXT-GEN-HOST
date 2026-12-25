@@ -23,49 +23,20 @@ const FEATURE_ITEMS = [
 
 let cachedPlans = [];
 
-// Run the illustrative hero terminal animation unless reduced motion is requested
-function initHeroTerminal() {
-  const cmdEl = document.getElementById("heroTypedCommand");
-  const fillEl = document.getElementById("heroProgressFill");
-  const statusEl = document.getElementById("heroStatusLabel");
-  if (!cmdEl || !fillEl || !statusEl) return;
-
-  const commands = [
-    'create-server --plan="Starter"',
-    'create-server --plan="Iron"',
-    'create-server --plan="Giant"',
-    'create-server --plan="ARCTERYX"',
-  ];
+// Assemble the isometric server rack block-by-block once, then leave it still
+function initHeroRack() {
+  const svg = document.getElementById("heroRackSvg");
+  if (!svg) return;
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced) {
-    cmdEl.textContent = commands[2];
-    fillEl.style.width = "100%";
-    statusEl.textContent = "Ready";
+    svg.classList.add("is-built");
     return;
   }
 
-  let cmdIndex = 0;
-  function runCycle() {
-    const target = commands[cmdIndex];
-    let charIndex = 0;
-    cmdEl.textContent = "";
-    fillEl.style.width = "18%";
-    statusEl.textContent = "Queued";
-
-    const timer = window.setInterval(() => {
-      charIndex += 1;
-      cmdEl.textContent = target.slice(0, charIndex);
-      if (charIndex >= target.length) {
-        window.clearInterval(timer);
-        fillEl.style.width = "100%";
-        statusEl.textContent = "Ready";
-        cmdIndex = (cmdIndex + 1) % commands.length;
-        window.setTimeout(runCycle, 2200);
-      }
-    }, 55);
-  }
-  runCycle();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => svg.classList.add("is-built"));
+  });
 }
 
 // Render up to 4 plan cards using the shared planCard helper
@@ -76,8 +47,9 @@ function renderPlansPreview() {
 
   grid.innerHTML = "";
   const list = cachedPlans.slice(0, 8);
+  const maxRam = Math.max(1, ...cachedPlans.map((p) => Number(p.ramGb) || 0));
   empty.hidden = list.length > 0;
-  list.forEach((plan) => grid.appendChild(createPlanCard(plan)));
+  list.forEach((plan) => grid.appendChild(createPlanCard(plan, maxRam)));
 }
 
 // Render the 6 real feature cards from PROJECT_SPEC
@@ -162,7 +134,7 @@ function applySupportStrip(settings) {
 // Fetch all home page data in parallel and bind currency change listener
 async function initHomePage() {
   initScrollReveals();
-  initHeroTerminal();
+  initHeroRack();
   renderFeatureHighlights();
 
   const syncHomeCurrencyBtns = () => {
