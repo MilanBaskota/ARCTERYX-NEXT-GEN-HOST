@@ -1,0 +1,61 @@
+[
+  {
+    "id": "a1ab5820-bda2-40c5-95e4-76e4386a825c",
+    "email": "support.arcteryx@gmail.com",
+    "passwordHash": "$2a$12$yscrHz2iDD0DMzNGJgqdWe1q7WUxhXNaxbo/TDtp268dBWLScapW.",
+    "role": "owner",
+    "roles": [
+      "owner"
+    ],
+    "grants": [],
+    "denies": [],
+    "failedLogins": 0,
+    "lockedUntil": null,
+    "passwordChangedAt": null,
+    "sessionsValidAfter": null,
+    "disabled": false,
+    "createdAt": "2026-12-19T14:34:09.831Z",
+    "lastLoginAt": "2026-12-25T14:04:28.676Z"
+  },
+  {
+    "id": "bb71e5cb-7341-4545-925e-ab6247240c2c",
+    "email": "milanbaskota001@gmail.com",
+    "passwordHash": "$2a$12$wuBq89NL84hCuSVVz4RwcutfHWRQcYk2p6g8dZiFfcowBGEjYwdNG",
+    "role": "admin",
+    "failedLogins": 0,
+    "lockedUntil": null,
+    "passwordChangedAt": null,
+    "sessionsValidAfter": 1797752039540,
+    "disabled": false,
+    "createdAt": "2026-12-07T08:15:57.381Z",
+    "mustChangePassword": true,
+    "roles": [
+      "admin",
+      "viewer",
+      "support",
+      "billing"
+    ],
+    "grants": [],
+    "denies": []
+  },
+  {
+    "id": "042bcb79-af79-431f-ba83-b5dc65b52b7a",
+    "email": "milanbaskota@gmail.com",
+    "passwordHash": "$2a$12$p8YLyy3E0FdfQGTbl9IwVOcVHoke5hCogIbcvTOCFprty33VBrtGe",
+    "role": "billing",
+    "roles": [
+      "billing",
+      "support",
+      "viewer"
+    ],
+    "grants": [],
+    "denies": [],
+    "failedLogins": 0,
+    "lockedUntil": null,
+    "passwordChangedAt": null,
+    "sessionsValidAfter": null,
+    "disabled": false,
+    "createdAt": "2026-12-13T18:09:51.259Z",
+    "mustChangePassword": true
+  }
+]

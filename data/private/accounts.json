@@ -1,0 +1,17 @@
+[
+  {
+    "id": "57c184e1-e05d-41f4-be2c-7c4d612ebcb7",
+    "name": "e wrwrw erwer",
+    "email": "rrwerwrwrwerw@gmail.com",
+    "passwordHash": "$2a$12$ugL/3XrjNirSsoo56smjbuOtQEahGGnQHzVT5vXan7nNihT6X7Lpu",
+    "failedLogins": 0,
+    "lockedUntil": null,
+    "passwordChangedAt": null,
+    "sessionsValidAfter": null,
+    "resetCodeHash": null,
+    "resetCodeExpiresAt": null,
+    "disabled": false,
+    "createdAt": "2026-12-13T18:01:26.176Z",
+    "lastLoginAt": "2026-12-13T18:01:31.298Z"
+  }
+]

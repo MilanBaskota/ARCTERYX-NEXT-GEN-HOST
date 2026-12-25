@@ -1,0 +1,17 @@
+{
+  "ARC-BBG7MN": {
+    "status": "contacted",
+    "updatedAt": "2026-12-13T18:03:47.534Z",
+    "version": 1,
+    "history": [
+      {
+        "at": "2026-12-13T18:03:47.534Z",
+        "by": "609f54cf-35e8-4048-86ec-9dd36e658b97",
+        "from": "new",
+        "to": "contacted",
+        "note": ""
+      }
+    ],
+    "notes": []
+  }
+}
