@@ -402,7 +402,7 @@ function renderServerDetailContent(server) {
             <span class="detail-field-value">${server.periodStart ? formatDate(server.periodStart) : "—"}</span>
           </div>
           ${server.address ? `
-          <div class="detail-field" style="grid-column: 1 / -1;">
+          <div class="detail-field u33">
             <span class="detail-field-label">Connection Address</span>
             <span class="detail-field-value mono">${escapeHtml(server.address)}</span>
           </div>
@@ -496,7 +496,7 @@ function renderServerDetailContent(server) {
 
 function renderHistory(history) {
   if (!history || history.length === 0) {
-    return `<div class="empty-state" style="padding: var(--space-6);"><p class="empty-state-text">No history available</p></div>`;
+    return `<div class="empty-state u1"><p class="empty-state-text">No history available</p></div>`;
   }
 
   return history.slice().reverse().map(entry => `

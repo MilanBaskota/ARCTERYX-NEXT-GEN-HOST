@@ -92,7 +92,7 @@ function renderSessions() {
 
   if (state.sessions.length === 0) {
     els.sessionsList.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-6);">
+      <div class="empty-state u1">
         <p class="empty-state-text">No active sessions</p>
       </div>
     `;

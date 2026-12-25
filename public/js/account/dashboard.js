@@ -264,9 +264,9 @@ function renderRequests() {
 
   if (state.requests.length === 0) {
     els.recentRequestsList.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-6);">
+      <div class="empty-state u1">
         <p class="empty-state-text">No requests yet</p>
-        <a href="/plans.html" class="btn btn-primary btn-sm" style="margin-top: var(--space-3);">Order a Server</a>
+        <a href="/plans.html" class="btn btn-primary btn-sm u8">Order a Server</a>
       </div>
     `;
     return;
@@ -289,7 +289,7 @@ function renderBilling() {
   const b = state.billing;
   if (!b) {
     els.billingSummary.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-6);">
+      <div class="empty-state u1">
         <p class="empty-state-text">Unable to load billing summary</p>
       </div>
     `;
@@ -331,9 +331,9 @@ function renderBilling() {
 
   if (items.length === 0) {
     els.billingSummary.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-6);">
+      <div class="empty-state u1">
         <p class="empty-state-text">No billing activity yet</p>
-        <a href="/account/billing.html" class="btn btn-primary btn-sm" style="margin-top: var(--space-3);">View Billing</a>
+        <a href="/account/billing.html" class="btn btn-primary btn-sm u8">View Billing</a>
       </div>
     `;
     return;
@@ -370,7 +370,7 @@ function renderAnnouncements() {
         <p class="announcement-title">${escapeHtml(announcement.title)}</p>
         <p class="announcement-message">${escapeHtml(announcement.message)}</p>
       </div>
-      ${announcement.link ? `<a href="${escapeHtml(announcement.link)}" class="btn btn-ghost btn-sm" style="flex-shrink: 0;">Read More</a>` : ""}
+      ${announcement.link ? `<a href="${escapeHtml(announcement.link)}" class="btn btn-ghost btn-sm u39">Read More</a>` : ""}
       <button class="announcement-dismiss" aria-label="Dismiss announcement" data-announcement-id="${announcement.id}">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>

@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/pages/account-layout.css">
   <link rel="stylesheet" href="/css/pages/account-servers.css">
+  <link rel="stylesheet" href="/css/theme.css">
 </head>
 <body>
   <div class="app-shell">
@@ -198,7 +199,7 @@
                 <button class="btn btn-ghost btn-sm" id="markAllReadBtn">Mark all read</button>
               </div>
               <div class="notification-list" id="notificationList" role="list">
-                <div class="empty-state" style="padding: var(--space-6);"><p class="empty-state-text">No notifications yet</p></div>
+                <div class="empty-state u1"><p class="empty-state-text">No notifications yet</p></div>
               </div>
               <div class="dropdown-footer"><a href="/account/notifications.html" class="btn btn-ghost btn-sm btn-block">View all notifications</a></div>
             </div>
@@ -231,7 +232,7 @@
       <main class="content" id="mainContent" role="main">
         <div class="site-container">
           <!-- Page Header -->
-          <div class="page-intro" style="margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) var(--space-6); border-radius: 0;">
+          <div class="page-intro u2">
             <div class="site-container">
               <p class="eyebrow">My Servers</p>
               <h1>Game Servers</h1>
@@ -240,11 +241,11 @@
           </div>
 
           <!-- Filters -->
-          <div class="card" style="margin-bottom: var(--space-6);">
-            <div class="flex flex-wrap gap-3" style="align-items: center; justify-content: space-between;">
+          <div class="card u14">
+            <div class="flex flex-wrap gap-3 u15">
               <div class="flex gap-2">
                 <label for="statusFilter" class="visually-hidden">Filter by status</label>
-                <select id="statusFilter" class="form-select" style="width: auto; min-width: 160px;">
+                <select id="statusFilter" class="form-select u16">
                   <option value="">All Statuses</option>
                   <option value="active">Active</option>
                   <option value="suspended">Suspended</option>
@@ -252,7 +253,7 @@
                   <option value="pending">Pending</option>
                 </select>
                 <label for="sortFilter" class="visually-hidden">Sort by</label>
-                <select id="sortFilter" class="form-select" style="width: auto; min-width: 160px;">
+                <select id="sortFilter" class="form-select u16">
                   <option value="renewal">Renewal Date</option>
                   <option value="name">Name</option>
                   <option value="created">Created Date</option>
@@ -282,7 +283,7 @@
           </div>
 
           <!-- Pagination -->
-          <nav id="pagination" class="flex justify-between" style="margin-top: var(--space-6);" hidden>
+          <nav id="pagination" class="flex justify-between u9" hidden>
             <button class="btn btn-secondary btn-sm" id="prevPage" disabled>Previous</button>
             <span class="flex items-center" id="pageInfo"></span>
             <button class="btn btn-secondary btn-sm" id="nextPage" disabled>Next</button>

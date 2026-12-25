@@ -68,8 +68,7 @@ const els = {
 
 function initTheme() {
   const saved = localStorage.getItem("theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const theme = saved || (prefersDark ? "dark" : "light");
+  const theme = saved || "dark";
   applyTheme(theme);
 }
 
@@ -254,7 +253,7 @@ function renderNotifications() {
 
   if (state.notifications.length === 0) {
     list.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-6);">
+      <div class="empty-state u1">
         <p class="empty-state-text">No notifications yet</p>
       </div>
     `;

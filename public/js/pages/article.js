@@ -1,5 +1,5 @@
 import { getArticle, getArticles, submitArticleHelpful } from "../api.js";
-import { renderBlocks } from "../ui/blocks.js";
+import { renderContentBlocks } from "../ui/blocks.js";
 import { escapeHtml } from "../ui/escape.js";
 import { initScrollReveals } from "../ui/scroll-reveal.js";
 
@@ -40,7 +40,7 @@ async function initArticlePage() {
   document.getElementById("articleUpdated").textContent = `${estimateReadMinutes(article)} min read · Updated ${article.updated || ""}`;
   document.getElementById("articleTitle").textContent = article.title;
   document.getElementById("articleSummary").textContent = article.summary || "";
-  renderBlocks(document.getElementById("articleBlocks"), article.blocks || []);
+  renderContentBlocks(document.getElementById("articleBlocks"), article.blocks || []);
 
   // Related articles (same category or other guides)
   const relatedWrap = document.getElementById("relatedArticlesWrap");

@@ -219,10 +219,10 @@ function renderTickets() {
   if (pageTickets.length === 0) {
     els.ticketsBody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align: center; padding: var(--space-8);">
-          <div class="empty-state" style="padding: var(--space-4);">
+        <td class="u20" colspan="7">
+          <div class="empty-state u35">
             <p class="empty-state-text">No tickets yet</p>
-            <button class="btn btn-primary btn-sm" style="margin-top: var(--space-3);" onclick="openNewTicketModal()">Create Ticket</button>
+            <button class="btn btn-primary btn-sm u8" data-new-ticket>Create Ticket</button>
           </div>
         </td>
       </tr>
@@ -233,10 +233,10 @@ function renderTickets() {
 
   els.ticketsBody.innerHTML = pageTickets.map(ticket => `
     <tr>
-      <td><span class="mono" style="font-weight: 600;">${escapeHtml(ticket.reference)}</span></td>
-      <td style="max-width: 300px;">
-        <div style="font-weight: 500;">${escapeHtml(ticket.subject)}</div>
-        <div class="muted-note" style="font-size: 0.8rem;">${escapeHtml(ticket.preview || "")}</div>
+      <td><span class="mono u37">${escapeHtml(ticket.reference)}</span></td>
+      <td class="u40">
+        <div class="u41">${escapeHtml(ticket.subject)}</div>
+        <div class="muted-note u42">${escapeHtml(ticket.preview || "")}</div>
       </td>
       <td><span class="badge dept-${ticket.department}">${formatDepartment(ticket.department)}</span></td>
       <td><span class="badge priority-${ticket.priority}">${ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1)}</span></td>
@@ -364,7 +364,7 @@ function renderTicketDetail(ticket) {
           <span class="badge ${priorityClass}">${ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1)}</span>
           <span class="status-badge status-${statusClass}">${formatTicketStatus(ticket.status)}</span>
         </div>
-        <div class="muted-note" style="font-size: 0.8rem;">
+        <div class="muted-note u42">
           <span class="mono">${escapeHtml(ticket.reference)}</span>
           ${ticket.serverId ? ` • Server: ${escapeHtml(ticket.serverId)}` : ""}
           • Created: ${formatDateTime(ticket.createdAt)}
@@ -390,7 +390,7 @@ function renderTicketDetail(ticket) {
       <button type="submit" class="btn btn-primary">Send Reply</button>
     </form>
     ` : `
-    <div class="callout" style="margin-top: var(--space-6);">
+    <div class="callout u9">
       <p class="muted-note">This ticket is ${ticket.status}. You cannot add new replies.</p>
     </div>
     `}
@@ -536,7 +536,9 @@ function renderPagination(container, totalItems, currentPage, onPageChange) {
 }
 
 // Global function for inline onclick
-window.openNewTicketModal = openNewTicketModal;
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-new-ticket]")) openNewTicketModal();
+});
 
 // ============================================================================
 // Init

@@ -52,7 +52,7 @@ async function request(path, options = {}) {
     return {
       ok: res.ok,
       status: res.status,
-      data,
+      data, json: async () => data,
       error: res.ok ? null : (data?.error || data?.message || `HTTP ${res.status}`),
     };
   } catch (err) {

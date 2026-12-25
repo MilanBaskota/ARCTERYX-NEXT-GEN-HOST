@@ -43,10 +43,10 @@ async function init() {
 
 async function loadOrders() {
   try {
-    const res = await api.get("/api/account/orders");
+    const res = await api.get("/api/account/requests");
     if (res.ok) {
       const data = await res.json();
-      state.orders = data.orders || [];
+      state.orders = data.requests || [];
       renderOrders();
     }
   } catch (err) {
@@ -87,13 +87,13 @@ function renderOrders() {
 
   if (pageOrders.length === 0) {
     els.ordersList.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-12);">
+      <div class="empty-state u29">
         <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
         </svg>
         <h3 class="empty-state-title">No orders yet</h3>
         <p class="empty-state-text">Your server orders will appear here once you submit a request.</p>
-        <a href="/plans.html" class="btn btn-primary" style="margin-top: var(--space-4);">Browse Plans</a>
+        <a href="/plans.html" class="btn btn-primary u10">Browse Plans</a>
       </div>
     `;
     els.ordersPagination.hidden = true;
@@ -140,7 +140,7 @@ function renderOrderCard(order) {
           `).join("")}
         </div>
       </div>
-      <div style="padding: var(--space-4) var(--space-5); border-top: 1px solid var(--color-border); background: var(--color-surface-alt); display: flex; justify-content: flex-end;">
+      <div class="u30">
         <button class="btn btn-secondary btn-sm" data-action="view" data-order-id="${order.id}">View Details</button>
       </div>
     </article>
@@ -253,7 +253,7 @@ async function openOrderDetail(orderId) {
         </div>
         <div class="order-detail-field">
           <span class="order-detail-field-label">Balance Due</span>
-          <span class="order-detail-field-value" style="color: ${(order.quotedPrice - (order.paidAmount || 0)) > 0 ? 'var(--color-danger)' : 'var(--color-success)'};">${formatCurrency(Math.max(0, order.quotedPrice - (order.paidAmount || 0)), order.currency)}</span>
+          <span class="order-detail-field-value ${(order.quotedPrice - (order.paidAmount || 0)) > 0 ? 'u31' : 'u32'}">${formatCurrency(Math.max(0, order.quotedPrice - (order.paidAmount || 0)), order.currency)}</span>
         </div>
         <div class="order-detail-field">
           <span class="order-detail-field-label">Payment Status</span>
@@ -300,10 +300,10 @@ async function openOrderDetail(orderId) {
       </div>
 
       ${order.notes ? `
-      <div class="order-detail-section" style="grid-column: 1 / -1;">
+      <div class="order-detail-section u33">
         <h4>Notes</h4>
         <div class="order-detail-field">
-          <span class="order-detail-field-value" style="white-space: pre-wrap;">${escapeHtml(order.notes)}</span>
+          <span class="order-detail-field-value u34">${escapeHtml(order.notes)}</span>
         </div>
       </div>
       ` : ""}

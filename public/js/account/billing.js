@@ -178,8 +178,8 @@ function renderInvoices() {
   if (pageInvoices.length === 0) {
     els.invoicesBody.innerHTML = `
       <tr>
-        <td colspan="6" style="text-align: center; padding: var(--space-8);">
-          <div class="empty-state" style="padding: var(--space-4);">
+        <td class="u20" colspan="6">
+          <div class="empty-state u35">
             <p class="empty-state-text">No invoices found</p>
           </div>
         </td>
@@ -194,12 +194,12 @@ function renderInvoices() {
       <td>
         <div class="invoice-ref">
           <span class="mono">${escapeHtml(inv.number)}</span>
-          ${inv.serverId ? `<span class="muted-note mono" style="font-size: 0.75rem;">${escapeHtml(inv.serverId)}</span>` : ""}
+          ${inv.serverId ? `<span class="muted-note mono u36">${escapeHtml(inv.serverId)}</span>` : ""}
         </div>
       </td>
       <td>${formatDate(inv.createdAt)}</td>
       <td>${formatDate(inv.dueDate)}</td>
-      <td><span class="mono" style="font-weight: 600;">${formatCurrency(inv.amountMinor, inv.currency)}</span></td>
+      <td><span class="mono u37">${formatCurrency(inv.amountMinor, inv.currency)}</span></td>
       <td><span class="status-badge status-${getInvoiceStatusClass(inv.status)}">${formatInvoiceStatus(inv.status)}</span></td>
       <td>
         <div class="table-actions">
@@ -234,8 +234,8 @@ function renderPayments() {
   if (pagePayments.length === 0) {
     els.paymentsBody.innerHTML = `
       <tr>
-        <td colspan="6" style="text-align: center; padding: var(--space-8);">
-          <div class="empty-state" style="padding: var(--space-4);">
+        <td class="u20" colspan="6">
+          <div class="empty-state u35">
             <p class="empty-state-text">No payments found</p>
           </div>
         </td>
@@ -250,7 +250,7 @@ function renderPayments() {
       <td><span class="mono">${escapeHtml(pay.id)}</span></td>
       <td>${formatDate(pay.receivedOn)}</td>
       <td>${escapeHtml(pay.method)}</td>
-      <td><span class="mono" style="font-weight: 600;">${formatCurrency(pay.amountMinor, pay.currency)}</span></td>
+      <td><span class="mono u37">${formatCurrency(pay.amountMinor, pay.currency)}</span></td>
       <td>${pay.invoiceNumber ? `<span class="mono">${escapeHtml(pay.invoiceNumber)}</span>` : "—"}</td>
       <td><span class="status-badge status-${getPaymentStatusClass(pay.status)}">${formatPaymentStatus(pay.status)}</span></td>
     </tr>
@@ -458,7 +458,7 @@ function renderInvoiceDetail(invoice) {
         </div>
         <div class="invoice-field">
           <span class="invoice-field-label">Total</span>
-          <span class="invoice-field-value" style="font-size: 1.1rem; color: var(--color-brand);">${formatCurrency(invoice.amountMinor, invoice.currency)}</span>
+          <span class="invoice-field-value u38">${formatCurrency(invoice.amountMinor, invoice.currency)}</span>
         </div>
         <div class="invoice-field">
           <span class="invoice-field-label">Paid Amount</span>
@@ -466,7 +466,7 @@ function renderInvoiceDetail(invoice) {
         </div>
         <div class="invoice-field">
           <span class="invoice-field-label">Balance Due</span>
-          <span class="invoice-field-value" style="color: ${(invoice.amountMinor - (invoice.paidMinor || 0)) > 0 ? 'var(--color-danger)' : 'var(--color-success)'};">${formatCurrency(Math.max(0, invoice.amountMinor - (invoice.paidMinor || 0)), invoice.currency)}</span>
+          <span class="invoice-field-value ${(invoice.amountMinor - (invoice.paidMinor || 0)) > 0 ? 'u31' : 'u32'}">${formatCurrency(Math.max(0, invoice.amountMinor - (invoice.paidMinor || 0)), invoice.currency)}</span>
         </div>
       </div>
     </div>
@@ -497,7 +497,7 @@ function renderInvoiceDetail(invoice) {
     <div class="invoice-footer">
       ${invoice.notes ? `<div class="invoice-notes">${escapeHtml(invoice.notes)}</div>` : ""}
       <div class="btn-group">
-        <button class="btn btn-secondary" onclick="window.print()">Print</button>
+        <button class="btn btn-secondary" data-print>Print</button>
         <a href="/api/account/invoices/${invoice.id}/pdf" target="_blank" class="btn btn-primary">Download PDF</a>
       </div>
     </div>
@@ -725,3 +725,6 @@ function escapeHtml(str) {
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", init);
+document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-print]")) window.print();
+});
